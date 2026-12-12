@@ -1113,7 +1113,7 @@
     "work"
    ],
    "kind": "chino",
-   "photo": "images/047.webp",
+   "photo": "images/047.jpg",
    "source": "https://www.jcrew.com/bg/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=navy&display=standard&fit=Straight",
    "warmth": 2,
    "seasons": [
@@ -1139,7 +1139,7 @@
    ],
    "kind": "chino",
    "note": "Tailored waist",
-   "photo": "images/048.webp",
+   "photo": "images/048.jpg",
    "source": "https://www.jcrew.com/ca/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886?N=38%2F32&color_name=catskill-green",
    "warmth": 2,
    "seasons": [
@@ -1163,7 +1163,7 @@
     "work"
    ],
    "kind": "chino",
-   "photo": "images/049.webp",
+   "photo": "images/049.jpg",
    "source": "https://www.jcrew.com/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886",
    "warmth": 2,
    "seasons": [
@@ -1188,7 +1188,7 @@
     "work"
    ],
    "kind": "chino",
-   "photo": "images/050.webp",
+   "photo": "images/050.jpg",
    "source": "https://www.jcrew.com/cr/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=river-brown&display=standard&fit=Straight",
    "warmth": 2,
    "seasons": [
@@ -1211,7 +1211,7 @@
     "dressy"
    ],
    "kind": "trouser",
-   "photo": "images/051.webp",
+   "photo": "images/051.jpg",
    "source": "https://us.spierandmackay.com/product/medium-grey-flannel-moro-trousers-15121-nt01",
    "warmth": 2.2,
    "seasons": [
@@ -1237,7 +1237,7 @@
    ],
    "kind": "chino",
    "note": "Ideal hemmed",
-   "photo": "images/052.webp",
+   "photo": "images/052.jpg",
    "warmth": 2,
    "seasons": [
     "spring",
@@ -1261,7 +1261,7 @@
    ],
    "kind": "chino",
    "note": "Ideal hemmed",
-   "photo": "images/053.webp",
+   "photo": "images/053.jpg",
    "warmth": 2,
    "seasons": [
     "spring",
@@ -1284,7 +1284,7 @@
     "casual"
    ],
    "kind": "jogger",
-   "photo": "images/054.webp",
+   "photo": "images/054.jpg",
    "source": "https://thegympeople.com/collections/men/products/mens-fleece-sweatpants",
    "warmth": 2.5,
    "seasons": [
@@ -1299,7 +1299,7 @@
    "sub": "Sweatpants / Joggers",
    "brand": "The Gym People",
    "name": "Joggers",
-   "color": "Dark navy",
+   "color": "Midnight navy",
    "colorFamily": "navy",
    "size": "M",
    "slot": "bottom",
@@ -1307,7 +1307,7 @@
     "casual"
    ],
    "kind": "jogger",
-   "photo": "images/055.webp",
+   "photo": "images/055.jpg",
    "source": "https://www.ebay.com/itm/116880881175",
    "warmth": 2.5,
    "seasons": [
@@ -1337,7 +1337,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "057",
@@ -2474,7 +2475,7 @@
    ],
    "warmth": 2,
    "kind": "chino",
-   "photo": "images/104.webp",
+   "photo": "images/104.jpg",
    "added": "2026-12-12"
   },
   {
