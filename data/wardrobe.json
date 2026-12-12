@@ -27,7 +27,8 @@
     "winter",
     "spring",
     "summer"
-   ]
+   ],
+   "leatherSole": true
   },
   {
    "id": "002",
@@ -133,6 +134,10 @@
     "fall",
     "winter",
     "spring"
+   ],
+   "weatherproof": [
+    "rain",
+    "snow"
    ]
   },
   {
@@ -160,6 +165,10 @@
     "fall",
     "winter",
     "spring"
+   ],
+   "weatherproof": [
+    "rain",
+    "snow"
    ]
   },
   {
@@ -1567,6 +1576,9 @@
    "seasons": [
     "fall",
     "winter"
+   ],
+   "weatherproof": [
+    "snow"
    ]
   },
   {
@@ -1688,6 +1700,9 @@
     "spring",
     "summer",
     "fall"
+   ],
+   "weatherproof": [
+    "rain"
    ]
   },
   {
@@ -1711,6 +1726,10 @@
    "seasons": [
     "fall",
     "winter"
+   ],
+   "weatherproof": [
+    "rain",
+    "snow"
    ]
   },
   {
@@ -1734,6 +1753,10 @@
    "seasons": [
     "fall",
     "winter"
+   ],
+   "weatherproof": [
+    "rain",
+    "snow"
    ]
   },
   {
@@ -1782,6 +1805,10 @@
    "warmth": 10,
    "seasons": [
     "winter"
+   ],
+   "weatherproof": [
+    "rain",
+    "snow"
    ]
   },
   {

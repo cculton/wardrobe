@@ -200,3 +200,5 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .ocard .temp{font-weight:600;color:var(--ink-2)}
 @media (max-width:640px){.conditions{grid-template-columns:1fr;gap:6px}.wx{grid-column:1;margin-top:0}.cond-lab{margin-top:6px}}
 .tag.season{background:#efe7d6;color:#6a5321}
+#weather button,#season button{white-space:nowrap}
+@media (max-width:640px){.conditions .seg{width:100%;display:flex}.conditions .seg button{flex:1;padding:6px 4px}}
