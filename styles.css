@@ -283,3 +283,64 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .hex-chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .kv code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
 .kv .muted{color:var(--ink-3);font-size:12px}
+
+/* insights */
+.thumb .badge{position:absolute;left:8px;bottom:8px;background:rgba(30,28,25,.82);color:var(--paper);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.bal{display:grid;gap:14px;margin-bottom:16px}
+.bal-row{display:grid;grid-template-columns:150px 1fr 190px;gap:16px;align-items:center}
+.bal-lab{display:flex;align-items:center;gap:8px}
+.pill{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.pill.thin{background:var(--warn-soft);color:var(--warn)}
+.pill.over{background:var(--tip-soft);color:var(--tip)}
+.bal-track{position:relative;height:12px;background:var(--paper);border-radius:999px}
+.bal-fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:999px}
+.bal-target{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink)}
+.bal-num{font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bal-num b{color:var(--ink)}
+.bal-sum{margin:2px 0 0;font-size:14.5px}
+.ins-table{margin-bottom:8px;overflow-x:auto}
+.ins-table table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.ins-table th,.ins-table td{padding:8px 10px;text-align:right;border-bottom:1px dashed var(--line)}
+.ins-table th:first-child{text-align:left}
+.ins-table thead th{color:var(--ink-3);font-weight:500;font-size:12.5px}
+.ins-table tbody tr:last-child th,.ins-table tbody tr:last-child td{border-bottom:0}
+.ins-table .fit-sub{margin:10px 0 0}
+.ins-row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);text-decoration:none}
+.ins-row:last-child{border-bottom:0}
+.ins-row:hover b{text-decoration:underline}
+.ins-th{width:44px;height:44px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ins-th img{width:100%;height:100%;object-fit:contain;padding:3px}
+.ins-th .ph{font-size:9px;color:var(--ink-3);text-align:center}
+.ins-nm{display:flex;flex-direction:column;min-width:0}
+.ins-nm b{font-weight:600;font-size:14px}
+.ins-nm span{font-size:12.5px;color:var(--ink-3)}
+.ins-n{font-weight:600;font-variant-numeric:tabular-nums}
+.ins-cats{display:grid;gap:10px;margin-top:16px}
+.ins-cats summary{cursor:pointer;list-style:none}
+.ins-cats summary::-webkit-details-marker{display:none}
+.ins-cats summary h3{margin:0}
+.ins-cats summary h3::after{content:"＋";font:400 16px var(--sans);color:var(--ink-3);margin-left:auto}
+.ins-cats details[open] summary h3{margin-bottom:10px}
+.ins-cats details[open] summary h3::after{content:"−"}
+.ins-cats .muted{font:400 13px var(--sans);color:var(--ink-3);margin-left:8px}
+.ins-bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr 56px;gap:12px;align-items:center;padding:4px 0;text-decoration:none;font-size:13.5px}
+.ins-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-bar i{height:8px;background:var(--accent);border-radius:999px;opacity:.75}
+.ins-bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ins-bar:hover span{text-decoration:underline}
+.ins-foot{margin-top:18px}
+@media (max-width:640px){
+  .bal-row{grid-template-columns:1fr;gap:6px}
+  .ins-bar{grid-template-columns:110px 1fr 44px}
+  .tabs{gap:0}
+  .tabs a{padding:7px 8px;font-size:13px}
+}
+.ins-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.ins-two{grid-template-columns:1fr}}
+@media (max-width:520px){
+  .masthead-inner{flex-wrap:wrap;row-gap:6px;padding:10px 16px 8px}
+  .tabs{width:100%;justify-content:space-between}
+  .tabs a{padding:6px 10px}
+  .ins-table th,.ins-table td{padding:7px 6px}
+}

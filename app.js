@@ -78,9 +78,9 @@ function toast(msg, action, fn) {
 }
 function usedIn(id) { return outfits.filter(o => Object.values(o.items).flat().includes(id)).length; }
 function itemsOf(o) { const r = {}; for (const [k, v] of Object.entries(o.items)) r[k] = Array.isArray(v) ? v.map(i => BY_ID[i]).filter(Boolean) : BY_ID[v]; return r; }
-function cardHTML(it, extra = "") {
+function cardHTML(it, extra = "", badge = "") {
   return `<button class="card ${extra}" data-id="${it.id}">
-    <div class="thumb">${img(it)}</div>
+    <div class="thumb">${img(it)}${badge ? `<span class="badge">${badge}</span>` : ""}</div>
     <div class="meta"><div class="brand">${esc(it.brand || it.sub)}</div><div class="nm">${esc(it.name)}</div>
     <div class="cl">${sw(it)}${esc(it.color)}${it.size ? ` · ${esc(it.size)}` : ""}</div></div></button>`;
 }
@@ -88,7 +88,7 @@ function cardHTML(it, extra = "") {
 /* ---------- routing ---------- */
 function route() {
   const [tab, qs] = (location.hash.slice(1) || "closet").split("?");
-  const view = ["closet","build","outfits","fit"].includes(tab) ? tab : "closet";
+  const view = ["closet","build","outfits","insights","fit"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
   sheet(false);
   $$("dialog[open]").forEach(d => d.close());
@@ -97,6 +97,7 @@ function route() {
   if (view === "closet") renderCloset();
   if (view === "build") renderBuilder();
   if (view === "outfits") renderOutfits();
+  if (view === "insights") renderInsights();
   if (view === "fit") renderFit();
   window.scrollTo(0, 0);
 }
@@ -126,6 +127,7 @@ function sortItems(list, by = state.sort) {
   const byColor = (a, b) => shade(a) - shade(b) || cmp(a.color, b.color);
   if (by === "color-light") return [...list].sort((a, b) => byColor(b, a) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name));
   if (by === "color") return [...list].sort((a, b) => byColor(a, b) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name) || cmp(a.id, b.id));
+  if (by === "versatile") { const V = versatility(), sc = i => unscored(i) ? -1 : V.score[i.id]; return [...list].sort((a, b) => sc(b) - sc(a) || cmp(a.name, b.name)); }
   if (by === "brand") return [...list].sort((a, b) => {
     const A = brandKey(a), B = brandKey(b);
     return (A === null) - (B === null) || cmp(A || "", B || "") || cmp(a.name, b.name) || byColor(a, b) || cmp(a.id, b.id);
@@ -139,6 +141,7 @@ function subgroups(list) {
   const map = new Map(); list.forEach(i => { if (!map.has(i.sub)) map.set(i.sub, []); map.get(i.sub).push(i); });
   return [...map.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
 }
+const vBadge = i => state.sort === "versatile" && !unscored(i) ? `${versatility().score[i.id].toLocaleString()} outfits` : "";
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
   live().forEach(i => i.formality.forEach(f => counts[f]++));
@@ -162,8 +165,8 @@ function renderCloset() {
     if (!list.length) return "";
     const subs = state.subgroups ? subgroups(list) : [];
     const body = subs.length > 1
-      ? subs.map(([sub, items]) => `<div class="subgroup"><h3 class="sub-title">${esc(sub)}<span>${items.length}</span></h3><div class="grid">${items.map(i => cardHTML(i)).join("")}</div></div>`).join("")
-      : `<div class="grid">${list.map(i => cardHTML(i)).join("")}</div>`;
+      ? subs.map(([sub, items]) => `<div class="subgroup"><h3 class="sub-title">${esc(sub)}<span>${items.length}</span></h3><div class="grid">${items.map(i => cardHTML(i, "", vBadge(i))).join("")}</div></div>`).join("")
+      : `<div class="grid">${list.map(i => cardHTML(i, "", vBadge(i))).join("")}</div>`;
     return `<div class="group-block"><div class="group-title"><h2>${g}</h2><span>${list.length}</span></div>${body}</div>`;
   }).join("");
   $("#closetGrid").innerHTML = html || `<p class="empty">Nothing matches.</p>`;
@@ -182,7 +185,8 @@ function openItem(id) {
       <dl class="kv"><dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>
         ${it.hex ? `<dt>Hex</dt><dd><span class="hex-chip" style="background:${esc(it.hex)}"></span><code>${esc(it.hex)}</code> <span class="muted">est. from photo</span></dd>` : ""}
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
-        <dt>Outfits</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any outfit yet"}</dd></dl>
+        ${SCORED.has(it.slot) ? `<dt>Works in</dt><dd>${versLine(it)}</dd>` : ""}
+        <dt>Saved</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any saved outfit yet"}</dd></dl>
       <div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
@@ -262,7 +266,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "25";
+const VERSION = "26";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -830,6 +834,129 @@ function renderFit() {
     <div class="fit-grid">${measureCard("Saved sizes", pc.sizes)}${measureCard("Estimated body measurements", pc.estimated, "Proper Cloth's estimates from the sizes above")}</div>` : ""}`;
 }
 
+/* ---------- insights: versatility + use-case balance ---------- */
+// An "outfit" is shirt + pants + shoes (or suit + shirt + shoes) that passes checks() with no
+// warnings for an occasion all three are tagged for, in a season all three share. Layers and ties
+// score the outfits they can go over. Belts, watches, socks and extras aren't scored.
+const OCCS = ["casual", "work", "dressy"];
+const TARGET = {casual: 75, work: 15, dressy: 10};   // share of the owner's days
+const SCORED = new Set(["top", "bottom", "shoes", "mid", "outer", "jacket", "suit", "tie"]);
+const CLOTHES = ["top", "bottom", "shoes", "mid", "outer", "jacket", "suit"];
+const SLOT_NOUN = {top: "shirts", bottom: "pants & shorts", shoes: "shoes", mid: "sweaters & hoodies", outer: "outerwear", jacket: "jackets", suit: "suits", tie: "ties"};
+const unscored = i => !SCORED.has(i.slot) ? "Accessories aren't scored." : i.severeOnly ? "Severe-weather only, so it isn't scored." : i.sub === "Swim" ? "Swim shorts aren't scored." : null;
+const commonSeason = (...xs) => SEASONS.some(s => xs.every(x => !x.seasons || x.seasons.includes(s)));
+let VERS = null;
+// Tips that only say a piece is missing (no belt, no jacket yet) don't count against an outfit.
+const MISSING_TIP = /^(Leather shoes with belt-loop|Dressy events usually|Add |A tie without a jacket)/;
+function versatility() {
+  if (VERS) return VERS;
+  const L = live().filter(i => !unscored(i));
+  const clean = (occ, season, items) => {
+    const b = {occ, season, weather: "clear", items};
+    return colorPenalty(b) < 2 && !checks(b).some(([l, t]) => l === "warn" || (l === "tip" && !MISSING_TIP.test(t)));
+  };
+  const per = Object.fromEntries(L.map(i => [i.id, new Set()]));
+  const coreOcc = new Map(), pairs = {};
+  for (const occ of OCCS) {
+    pairs[occ] = [];
+    const pick = s => L.filter(i => i.slot === s && i.formality.includes(occ));
+    const tops = pick("top"), bottoms = pick("bottom"), shoes = pick("shoes");
+    const bases = [];
+    for (const t of tops) {
+      for (const b of bottoms) bases.push([{top: t.id, bottom: b.id}, [t, b]]);
+      for (const j of pick("suit")) bases.push([{jacket: j.id, top: t.id}, [j, t]]);
+    }
+    for (const [items, xs] of bases) {
+      const pk = Object.values(items).join("|"), pair = {items, xs, cores: {}};
+      for (const season of SEASONS) {
+        if (!xs.every(x => x.seasons.includes(season)) || !clean(occ, season, items)) continue;
+        for (const s of shoes) {
+          if (!s.seasons.includes(season) || !clean(occ, season, {...items, shoes: s.id})) continue;
+          const k = `${pk}|${s.id}`;
+          [...xs, s].forEach(x => per[x.id].add(`${k}@${season}`));
+          if (!coreOcc.has(k)) coreOcc.set(k, new Set());
+          coreOcc.get(k).add(occ);
+          (pair.cores[season] ||= []).push(k);
+        }
+      }
+      if (Object.keys(pair.cores).length) pairs[occ].push(pair);
+    }
+  }
+  for (const it of L.filter(i => ["mid", "outer", "jacket", "tie"].includes(i.slot))) {
+    const slot = slotFor(it);
+    for (const occ of it.formality) for (const p of pairs[occ]) {
+      if (p.items[slot]) continue;
+      for (const [season, ks] of Object.entries(p.cores))
+        if (it.seasons.includes(season) && clean(occ, season, {...p.items, [slot]: it.id})) ks.forEach(k => per[it.id].add(`${k}+${it.id}@${season}`));
+    }
+  }
+  // An outfit counts once per season it works in, divided by 4: a year-round outfit = 1.
+  const score = Object.fromEntries(Object.entries(per).map(([id, s]) => [id, Math.round(s.size / 4)]));
+  const rank = {}, ratio = {};
+  for (const slot of SCORED) {
+    const xs = L.filter(i => i.slot === slot).sort((a, b) => score[b.id] - score[a.id]);
+    const med = xs.length ? score[xs[Math.floor(xs.length / 2)].id] || 1 : 1;
+    xs.forEach((i, n) => { rank[i.id] = [n + 1, xs.length]; ratio[i.id] = score[i.id] / med; });
+  }
+  const occCount = Object.fromEntries(OCCS.map(o => [o, [...coreOcc.values()].filter(c => c.has(o)).length]));
+  return VERS = {score, rank, ratio, occCount, total: coreOcc.size};
+}
+function versLine(it) {
+  const why = unscored(it);
+  if (why) return SCORED.has(it.slot) ? `<span class="muted">${why}</span>` : "";
+  const V = versatility(), n = V.score[it.id] ?? 0, [r, of] = V.rank[it.id] || [0, 0];
+  return `${n.toLocaleString()} outfit${n === 1 ? "" : "s"} <span class="muted">· #${r} of ${of} ${SLOT_NOUN[it.slot]}</span>`;
+}
+function insRow(it) {
+  const V = versatility(), n = V.score[it.id], [r, of] = V.rank[it.id];
+  return `<a class="ins-row" href="#closet" data-open="${it.id}"><span class="ins-th">${img(it)}</span>
+    <span class="ins-nm"><b>${esc(shortName(it))}</b><span>${esc(it.brand || it.sub)} · #${r} of ${of} ${SLOT_NOUN[it.slot]}</span></span>
+    <span class="ins-n">${n.toLocaleString()}</span></a>`;
+}
+function renderInsights() {
+  $("#insBody").innerHTML = `<p class="empty">Running the numbers…</p>`;
+  setTimeout(() => {
+    const V = versatility(), L = live();
+    // use-case balance: each piece split evenly across the occasions it's tagged for
+    const clothes = L.filter(i => CLOTHES.includes(i.slot));
+    const share = {casual: 0, work: 0, dressy: 0};
+    clothes.forEach(i => i.formality.forEach(f => share[f] += 1 / i.formality.length));
+    const pct = o => Math.round(share[o] / clothes.length * 100);
+    const verdict = o => { const r = pct(o) / TARGET[o]; return r >= 1.4 ? ["over", "Overbuilt"] : r <= .7 ? ["thin", "Thin"] : ["ok", "On track"]; };
+    const cats = [["Shirts", ["top"]], ["Bottoms", ["bottom"]], ["Shoes", ["shoes"]], ["Layers", ["mid", "outer"]], ["Tailoring", ["jacket", "suit"]]];
+    const cnt = (o, slots) => clothes.filter(i => slots.includes(i.slot) && i.formality.includes(o)).length;
+    const thin = OCCS.filter(o => verdict(o)[0] === "thin"), over = OCCS.filter(o => verdict(o)[0] === "over");
+    const summary = [thin.length && `${thin.map(cap).join(" and ")} ${thin.length > 1 ? "are" : "is"} thin for how often you dress that way`, over.length && `${over.join(" and ")} ${over.length > 1 ? "are" : "is"} overbuilt`].filter(Boolean).join("; ");
+
+    const scored = L.filter(i => !unscored(i));
+    const byRatio = [...scored].sort((a, b) => V.ratio[b.id] - V.ratio[a.id] || V.score[b.id] - V.score[a.id]);
+    const top = byRatio.slice(0, 8), low = byRatio.slice(-8).reverse();
+    $("#insStats").textContent = `${V.total.toLocaleString()} valid outfits from ${scored.length} scored pieces`;
+    $("#insBody").innerHTML = `
+      <h2 class="fit-h">Use-case balance <span>share of your clothes vs. share of your days</span></h2>
+      <div class="fit-card bal">${OCCS.map(o => { const [cls, lab] = verdict(o); return `<div class="bal-row">
+        <div class="bal-lab"><b>${cap(o)}</b><span class="pill ${cls}">${lab}</span></div>
+        <div class="bal-track"><i class="bal-fill" style="width:${pct(o)}%"></i><i class="bal-target" style="left:${TARGET[o]}%" title="Target ${TARGET[o]}%"></i></div>
+        <div class="bal-num"><b>${pct(o)}%</b> of clothes · target ${TARGET[o]}%</div></div>`; }).join("")}
+        ${summary ? `<p class="bal-sum">${esc(summary)}.</p>` : ""}
+        <p class="fit-sub">Each piece is split across the occasions it's tagged for. Bar = your clothes, line = how often you dress that way. Accessories aren't counted.</p></div>
+      <div class="fit-card ins-table"><h3>Pieces by occasion</h3><table>
+        <thead><tr><th></th>${cats.map(([c]) => `<th>${c}</th>`).join("")}<th>Outfits</th></tr></thead>
+        <tbody>${OCCS.map(o => `<tr><th>${cap(o)}</th>${cats.map(([, s]) => `<td>${cnt(o, s)}</td>`).join("")}<td>${V.occCount[o].toLocaleString()}</td></tr>`).join("")}</tbody></table>
+        <p class="fit-sub">A piece tagged for two occasions counts in both rows. Outfits = shirt + bottoms + shoes combinations that pass the style checks in at least one season.</p></div>
+
+      <h2 class="fit-h">Versatility <span>how many outfits each piece works in</span></h2>
+      <div class="fit-grid ins-two">
+        <div class="fit-card"><h3>Workhorses</h3><p class="fit-sub">Most outfits for their category</p>${top.map(insRow).join("")}</div>
+        <div class="fit-card"><h3>Least versatile</h3><p class="fit-sub">Fewest outfits for their category. Cut candidates, or pieces that need a partner.</p>${low.map(insRow).join("")}</div>
+      </div>
+      <div class="ins-cats">${[...SCORED].map(slot => { const xs = scored.filter(i => i.slot === slot).sort((a, b) => V.score[b.id] - V.score[a.id]); if (!xs.length) return "";
+        const max = V.score[xs[0].id] || 1;
+        return `<details class="fit-card"><summary><h3>${cap(SLOT_NOUN[slot])}<span class="muted">${xs.length}</span></h3></summary>${xs.map(i => `<a class="ins-bar" href="#closet" data-open="${i.id}"><span>${esc(shortName(i))}</span><i style="width:${Math.max(2, V.score[i.id] / max * 100)}%"></i><b>${V.score[i.id].toLocaleString()}</b></a>`).join("")}</details>`; }).join("")}</div>
+      <p class="fit-sub ins-foot">How it's counted: an outfit is a shirt, bottoms and shoes (or a suit, shirt and shoes) that passes the site's style checks with no warnings or style tips, for an occasion and season they share. Each outfit counts once per season it works in, divided by four, so a year-round outfit counts as 1 and a summer-only outfit as ¼. Sweaters, outerwear, jackets and ties score the outfits they can go over. Duck boots, swim shorts and accessories aren't scored.</p>`;
+  }, 20);
+}
+
 /* ---------- events ---------- */
 function bind() {
   window.addEventListener("hashchange", route);
@@ -923,6 +1050,7 @@ function bind() {
   });
 
   $("#unitToggle").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; units = b.dataset.unit; try { localStorage.setItem(UNIT_KEY, units); } catch (x) {} renderFit(); });
+  $("#insBody").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
   $("#fitBody").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
   $("#occChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.outfitOcc = c.dataset.occ; renderOutfits(); } });
   $("#outfitGrid").addEventListener("click", e => {
@@ -977,6 +1105,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     });
     if (changed) persist();
     bind(); route();
+    setTimeout(versatility, 1200);   // warm the Insights cache off the critical path
     loadWeather({...getLoc()});
   })
   .catch(() => { document.querySelector("main").innerHTML = `<p class="empty">Couldn't load wardrobe data.</p>`; });

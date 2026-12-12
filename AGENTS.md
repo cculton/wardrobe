@@ -33,7 +33,7 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 | `data/measurements.json` | Body, garment, foot-scan and Proper Cloth measurements shown on the **Fit** page |
 | `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |
 | `images/<id>.webp` | One photo per item, named by item id |
-| `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`) and the Fit page (`renderFit()`). The site is read-only: it never writes to the repo |
+| `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`), the Insights page (`versatility()` scores how many clean outfits each piece makes using `checks()` and `colorPenalty()`; `TARGET` holds the owner's casual/work/dressy split, 75/15/10) and the Fit page (`renderFit()`). The site is read-only: it never writes to the repo |
 | `scripts/validate.mjs` | Validator + formatter for both data files (Node 18+, no installs) |
 | `scripts/add_photo.py` | Converts any image into `images/<id>.webp` with the site's standard framing: background trimmed, garment centered on a 720×720 white square (needs Pillow). `--all` re-frames every photo |
 | `.github/workflows/validate.yml` | Runs the validator on every push and PR |

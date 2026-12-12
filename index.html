@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
 <header class="masthead">
@@ -23,6 +23,7 @@
       <a href="#closet" data-tab="closet">Closet</a>
       <a href="#build" data-tab="build">Build</a>
       <a href="#outfits" data-tab="outfits">Outfits</a>
+      <a href="#insights" data-tab="insights">Insights</a>
       <a href="#fit" data-tab="fit">Fit</a>
     </nav>
   </div>
@@ -43,6 +44,7 @@
           <option value="brand">Brand</option>
           <option value="color">Color: dark → light</option>
           <option value="color-light">Color: light → dark</option>
+          <option value="versatile">Most versatile</option>
         </select>
       </label>
       <div class="seg" id="useFilter" role="group" aria-label="Use case">
@@ -141,6 +143,12 @@
       <label class="btn ghost">Import outfits<input type="file" id="importOutfits" accept="application/json" hidden></label>
     </div>
   </section>
+  <!-- INSIGHTS -->
+  <section id="view-insights" class="view" hidden>
+    <div class="intro"><h1>Insights</h1><p class="stats" id="insStats"></p></div>
+    <div id="insBody"></div>
+  </section>
+
   <!-- FIT / MEASUREMENTS -->
   <section id="view-fit" class="view" hidden>
     <div class="intro intro-row">
@@ -157,6 +165,6 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
