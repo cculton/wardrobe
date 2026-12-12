@@ -80,6 +80,7 @@ Every item in `items` has these **required** fields:
 | `weatherproof` | outer, shoes | Array of `"rain"` and/or `"snow"` |
 | `note` | any | Short fact shown on the item (`"Tailored waist"`) |
 | `source` | any | URL where the photo came from |
+| `hex` | any with a photo | Main color estimated from the photo, `"#3e2921"` (lowercase). Drives the color sort; see below |
 | `added` | any | `YYYY-MM-DD` the item was added (the site sets this) |
 | `removed` | any | `true` = removed from the wardrobe (hidden, restorable) |
 
@@ -99,7 +100,8 @@ Any other field fails validation. To add a new field, update this file, `OPTIONA
 | Dress trousers | Pants | bottom | Chinos & Trousers | trouser | 2.2 |
 | Joggers / sweatpants | Pants | bottom | Sweatpants / Joggers | jogger | 2.5 (fleece 3) |
 | Shorts | Shorts | bottom | Shorts | shorts | 0 |
-| Sweater / quarter-zip | Sweaters | mid | Sweaters | (none) | 2.5–3 |
+| Swim shorts / 2-in-1 quick-dry | Shorts | bottom | Swim (Surprise me skips these) | shorts | 0 |
+| Sweater / quarter-zip / sweatshirt | Sweaters | mid | Quarter-Zips or Crewnecks | (none) | 2.5–3 |
 | Hoodie | Outerwear | mid | Hoodies | hoodie | 3.5–4 |
 | Light jacket (Harrington, bomber, field jacket) | Outerwear | outer | Lightweight Jackets | (none) | 2.5–5 |
 | Rain shell | Outerwear | outer | Functional | (none) | 1.5, `weatherproof: ["rain"]` |
@@ -111,13 +113,20 @@ Any other field fails validation. To add a new field, update this file, `OPTIONA
 | Sneakers | Footwear | shoes | Casual Sneakers | sneaker | 0 |
 | Boots | Footwear | shoes | Boots | boot | 0.5 (suede 0.3) |
 | Belt | Belts | belt | Leather, Suede or Casual | (none) | 0 |
-| Tie | Ties | tie | Ties | (none) | 0 |
+| Tie | Ties | tie | Solid or Patterned (patterned ties also get `pattern: true`) | (none) | 0 |
 | Watch | Accessories | watch | Watches | (none) | 0 |
 | Pocket square | Accessories | extra | Pocket Squares | (none) | 0, `square: true` |
 | Sunglasses | Accessories | extra | Sunglasses | (none) | 0 |
 | Socks | Socks | socks | Socks | (none) | 0 |
 
 The warmth scale is additive: an outfit's warmth is the sum of its pieces, compared against a comfort band for the chosen temperature. Rough anchors: tee 1, chinos 2, merino sweater 3, puffer 6, overcoat 7, down parka 10.
+
+### Hex color and the closet's color sort
+
+Every item with a photo gets a `hex`: its main color estimated from the photo. The closet's color sort runs on it (perceived lightness, dark → light or the reverse), and the item details show it. Black, charcoal and navy items are held in fixed bands so they always sort black → charcoal → navy, whatever their photos say.
+
+- After adding or replacing a photo: `python3 scripts/photo_hex.py <id> --write` (or `--all --write` for every item missing one).
+- If the estimate is clearly off from the real garment, or breaks one of the owner's sort rules, set `hex` by hand (lowercase `#rrggbb`). Owner's rules so far: footwear runs espresso → brandy → mid-brown → terracotta; sweaters run black → dark brown → UNC quarter-zip → brown sweatshirt → oatmeal.
 
 ### Choosing formality and seasons
 
@@ -134,6 +143,7 @@ The warmth scale is additive: an outfit's warmth is the sum of its pieces, compa
    python3 scripts/add_photo.py 103 /path/to/image.jpg   # writes images/103.webp
    ```
    Put the image's page URL in `source`. No photo yet? Set `"photo": null`.
+   Then add its color: `python3 scripts/photo_hex.py 103 --write` (after the item is in the file).
 3. **Append the item** to the end of `items` with every required field, using the tables above. Example:
    ```json
    {

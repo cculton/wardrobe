@@ -27,7 +27,7 @@ const ZERO_WARMTH = ["belt","tie","watch","extra","socks"];
 const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", color:"string", colorFamily:"string", size:"string", slot:"string", formality:"array", seasons:"array", warmth:"number" };
 const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
-  weatherproof:"array", removed:"true", added:"string" };
+  weatherproof:"array", removed:"true", added:"string", hex:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
 const okType = (v, spec) => spec === "true" ? v === true : spec.split("|").includes(typeOf(v));
 
@@ -64,6 +64,7 @@ if (W.data) {
       if (ids.has(it.id)) err(`${where}: duplicate id (also item #${ids.get(it.id)})`);
       ids.set(it.id, n);
     }
+    if (it.hex !== undefined && !/^#[0-9a-f]{6}$/.test(it.hex)) err(`${where}: hex must look like "#3e2921" (lowercase)`);
     if (it.name === "") err(`${where}: name is empty`);
     if (it.group && !GROUPS.includes(it.group)) err(`${where}: group "${it.group}" not one of ${GROUPS.join(", ")}`);
     if (it.colorFamily && !COLOR_FAMILIES.includes(it.colorFamily)) err(`${where}: colorFamily "${it.colorFamily}" not one of ${COLOR_FAMILIES.join(", ")}`);

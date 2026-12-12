@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 <header class="masthead">
@@ -40,7 +40,8 @@
       <label class="sort-ctl">Sort
         <select id="sortBy" aria-label="Sort closet">
           <option value="default">Default</option>
-          <option value="color">Color</option>
+          <option value="color">Color: dark → light</option>
+          <option value="color-light">Color: light → dark</option>
           <option value="brand">Brand</option>
         </select>
       </label>
@@ -156,6 +157,6 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

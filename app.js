@@ -61,7 +61,7 @@ function loadOutfits(seed) {
 function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(outfits)); } catch (e) { toast("Couldn't save in this browser"); } }
 
 /* ---------- helpers ---------- */
-const sw = it => `<span class="swatch" style="background:${SWATCH[it.colorFamily] || "#ccc"}"></span>`;
+const sw = it => `<span class="swatch" style="background:${it.hex || SWATCH[it.colorFamily] || "#ccc"}"></span>`;
 const title = it => it.brand ? `${it.brand} ${it.name}` : it.name;
 const shortName = it => it.slot === "watch" ? `${it.brand} ${it.name.replace(/ \d+mm$/, "")}`
   : it.slot === "socks" ? `${it.color} socks`
@@ -102,21 +102,28 @@ function route() {
 }
 
 /* ---------- closet ---------- */
-// Neutrals light → dark, then blues light → dark, greens, earth tones, warm accents.
-const COLOR_ORDER = ["white","silver","gray","charcoal","black","lightblue","blue","navy","green","olive","tan","brown","gold","salmon","coral","burgundy"];
-const colorRank = i => { const k = COLOR_ORDER.indexOf(i.colorFamily); return k < 0 ? COLOR_ORDER.length : k; };
-// Shade within a color family, from the color name: light/pale first, dark/deep last.
-function shadeRank(i) {
-  const c = i.color.toLowerCase().split(/[\/,(]/)[0];
-  if (/\b(light|pale|ivory|cream|heather(ed)?|faded|sky|stone|oatmeal)\b/.test(c)) return 0;
-  if (/\b(dark|deep|midnight|espresso|charcoal)\b/.test(c)) return 2;
-  return 1;
+// Color sort uses each item's "hex" (estimated from its photo by scripts/photo_hex.py).
+// Perceived lightness (CIELAB L*, 0 = black, 100 = white), with black, charcoal and navy held in
+// fixed bands so they always run black → charcoal → navy (photos make navy look as dark as black).
+function lstar(hex) {
+  const f = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+  const n = parseInt(hex.slice(1), 16), Y = .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255);
+  return Y > .008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y;
+}
+const FAMILY_L = { black: 10, charcoal: 25, navy: 20, burgundy: 28, green: 35, olive: 40, brown: 35, blue: 50, gray: 55, gold: 55, tan: 60, coral: 60, salmon: 62, silver: 70, lightblue: 75, white: 95 };
+function shade(i) {
+  const L = i.hex ? lstar(i.hex) : FAMILY_L[i.colorFamily] ?? 50;
+  if (i.colorFamily === "black") return 2 + L * .4;      // ~2–12
+  if (i.colorFamily === "charcoal") return 18 + L * .15; // ~20–23
+  if (i.colorFamily === "navy") return 24 + L * .2;      // ~25–30
+  return L;
 }
 const UNBRANDED = new Set(["", "unknown", "unbranded", "no brand"]);
 const brandKey = i => UNBRANDED.has((i.brand || "").trim().toLowerCase()) ? null : i.brand.trim();
 function sortItems(list, by = state.sort) {
   const cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
-  const byColor = (a, b) => colorRank(a) - colorRank(b) || shadeRank(a) - shadeRank(b) || cmp(a.color, b.color);
+  const byColor = (a, b) => shade(a) - shade(b) || cmp(a.color, b.color);
+  if (by === "color-light") return [...list].sort((a, b) => byColor(b, a) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name));
   if (by === "color") return [...list].sort((a, b) => byColor(a, b) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name) || cmp(a.id, b.id));
   if (by === "brand") return [...list].sort((a, b) => {
     const A = brandKey(a), B = brandKey(b);
@@ -171,6 +178,7 @@ function openItem(id) {
       <div><div class="meta" style="padding:0"><div class="brand">${esc(it.group)} · ${esc(it.sub)}</div></div>
       <h2>${esc(title(it))}</h2></div>
       <dl class="kv"><dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>
+        ${it.hex ? `<dt>Hex</dt><dd><span class="hex-chip" style="background:${esc(it.hex)}"></span><code>${esc(it.hex)}</code> <span class="muted">est. from photo</span></dd>` : ""}
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
         <dt>Outfits</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any outfit yet"}</dd></dl>
       <div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
@@ -252,7 +260,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "21";
+const VERSION = "23";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -442,6 +450,7 @@ function generate(occ, kept, T = 65, season = null, wx = "clear") {
   else if (!has("bottom")) {
     let bots = pool("bottom").filter(b => b.kind !== "jogger");
     if (jacket) bots = bots.filter(b => b.kind !== "shorts");
+    bots = bots.filter(b => b.sub !== "Swim"); // swim shorts only when picked by hand
     const shortsP = occ !== "casual" || T < 68 ? 0 : T >= 80 ? .65 : .3;
     if (!chance(shortsP)) bots = bots.filter(b => b.kind !== "shorts");
     it.bottom = rnd(bots).id;
@@ -531,7 +540,7 @@ function generate(occ, kept, T = 65, season = null, wx = "clear") {
       const map = {navy:["navy"], charcoal:["gray","black"], gray:["gray"], black:["black"]};
       const ok = map[want] || ["navy","gray"];
       const match = dark.filter(s => ok.includes(s.colorFamily));
-      it.socks = rnd(match.length ? match : dark).id;
+      if (dark.length) it.socks = rnd(match.length ? match : dark).id;
     }
   }
   // watch

@@ -280,3 +280,6 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .sub-title{font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:4px 0 12px;display:flex;gap:8px;align-items:baseline}
 .sub-title span{color:var(--ink-3);font-weight:500}
 .sub-toggle{white-space:nowrap}
+.hex-chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.kv code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
+.kv .muted{color:var(--ink-3);font-size:12px}

@@ -26,7 +26,8 @@
     "fall",
     "winter"
    ],
-   "leatherSole": true
+   "leatherSole": true,
+   "hex": "#3e2921"
   },
   {
    "id": "002",
@@ -58,7 +59,8 @@
    "weatherproof": [
     "rain",
     "snow"
-   ]
+   ],
+   "hex": "#8a5232"
   },
   {
    "id": "003",
@@ -80,7 +82,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#d9d8d6"
   },
   {
    "id": "004",
@@ -103,7 +106,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#e3e2e3"
   },
   {
    "id": "005",
@@ -132,7 +136,8 @@
    "weatherproof": [
     "rain",
     "snow"
-   ]
+   ],
+   "hex": "#825b50"
   },
   {
    "id": "006",
@@ -161,7 +166,8 @@
    "weatherproof": [
     "rain",
     "snow"
-   ]
+   ],
+   "hex": "#65443b"
   },
   {
    "id": "007",
@@ -188,7 +194,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#866644"
   },
   {
    "id": "008",
@@ -214,7 +221,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#86472e"
   },
   {
    "id": "009",
@@ -241,7 +249,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#604137"
   },
   {
    "id": "010",
@@ -268,7 +277,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#453837"
   },
   {
    "id": "011",
@@ -295,7 +305,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#36383b"
   },
   {
    "id": "012",
@@ -319,7 +330,8 @@
    "seasons": [
     "spring",
     "fall"
-   ]
+   ],
+   "hex": "#8b6a33"
   },
   {
    "id": "013",
@@ -341,7 +353,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#bca390"
   },
   {
    "id": "014",
@@ -366,7 +379,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#782534"
   },
   {
    "id": "015",
@@ -390,7 +404,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#2b4039"
   },
   {
    "id": "016",
@@ -414,7 +429,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#3d3d3f"
   },
   {
    "id": "017",
@@ -438,7 +454,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#e3e2e7"
   },
   {
    "id": "018",
@@ -462,7 +479,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#1f1f1f"
   },
   {
    "id": "019",
@@ -486,7 +504,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#3a4762"
   },
   {
    "id": "020",
@@ -510,7 +529,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#74807e"
   },
   {
    "id": "021",
@@ -534,7 +554,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#454345"
   },
   {
    "id": "022",
@@ -559,7 +580,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#e7586e"
   },
   {
    "id": "023",
@@ -582,7 +604,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#5f6253"
   },
   {
    "id": "024",
@@ -606,7 +629,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#2e374f"
   },
   {
    "id": "025",
@@ -630,7 +654,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#232222"
   },
   {
    "id": "026",
@@ -656,7 +681,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#f2f1f3"
   },
   {
    "id": "027",
@@ -682,7 +708,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#c5d3ef"
   },
   {
    "id": "028",
@@ -709,7 +736,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#e4e4e1"
   },
   {
    "id": "029",
@@ -736,7 +764,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#b2bed6"
   },
   {
    "id": "030",
@@ -760,7 +789,8 @@
    "seasons": [
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#8d5b35"
   },
   {
    "id": "031",
@@ -786,7 +816,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#646d7c"
   },
   {
    "id": "032",
@@ -811,7 +842,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#527394"
   },
   {
    "id": "034",
@@ -833,7 +865,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#d6d4d5"
   },
   {
    "id": "035",
@@ -857,7 +890,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#aac7e2"
   },
   {
    "id": "036",
@@ -878,7 +912,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#9192a1"
   },
   {
    "id": "037",
@@ -900,7 +935,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#bacde1"
   },
   {
    "id": "038",
@@ -922,7 +958,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#282630"
   },
   {
    "id": "039",
@@ -945,7 +982,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#201c1c"
   },
   {
    "id": "040",
@@ -967,7 +1005,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#292423"
   },
   {
    "id": "041",
@@ -989,7 +1028,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#7a797c"
   },
   {
    "id": "042",
@@ -1011,7 +1051,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#91968d"
   },
   {
    "id": "043",
@@ -1032,7 +1073,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#27334b"
   },
   {
    "id": "044",
@@ -1053,12 +1095,13 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#211e24"
   },
   {
    "id": "045",
    "group": "Shorts",
-   "sub": "Shorts",
+   "sub": "Swim",
    "brand": "J.Crew Factory",
    "name": "6\" two-in-one quick-dry short",
    "color": "Light blue",
@@ -1074,12 +1117,14 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "note": "2-in-1 swim short",
+   "hex": "#728aa9"
   },
   {
    "id": "046",
    "group": "Shorts",
-   "sub": "Shorts",
+   "sub": "Swim",
    "brand": "J.Crew Factory",
    "name": "6\" two-in-one quick-dry short",
    "color": "Navy",
@@ -1096,7 +1141,9 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "note": "2-in-1 swim short",
+   "hex": "#292f44"
   },
   {
    "id": "047",
@@ -1121,7 +1168,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#262733"
   },
   {
    "id": "048",
@@ -1146,7 +1194,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#5d4d37"
   },
   {
    "id": "049",
@@ -1171,7 +1220,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#383738"
   },
   {
    "id": "050",
@@ -1194,7 +1244,8 @@
    "seasons": [
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#a56d41"
   },
   {
    "id": "051",
@@ -1219,7 +1270,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#48474c"
   },
   {
    "id": "052",
@@ -1243,7 +1295,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#6e5630"
   },
   {
    "id": "053",
@@ -1268,7 +1321,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#363638"
   },
   {
    "id": "054",
@@ -1291,7 +1345,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#1e1e1e"
   },
   {
    "id": "055",
@@ -1314,7 +1369,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#18191f"
   },
   {
    "id": "056",
@@ -1338,7 +1394,8 @@
     "fall",
     "winter"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#d5d2cb"
   },
   {
    "id": "057",
@@ -1361,7 +1418,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#2a2d40"
   },
   {
    "id": "058",
@@ -1383,7 +1441,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#272729"
   },
   {
    "id": "059",
@@ -1405,7 +1464,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#454851"
   },
   {
    "id": "060",
@@ -1426,7 +1486,8 @@
    "seasons": [
     "spring",
     "fall"
-   ]
+   ],
+   "hex": "#8b6949"
   },
   {
    "id": "061",
@@ -1447,7 +1508,8 @@
    "seasons": [
     "spring",
     "fall"
-   ]
+   ],
+   "hex": "#7d461f"
   },
   {
    "id": "062",
@@ -1472,7 +1534,8 @@
    ],
    "weatherproof": [
     "snow"
-   ]
+   ],
+   "hex": "#475151"
   },
   {
    "id": "063",
@@ -1494,7 +1557,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#1d1d1f"
   },
   {
    "id": "064",
@@ -1517,7 +1581,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#a7a8a5"
   },
   {
    "id": "065",
@@ -1540,7 +1605,8 @@
    "seasons": [
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#a76b03"
   },
   {
    "id": "066",
@@ -1563,7 +1629,8 @@
     "fall",
     "winter"
    ],
-   "source": "https://www.kohls.com/product/prd-7279476/mens-nike-black-carolina-panthers-club-logo-pullover-hoodie.jsp"
+   "source": "https://www.kohls.com/product/prd-7279476/mens-nike-black-carolina-panthers-club-logo-pullover-hoodie.jsp",
+   "hex": "#1b1b1c"
   },
   {
    "id": "067",
@@ -1588,7 +1655,8 @@
    ],
    "weatherproof": [
     "rain"
-   ]
+   ],
+   "hex": "#313033"
   },
   {
    "id": "068",
@@ -1614,7 +1682,8 @@
    "weatherproof": [
     "rain",
     "snow"
-   ]
+   ],
+   "hex": "#3f3f45"
   },
   {
    "id": "069",
@@ -1640,7 +1709,8 @@
    "weatherproof": [
     "rain",
     "snow"
-   ]
+   ],
+   "hex": "#232124"
   },
   {
    "id": "070",
@@ -1664,7 +1734,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#7f6350"
   },
   {
    "id": "071",
@@ -1689,7 +1760,8 @@
    "weatherproof": [
     "rain",
     "snow"
-   ]
+   ],
+   "hex": "#2a2a2a"
   },
   {
    "id": "072",
@@ -1712,15 +1784,16 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#33333f"
   },
   {
    "id": "073",
    "group": "Sweaters",
-   "sub": "Sweaters",
+   "sub": "Quarter-Zips",
    "brand": "Spier & Mackay",
    "name": "Merino quarter-zip",
-   "color": "Brown",
+   "color": "Dark brown",
    "colorFamily": "brown",
    "size": "M",
    "slot": "mid",
@@ -1734,12 +1807,13 @@
    "seasons": [
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#2e211a"
   },
   {
    "id": "074",
    "group": "Sweaters",
-   "sub": "Sweaters",
+   "sub": "Quarter-Zips",
    "brand": "Spier & Mackay",
    "name": "Merino quarter-zip",
    "color": "Oatmeal",
@@ -1757,7 +1831,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#cdb3a6"
   },
   {
    "id": "075",
@@ -1782,7 +1857,8 @@
     "fall",
     "winter"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#56578b"
   },
   {
    "id": "076",
@@ -1805,7 +1881,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#645143"
   },
   {
    "id": "077",
@@ -1830,7 +1907,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#3a3a3b"
   },
   {
    "id": "078",
@@ -1855,7 +1933,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#2d2d35"
   },
   {
    "id": "079",
@@ -1879,7 +1958,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#d6c5b1"
   },
   {
    "id": "080",
@@ -1903,12 +1983,13 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#83878c"
   },
   {
    "id": "081",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Solid",
    "brand": "Charles Tyrwhitt",
    "name": "Wool tie",
    "color": "Burgundy",
@@ -1926,12 +2007,13 @@
    "seasons": [
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#2d2324"
   },
   {
    "id": "082",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Solid",
    "brand": "Charles Tyrwhitt",
    "name": "Silk tie",
    "color": "Burgundy",
@@ -1950,12 +2032,13 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#67343b"
   },
   {
    "id": "083",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Solid",
    "brand": "Charles Tyrwhitt",
    "name": "Silk tie",
    "color": "Navy",
@@ -1974,12 +2057,13 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#353b54"
   },
   {
    "id": "084",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Solid",
    "brand": "Charles Tyrwhitt",
    "name": "Silk tie",
    "color": "Black",
@@ -1998,12 +2082,13 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#2d2d2d"
   },
   {
    "id": "085",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Solid",
    "brand": "Charles Tyrwhitt",
    "name": "Italian grenadine tie",
    "color": "Dark green",
@@ -2022,12 +2107,13 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#24362a"
   },
   {
    "id": "086",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Charles Tyrwhitt",
    "name": "Dotted silk tie",
    "color": "Coral",
@@ -2047,12 +2133,13 @@
     "spring",
     "summer"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#edae86"
   },
   {
    "id": "087",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Charles Tyrwhitt",
    "name": "Diagonal stripe tie",
    "color": "Navy / red / white",
@@ -2071,12 +2158,13 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#282a3c"
   },
   {
    "id": "088",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Zara",
    "name": "Fine pinstripe tie",
    "color": "Deep navy",
@@ -2095,12 +2183,13 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#202332"
   },
   {
    "id": "089",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Charles Tyrwhitt",
    "name": "Geometric tie",
    "color": "Ivory / navy",
@@ -2117,12 +2206,13 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#727384"
   },
   {
    "id": "090",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Charles Tyrwhitt",
    "name": "Silk/linen stripe tie",
    "color": "Gray-blue / silver",
@@ -2139,12 +2229,13 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#54545f"
   },
   {
    "id": "091",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "J.Crew",
    "name": "Matte micro-grid tie",
    "color": "Light gray",
@@ -2169,7 +2260,7 @@
   {
    "id": "092",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Zimni",
    "name": "Diagonal stripe tie",
    "color": "Light blue / navy / Carolina / white",
@@ -2186,7 +2277,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "hex": "#293141"
   },
   {
    "id": "093",
@@ -2209,7 +2301,8 @@
     "spring",
     "summer",
     "fall"
-   ]
+   ],
+   "hex": "#626a5d"
   },
   {
    "id": "094",
@@ -2234,7 +2327,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#382f2d"
   },
   {
    "id": "095",
@@ -2258,7 +2352,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#453633"
   },
   {
    "id": "096",
@@ -2283,7 +2378,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#1f1f1f"
   },
   {
    "id": "097",
@@ -2307,7 +2403,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "hex": "#f1f0f4"
   },
   {
    "id": "098",
@@ -2330,7 +2427,8 @@
    "seasons": [
     "spring",
     "fall"
-   ]
+   ],
+   "hex": "#444135"
   },
   {
    "id": "099",
@@ -2354,7 +2452,8 @@
     "fall",
     "winter"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#d9d8da"
   },
   {
    "id": "100",
@@ -2380,7 +2479,8 @@
     "fall",
     "winter"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#2c1f6f"
   },
   {
    "id": "101",
@@ -2406,7 +2506,8 @@
     "fall",
     "winter"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#8f9494"
   },
   {
    "id": "102",
@@ -2432,7 +2533,8 @@
     "fall",
     "winter"
    ],
-   "removed": true
+   "removed": true,
+   "hex": "#1d1c1c"
   },
   {
    "id": "103",
@@ -2456,7 +2558,8 @@
    "warmth": 2,
    "kind": "tee",
    "photo": "images/103.jpg",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#25252e"
   },
   {
    "id": "104",
@@ -2481,7 +2584,8 @@
    "warmth": 2,
    "kind": "chino",
    "photo": "images/104.jpg",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#1a2632"
   },
   {
    "id": "105",
@@ -2512,12 +2616,13 @@
    "photo": "images/105.webp",
    "added": "2026-12-12",
    "severeOnly": true,
-   "note": "Severe weather only"
+   "note": "Severe weather only",
+   "hex": "#916333"
   },
   {
    "id": "106",
    "group": "Ties",
-   "sub": "Ties",
+   "sub": "Patterned",
    "brand": "Zimni",
    "name": "Paisley tie",
    "color": "Blue / taupe",
@@ -2537,12 +2642,13 @@
    "warmth": 0,
    "pattern": true,
    "photo": "images/106.webp",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#7c7881"
   },
   {
    "id": "107",
    "group": "Sweaters",
-   "sub": "Sweaters",
+   "sub": "Crewnecks",
    "brand": "H&M",
    "name": "Cotton crewneck sweatshirt",
    "color": "Black",
@@ -2559,12 +2665,13 @@
    ],
    "warmth": 2.5,
    "photo": "images/107.jpg",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#171717"
   },
   {
    "id": "108",
    "group": "Sweaters",
-   "sub": "Sweaters",
+   "sub": "Crewnecks",
    "brand": "H&M",
    "name": "Cotton crewneck sweatshirt",
    "color": "Brown",
@@ -2581,12 +2688,13 @@
    ],
    "warmth": 2.5,
    "photo": "images/108.jpg",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#633f27"
   },
   {
    "id": "109",
    "group": "Sweaters",
-   "sub": "Sweaters",
+   "sub": "Quarter-Zips",
    "brand": "Jordan",
    "name": "UNC quarter-zip",
    "color": "Charcoal gray / Carolina blue",
@@ -2604,7 +2712,8 @@
    "warmth": 2.5,
    "photo": "images/109.png",
    "added": "2026-12-12",
-   "logo": true
+   "logo": true,
+   "hex": "#363636"
   },
   {
    "id": "110",
@@ -2630,7 +2739,8 @@
    "kind": "casual-ls",
    "collared": true,
    "photo": "images/110.png",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#2a2d37"
   },
   {
    "id": "111",
@@ -2654,7 +2764,8 @@
    "warmth": 1.5,
    "kind": "tee",
    "photo": "images/111.png",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#afb9c9"
   },
   {
    "id": "112",
@@ -2678,7 +2789,8 @@
    "warmth": 1.5,
    "kind": "tee",
    "photo": "images/112.png",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#281a13"
   },
   {
    "id": "113",
@@ -2702,7 +2814,8 @@
    "warmth": 1.5,
    "kind": "tee",
    "photo": "images/113.jpg",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#161616"
   },
   {
    "id": "114",
@@ -2725,7 +2838,8 @@
    "kind": "tee",
    "photo": "images/114.png",
    "added": "2026-12-12",
-   "note": "Muscle-fit model; fits like a regular T-shirt"
+   "note": "Muscle-fit model; fits like a regular T-shirt",
+   "hex": "#58644c"
   }
  ]
 }
