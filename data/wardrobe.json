@@ -2839,6 +2839,291 @@
    "added": "2026-12-12",
    "note": "Muscle-fit model; fits like a regular T-shirt",
    "hex": "#58644c"
+  },
+  {
+   "id": "115",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "No-show socks",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/115.webp",
+   "added": "2026-12-12",
+   "note": "No-show",
+   "hex": "#130f12"
+  },
+  {
+   "id": "116",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "No-show socks",
+   "color": "White",
+   "colorFamily": "white",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/116.webp",
+   "added": "2026-12-12",
+   "note": "No-show",
+   "hex": "#e8e8e8"
+  },
+  {
+   "id": "117",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "No-show socks",
+   "color": "Gray",
+   "colorFamily": "gray",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/117.webp",
+   "added": "2026-12-12",
+   "note": "No-show",
+   "hex": "#999895"
+  },
+  {
+   "id": "118",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "Saucony",
+   "name": "Running no-show socks",
+   "color": "Gray",
+   "colorFamily": "gray",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/118.webp",
+   "added": "2026-12-12",
+   "note": "No-show, for running",
+   "hex": "#5e6064"
+  },
+  {
+   "id": "119",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Quarter athletic socks",
+   "color": "White",
+   "colorFamily": "white",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/119.webp",
+   "added": "2026-12-12",
+   "note": "Quarter length",
+   "hex": "#d8d7dc"
+  },
+  {
+   "id": "120",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Quarter athletic socks",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/120.webp",
+   "added": "2026-12-12",
+   "note": "Quarter length",
+   "hex": "#2c2b30"
+  },
+  {
+   "id": "121",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Dress crew socks",
+   "color": "Khaki",
+   "colorFamily": "tan",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work",
+    "dressy"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/121.webp",
+   "added": "2026-12-12",
+   "hex": "#c8bcac"
+  },
+  {
+   "id": "122",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Dress crew socks",
+   "color": "Light gray",
+   "colorFamily": "gray",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work",
+    "dressy"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/122.webp",
+   "added": "2026-12-12",
+   "hex": "#929192"
+  },
+  {
+   "id": "123",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Dress crew socks",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work",
+    "dressy"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/123.webp",
+   "added": "2026-12-12",
+   "note": "From a black/navy/charcoal pack",
+   "hex": "#1d1a18"
+  },
+  {
+   "id": "124",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Dress crew socks",
+   "color": "Navy",
+   "colorFamily": "navy",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work",
+    "dressy"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/124.webp",
+   "added": "2026-12-12",
+   "note": "From a black/navy/charcoal pack",
+   "hex": "#1c1f2b"
+  },
+  {
+   "id": "125",
+   "group": "Socks",
+   "sub": "Socks",
+   "brand": "",
+   "name": "Dress crew socks",
+   "color": "Charcoal",
+   "colorFamily": "charcoal",
+   "size": "",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work",
+    "dressy"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/125.webp",
+   "added": "2026-12-12",
+   "note": "From a black/navy/charcoal pack",
+   "hex": "#4a4a4c"
   }
  ]
 }
