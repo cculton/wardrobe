@@ -2464,6 +2464,31 @@
    "kind": "tee",
    "photo": "images/103.webp",
    "added": "2026-12-12"
+  },
+  {
+   "id": "104",
+   "group": "Pants",
+   "sub": "Elevated Athleisure",
+   "brand": "lululemon",
+   "name": "ABC Classic Warpstreme",
+   "color": "Navy",
+   "colorFamily": "navy",
+   "size": "32×34",
+   "slot": "bottom",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 2,
+   "kind": "chino",
+   "photo": "images/104.webp",
+   "added": "2026-12-12"
   }
  ]
 }
