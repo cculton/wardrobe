@@ -1,0 +1,202 @@
+# AGENTS.md — instructions for AI tools editing this repo
+
+This repo is Cobey's personal wardrobe site: a closet inventory, an outfit builder with style checks, and saved outfits. It is a **static site** (plain HTML/CSS/JS, no build step, no dependencies) served by **GitHub Pages from the root of `main`**. Every push to `main` goes live in about a minute, so a broken commit breaks the live site.
+
+Most requests will be "add this piece", "remove that piece" or "fix this item". Follow this file exactly.
+
+---
+
+## Golden rules
+
+1. **`data/wardrobe.json` is the only source of truth for the inventory.** Do not create other inventory files. (The owner keeps an old `Wardrobe.txt` on his computer; it is not used by the site. Don't edit it unless asked.)
+2. **Never delete an item to remove it.** Set `"removed": true`. Only hard-delete if the owner explicitly asks, and then follow the hard-delete steps below.
+3. **Run the validator before every commit, and only commit when it prints `OK`:**
+   ```bash
+   node scripts/validate.mjs --fix   # formats both data files, then validates
+   node scripts/validate.mjs         # must exit 0
+   ```
+4. **Keep the canonical format.** Data files are `JSON.stringify(data, null, 1) + "\n"` (1-space indent, UTF-8, real characters like `×` and `é`, not `\u` escapes). The live site writes the file in exactly this format too, so `--fix` keeps diffs small.
+5. **Don't rename or renumber existing ids.** Saved outfits in people's browsers and share links point at ids.
+6. **Boolean flags are `true` or absent, never `false`.** Delete the key instead of setting it to `false`.
+7. **Set `"updated"`** (top of `wardrobe.json`) to today's date, `YYYY-MM-DD`, whenever you change items.
+8. **Inventory changes touch only `data/` and `images/`.** Don't edit `app.js`, `styles.css` or `index.html` unless the owner asks for a site change (see "Changing the site code").
+9. **Never commit secrets.** The site stores a GitHub token in the owner's browser only. No tokens, keys or `.env` files in the repo.
+10. **One logical change per commit**, with messages like `Add Red Wing Iron Ranger boots`, `Remove Goodfellow black belt`, `Update J.Crew 770 olive chino size`.
+
+---
+
+## File map
+
+| Path | What it is |
+|---|---|
+| `data/wardrobe.json` | Inventory: `{ "updated": "YYYY-MM-DD", "items": [ ... ] }` |
+| `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |
+| `images/<id>.webp` | One photo per item, named by item id |
+| `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`) and GitHub sync |
+| `scripts/validate.mjs` | Validator + formatter for both data files (Node 18+, no installs) |
+| `scripts/add_photo.py` | Converts any image into `images/<id>.webp` (needs Pillow) |
+| `.github/workflows/validate.yml` | Runs the validator on every push and PR |
+
+---
+
+## Item schema
+
+Every item in `items` has these **required** fields:
+
+| Field | Type | Rules |
+|---|---|---|
+| `id` | string | 3+ digits, e.g. `"103"` (added by AI/manual edits), or `"c"` + base36, e.g. `"cmxk2o6xo"` (added from the site). Unique. Never changes. |
+| `group` | string | Closet section. One of `Footwear, Shirts, Pants, Shorts, Sweaters, Outerwear, Tailoring, Belts, Ties, Accessories, Socks` |
+| `sub` | string | Subsection label shown in the item details. Reuse an existing one (see table below) |
+| `brand` | string | `""` if unknown |
+| `name` | string | Model/style without brand or color: `"770 chino"`, not `"J.Crew navy 770 chino"` |
+| `color` | string | Human color name: `"Espresso brown"`, `"Heather gray"` |
+| `colorFamily` | string | One of `brown, tan, white, black, navy, gray, charcoal, olive, green, burgundy, salmon, coral, gold, lightblue, blue, silver` (drives swatches and color rules) |
+| `size` | string | As the owner states it (`"M"`, `"32×32"`, `"11D"`, `"40L · 34 trouser"`); `""` if unknown |
+| `slot` | string | Builder slot. Must match the group (see table) |
+| `formality` | array | Non-empty subset of `casual, work, dressy`, in that order |
+| `seasons` | array | Non-empty subset of `spring, summer, fall, winter`, in that order |
+| `warmth` | number | Insulation score 0–12 (scale below). Must be 0 for belts, ties, watches, extras and socks |
+| `photo` | string or null | `"images/<id>.webp"`, or `null` if there is no photo yet |
+
+**Optional** fields. Only add them when they apply, and omit any flag that would be `false`:
+
+| Field | Applies to | Meaning |
+|---|---|---|
+| `kind` | top, bottom, shoes (required for these); mid (`"hoodie"` only) | top: `tee, polo, dress, ocbd, casual-ls, ss` · bottom: `chino, trouser, jogger, shorts` · shoes: `dress, sneaker, boot` |
+| `collared` | top | `true` for `dress`, `ocbd`, `casual-ls`; absent for others. Ties require it |
+| `leather` | shoes, belts, watches | `"brown"` or `"black"`. Leather shoes and belts also need `tone` |
+| `tone` | leather shoes/belts | `1` light, `2` mid, `3` dark. Belts must be within 1 of the shoes |
+| `suede` | shoes, belts | Suede. Shoes get flagged in rain/snow |
+| `leatherSole` | shoes | Leather-soled dress shoes (slick in snow) |
+| `braided` | belts | Casual braided/stretch belt |
+| `metal` | watches | Metal bracelet (goes with any leather) |
+| `square` | extras | Pocket square (needs a jacket) |
+| `pattern` | any | Visibly patterned (stripes, checks, dots). 3+ patterns get flagged |
+| `accent` | tops, mids, ties | Loud accent color (burgundy, salmon, coral, gold). 2+ accents get flagged |
+| `logo` | any | Graphic/logo piece (casual only) |
+| `weatherproof` | outer, shoes | Array of `"rain"` and/or `"snow"` |
+| `note` | any | Short fact shown on the item (`"Tailored waist"`) |
+| `source` | any | URL where the photo came from |
+| `added` | any | `YYYY-MM-DD` the item was added (the site sets this) |
+| `removed` | any | `true` = removed from the wardrobe (hidden, restorable) |
+
+Any other field fails validation. To add a new field, update this file, `OPTIONAL` in `scripts/validate.mjs`, and the code in `app.js` that reads it, all in the same commit.
+
+### Group → slot → sub → kind → typical warmth
+
+| What it is | group | slot | sub (reuse these) | kind | warmth |
+|---|---|---|---|---|---|
+| T-shirt | Shirts | top | T-Shirts | tee | 1 |
+| Polo | Shirts | top | Polos | polo | 1 |
+| Dress shirt | Shirts | top | Dress Shirts | dress | 1.5 |
+| Oxford button-down | Shirts | top | Long-Sleeve Casual | ocbd | 1.6 |
+| Other long-sleeve button-up (chambray, corduroy, flannel) | Shirts | top | Long-Sleeve Casual | casual-ls | 1.8 (corduroy/flannel 2.5) |
+| Short-sleeve button-up | Shirts | top | Short-Sleeve Casual | ss | 0.8 (linen/airy 0.6) |
+| Chinos / casual pants | Pants | bottom | Chinos & Trousers (or Elevated Athleisure) | chino | 2 |
+| Dress trousers | Pants | bottom | Chinos & Trousers | trouser | 2.2 |
+| Joggers / sweatpants | Pants | bottom | Sweatpants / Joggers | jogger | 2.5 (fleece 3) |
+| Shorts | Shorts | bottom | Shorts | shorts | 0 |
+| Sweater / quarter-zip | Sweaters | mid | Sweaters | (none) | 2.5–3 |
+| Hoodie | Outerwear | mid | Hoodies | hoodie | 3.5–4 |
+| Light jacket (Harrington, bomber, field jacket) | Outerwear | outer | Lightweight Jackets | (none) | 2.5–5 |
+| Rain shell | Outerwear | outer | Functional | (none) | 1.5, `weatherproof: ["rain"]` |
+| Puffer / insulated shell | Outerwear | outer | Functional | (none) | 5–6, usually `["rain","snow"]` |
+| Overcoat / heavy coat | Outerwear | outer | Coats | (none) | 7 (down parka 10) |
+| Blazer / sport coat | Tailoring | jacket | Blazers or Sport Coats | (none) | 1.5–2.5 |
+| Suit (jacket + trousers as one item) | Tailoring | suit | Suits | (none) | wool 4, cotton-linen 2.5 |
+| Dress shoes | Footwear | shoes | Dress / Smart Casual | dress | 0 |
+| Sneakers | Footwear | shoes | Casual Sneakers | sneaker | 0 |
+| Boots | Footwear | shoes | Boots | boot | 0.5 (suede 0.3) |
+| Belt | Belts | belt | Leather, Suede or Casual | (none) | 0 |
+| Tie | Ties | tie | Ties | (none) | 0 |
+| Watch | Accessories | watch | Watches | (none) | 0 |
+| Pocket square | Accessories | extra | Pocket Squares | (none) | 0, `square: true` |
+| Sunglasses | Accessories | extra | Sunglasses | (none) | 0 |
+| Socks | Socks | socks | Socks | (none) | 0 |
+
+The warmth scale is additive: an outfit's warmth is the sum of its pieces, compared against a comfort band for the chosen temperature. Rough anchors: tee 1, chinos 2, merino sweater 3, puffer 6, overcoat 7, down parka 10.
+
+### Choosing formality and seasons
+
+- **Formality:** `casual` = errands and weekends. `work` = office smart-casual (polos, OCBDs, chinos, blazers). `dressy` = weddings, interviews, suits. Most pieces are two of these, e.g. polo `casual, work`, dress shirt `work, dressy`. Joggers, hoodies, shorts, tees and sneakers are `casual` only.
+- **Seasons:** list every season the piece is really worn in. Year-round basics get all four. Linen and short sleeves: `spring, summer`. Corduroy, flannel, heavy wool, puffers: `fall, winter` (add `spring` for coats worn on cold early-spring days). Down parkas: `winter`. Avoid single-season tags unless the piece truly is one.
+
+---
+
+## Adding an item
+
+1. **Pick the id:** the highest all-digit id + 1, zero-padded to 3 digits (`102` → `"103"`). Never reuse an id, even one marked removed.
+2. **Photo** (optional but preferred): a clean product image of the exact item and color, ideally on a white background. Convert it:
+   ```bash
+   python3 scripts/add_photo.py 103 /path/to/image.jpg   # writes images/103.webp
+   ```
+   Put the image's page URL in `source`. No photo yet? Set `"photo": null`.
+3. **Append the item** to the end of `items` with every required field, using the tables above. Example:
+   ```json
+   {
+    "id": "103",
+    "group": "Footwear",
+    "sub": "Boots",
+    "brand": "Red Wing",
+    "name": "Iron Ranger",
+    "color": "Amber harness",
+    "colorFamily": "brown",
+    "size": "10.5D",
+    "slot": "shoes",
+    "formality": ["casual", "work"],
+    "seasons": ["spring", "fall", "winter"],
+    "warmth": 0.5,
+    "kind": "boot",
+    "leather": "brown",
+    "tone": 2,
+    "weatherproof": ["rain", "snow"],
+    "photo": "images/103.webp",
+    "source": "https://example.com/product-page",
+    "added": "2026-12-12"
+   }
+   ```
+   (Write it however you like; `--fix` reformats it.)
+4. Update `"updated"`, run `node scripts/validate.mjs --fix` then `node scripts/validate.mjs`, and commit `Add <Brand> <name>`.
+
+## Removing an item
+
+1. Find it by id (search brand + name + color; several items can share a name, e.g. four `770 chino` colors).
+2. Add `"removed": true`. Leave everything else, including its photo file and any `outfits.json` references. Removed items disappear from the closet, builder and Surprise me, and can be restored from the site's **Removed** filter.
+3. Update `"updated"`, validate, commit `Remove <Brand> <name> (<color>)`.
+
+**Restoring** = delete the `removed` key.
+
+**Hard delete** (only when the owner explicitly asks to erase it): remove the object from `items`, remove every reference to its id from `data/outfits.json` (drop the slot; for `extra` arrays drop the id and delete the key if the array empties), `git rm images/<id>.*`, then validate. The validator fails if any outfit still points at the id.
+
+## Editing an item
+
+Change only the fields that are wrong. Keep the id. If you change `slot`, re-check `group`, `kind`, `collared` and `warmth` against the table, and run the validator, which also checks that `data/outfits.json` still puts the item in a valid slot.
+
+## Items added from the site
+
+The owner can add, remove and restore pieces from the site itself, which commits straight to `data/wardrobe.json` (commit messages like `Add Red Wing Iron Ranger`, `Add photo: ...`, `Remove ...`). Those items have ids like `"cmxk2o6xo"`, an `added` date, and sometimes a `.jpg` photo. They are valid as-is. When tidying them up, you may improve `sub`, `warmth`, `seasons`, flags and the photo, but **keep the id** and don't rename the photo file unless you update `photo` in the same commit. Pull before editing (`git pull`), because the site may have committed since your last checkout.
+
+## Starter outfits (`data/outfits.json`)
+
+An array of `{ id, name, occ, season?, temp?, weather?, items }` where `items` maps slots (`outer, jacket, mid, top, tie, bottom, belt, shoes, socks, watch`) to an item id, and `extra` to an array of ids. A suit goes in `jacket` with no `bottom`. Starter outfits should pass the site's style checks for their own `occ`/`season`/`temp`/`weather`. Ids start with `seed-`.
+
+---
+
+## Changing the site code
+
+Only when asked. Then:
+
+- **Bump the cache version** whenever `app.js` or `styles.css` changes: `const VERSION = "N"` in `app.js` **and** both `?v=N` in `index.html` (the validator checks they match). Otherwise browsers keep the old script against the new page.
+- `GROUPS` and `SWATCH` in `app.js` must match `GROUPS` and `COLOR_FAMILIES` in `scripts/validate.mjs` (the validator checks this).
+- No build tools, frameworks or npm dependencies. Keep it plain files that GitHub Pages serves directly.
+- Test locally before pushing: `python3 -m http.server 8000`, open `http://localhost:8000`, check the closet, build an outfit, hit both Surprise buttons, and look for console errors.
+
+## Before you push: checklist
+
+- [ ] `git pull` first (the site commits too)
+- [ ] Only `data/` and `images/` changed (unless a site change was requested)
+- [ ] New item ids are unique, new photos exist at `images/<id>.webp`
+- [ ] `"updated"` is today
+- [ ] `node scripts/validate.mjs` prints `OK`
+- [ ] Commit message says what changed, in plain words

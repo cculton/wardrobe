@@ -22,10 +22,10 @@
    "source": "https://www.ebay.com/itm/405997616489",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ],
    "leatherSole": true
   },
@@ -51,10 +51,10 @@
    "source": "https://www.ebay.com/itm/116840083550",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -125,9 +125,9 @@
    "source": "https://thursdayboots.com/products/mens-captain-terracotta",
    "warmth": 0.5,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ],
    "weatherproof": [
     "rain",
@@ -155,9 +155,9 @@
    "source": "https://thursdayboots.com/products/mens-captain-brandy?srsltid=AfmBOoroT9mhIHSXJe4p9JqcJQTe7PamuCpkw0vfwhEVpLCqe76A-0Ur",
    "warmth": 0.5,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ],
    "weatherproof": [
     "rain",
@@ -186,8 +186,8 @@
    "source": "https://www.jcrew.com/p/mens/categories/shoes/boots/adults-1990-macalister-boots-in-suede/79438",
    "warmth": 0.3,
    "seasons": [
-    "fall",
     "spring",
+    "fall",
     "winter"
    ]
   },
@@ -211,10 +211,10 @@
    "source": "https://www.johnstonmurphy.com/p/men-sale-belts/feather-edge-belt/5000.html?dwvar_5000_color=Tan",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -238,10 +238,10 @@
    "source": "https://www.johnstonmurphy.com/p/mens-belts/shadow-edged-leather-belt/14816.html?dwvar_14816_color=Brown",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -265,10 +265,10 @@
    "source": "https://www.johnstonmurphy.com/p/mens-belts/topstitched-leather-belt/07561551-30.html",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -292,10 +292,10 @@
    "source": "https://www.upcitemdb.com/upc/197543931554",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -364,10 +364,10 @@
    "source": "https://www.uniqlo.com/ca/en/products/E455365-000/00",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -384,15 +384,14 @@
     "casual"
    ],
    "kind": "tee",
-   "accent": false,
    "photo": "images/015.webp",
    "source": "https://uq.goodjack.tw/hmall-products/u0000000017704",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -409,15 +408,14 @@
     "casual"
    ],
    "kind": "tee",
-   "accent": false,
    "photo": "images/016.webp",
    "source": "https://www.ebay.com/itm/167785731881",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -438,10 +436,10 @@
    "source": "https://freshcleantees.com/products/white-crew-neck",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -462,10 +460,10 @@
    "source": "https://freshcleantees.com/en-ca/products/black-crew-neck",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -486,10 +484,10 @@
    "source": "https://freshcleantees.com/products/navy-crew-neck",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -510,10 +508,10 @@
    "source": "https://www.ebay.com/itm/800577449137",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -534,10 +532,10 @@
    "source": "https://freshcleantees.com/products/charcoal-crew-neck",
    "warmth": 1,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -580,7 +578,6 @@
     "work"
    ],
    "kind": "polo",
-   "accent": false,
    "photo": "images/023.webp",
    "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/performance-piqueacute-polo-shirt/CG194",
    "warmth": 1,
@@ -605,7 +602,6 @@
     "work"
    ],
    "kind": "polo",
-   "accent": false,
    "photo": "images/024.webp",
    "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/slim-performance-piqueacute-polo-shirt/CG194?N=LARGE&color_name=evening-sky&fit=Slim&noPopUp=true",
    "warmth": 1,
@@ -630,7 +626,6 @@
     "work"
    ],
    "kind": "polo",
-   "accent": false,
    "photo": "images/025.webp",
    "source": "https://www.jcrew.com/buy/performance-polo-shirts-0agz07b",
    "warmth": 1,
@@ -660,10 +655,10 @@
    "source": "https://us.spierandmackay.com/product/white-twill-non-iron-shirt-8747-c2f5",
    "warmth": 1.5,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -686,10 +681,10 @@
    "source": "https://www.spierandmackay.com/product/product-detail/blue-twill-non-iron-shirt",
    "warmth": 1.5,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -713,10 +708,10 @@
    "source": "https://www.jcrew.com/p/mens/categories/clothing/shirts/broken-in-oxford/broken-in-garment-dyed-organic-cotton-oxford-shirt/AU762",
    "warmth": 1.6,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -740,10 +735,10 @@
    "source": "https://www.spierandmackay.com/mto_product/TS-3323-MTO?srsltid=AfmBOorcrODp78_5lA0UmKo1I1CdeuOezkWRfkjmk01M4qFAauSPkdLz",
    "warmth": 1.6,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -790,10 +785,10 @@
    "source": "https://www.jcrew.com/p/mens/categories/clothing/dress-shirts/business-casual-shirts/bowery-wrinkle-free-dress-shirt-with-spread-collar/BK293",
    "warmth": 1.8,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1129,10 +1124,10 @@
    "source": "https://www.jcrew.com/bg/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=navy&display=standard&fit=Straight",
    "warmth": 2,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1155,9 +1150,9 @@
    "source": "https://www.jcrew.com/ca/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886?N=38%2F32&color_name=catskill-green",
    "warmth": 2,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1179,10 +1174,10 @@
    "source": "https://www.jcrew.com/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886",
    "warmth": 2,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1227,10 +1222,10 @@
    "source": "https://us.spierandmackay.com/product/medium-grey-flannel-moro-trousers-15121-nt01",
    "warmth": 2.2,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1253,9 +1248,9 @@
    "source": "https://www.ebay.com/itm/940105639098",
    "warmth": 2,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1278,10 +1273,10 @@
    "source": "https://www.ebay.com/itm/406185702025",
    "warmth": 2,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1302,9 +1297,9 @@
    "source": "https://thegympeople.com/collections/men/products/mens-fleece-sweatpants",
    "warmth": 2.5,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1325,9 +1320,9 @@
    "source": "https://www.ebay.com/itm/116880881175",
    "warmth": 2.5,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1348,9 +1343,9 @@
    "source": "https://www.ebay.com/itm/137834353748",
    "warmth": 3,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1437,8 +1432,8 @@
    "source": "https://www.ebay.com/itm/900118988020",
    "warmth": 3.5,
    "seasons": [
-    "fall",
-    "spring"
+    "spring",
+    "fall"
    ]
   },
   {
@@ -1458,8 +1453,8 @@
    "source": "https://www.jcrew.com/plp/mens/features/wallace-and-barnes",
    "warmth": 3.5,
    "seasons": [
-    "fall",
-    "spring"
+    "spring",
+    "fall"
    ]
   },
   {
@@ -1505,9 +1500,9 @@
    "source": "https://www.ebay.com/itm/135200190552",
    "warmth": 4,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1770,9 +1765,9 @@
    "source": "https://www.spierandmackay.com/product/product-detail/oatmeal-easy-merino-quarter-zip-sweater",
    "warmth": 3,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1794,9 +1789,9 @@
    "source": "https://www.ebay.com/itm/860048291837",
    "warmth": 2.5,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1818,9 +1813,9 @@
    "source": "https://www.ebay.com/itm/336285080305",
    "warmth": 2.5,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1842,10 +1837,10 @@
    "source": "https://us.spierandmackay.com/product/charcoal-high-twist-wool-suit-11166-sc01-nt01",
    "warmth": 4,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1867,10 +1862,10 @@
    "source": "https://us.spierandmackay.com/product/navy-high-twist-wool-suit-11163-sc01-nt01",
    "warmth": 4,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -1936,7 +1931,6 @@
     "work",
     "dressy"
    ],
-   "pattern": false,
    "accent": true,
    "photo": "images/081.webp",
    "source": "https://www.johnlewis.com/charles-tyrwhitt-textured-pure-wool-tie-burgundy-red/p114175407",
@@ -1960,15 +1954,14 @@
     "work",
     "dressy"
    ],
-   "pattern": false,
    "accent": true,
    "photo": "images/082.webp",
    "source": "https://www.charlestyrwhitt.com/us/silk-tie---burgundy-red/TIC2111BGD.html",
    "warmth": 0,
    "seasons": [
+    "spring",
     "fall",
-    "winter",
-    "spring"
+    "winter"
    ]
   },
   {
@@ -1985,16 +1978,14 @@
     "work",
     "dressy"
    ],
-   "pattern": false,
-   "accent": false,
    "photo": "images/083.webp",
    "source": "https://www.charlestyrwhitt.com/us/silk-textured-tie---navy/TIC2111NAV.html",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2011,16 +2002,14 @@
     "work",
     "dressy"
    ],
-   "pattern": false,
-   "accent": false,
    "photo": "images/084.webp",
    "source": "https://www.charlestyrwhitt.com/us/silk-textured-tie---black/TIC2111BLK.html",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2037,16 +2026,14 @@
     "work",
     "dressy"
    ],
-   "pattern": false,
-   "accent": false,
    "photo": "images/085.webp",
    "source": "https://www.charlestyrwhitt.com/ca/en_CA/silk-grenadine-tie---dark-green/TIL0640DGN.html",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2088,15 +2075,14 @@
     "dressy"
    ],
    "pattern": true,
-   "accent": false,
    "photo": "images/087.webp",
    "source": "https://www.ebay.com/itm/235607581129",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2114,14 +2100,13 @@
     "dressy"
    ],
    "pattern": true,
-   "accent": false,
    "photo": null,
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2139,7 +2124,6 @@
     "dressy"
    ],
    "pattern": true,
-   "accent": false,
    "photo": "images/089.webp",
    "source": "https://www.ebay.com/itm/800940932254",
    "warmth": 0,
@@ -2163,7 +2147,6 @@
     "dressy"
    ],
    "pattern": true,
-   "accent": false,
    "photo": "images/090.webp",
    "source": "https://www.ebay.com/itm/128159595640",
    "warmth": 0,
@@ -2187,14 +2170,13 @@
     "dressy"
    ],
    "pattern": true,
-   "accent": false,
    "photo": null,
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2212,7 +2194,6 @@
     "dressy"
    ],
    "pattern": true,
-   "accent": false,
    "photo": "images/092.webp",
    "source": "https://www.ebay.com/itm/146049439518",
    "warmth": 0,
@@ -2264,10 +2245,10 @@
    "source": "https://www.bezali.com/products/timex-mens-tw2r42600-weekender-chronograph-brown-leather-watch",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2289,10 +2270,10 @@
    "source": "https://www.ebay.com/itm/206606679198",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2315,10 +2296,10 @@
    "source": "https://www.ebay.com/itm/336924882596",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2340,10 +2321,10 @@
    "source": "https://www.rampleyandco.com/products/white-linen-pocket-square",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2366,8 +2347,8 @@
    "source": "https://www.ebay.com/itm/325773373104",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "spring"
+    "spring",
+    "fall"
    ]
   },
   {
@@ -2387,10 +2368,10 @@
    "source": "https://www.ebay.com/itm/127013974691",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2412,10 +2393,10 @@
    "source": "https://www.ebay.com/itm/123708849416",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2437,10 +2418,10 @@
    "source": "https://www.ebay.com/itm/153970650280",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   },
   {
@@ -2462,10 +2443,10 @@
    "source": "https://www.ebay.com/itm/274432701856",
    "warmth": 0,
    "seasons": [
-    "fall",
-    "winter",
     "spring",
-    "summer"
+    "summer",
+    "fall",
+    "winter"
    ]
   }
  ]
