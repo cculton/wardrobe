@@ -43,7 +43,7 @@ const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for t
 // Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
 try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const state = {
-  group: "All", use: "all", q: "",
+  group: "All", use: "all", q: "", sort: (() => { try { return localStorage.getItem("wardrobe.sort.v1") || "default"; } catch (e) { return "default"; } })(),
   build: {name:"", occ:"casual", temp:65, season: seasonNow(), weather: "clear", items:{}, editingId:null},
   weatherTouched: false,
   tempTouched: false, wx: null,
@@ -102,6 +102,14 @@ function route() {
 }
 
 /* ---------- closet ---------- */
+// Light neutrals → dark neutrals → blues → greens/earth tones → warm accents.
+const COLOR_ORDER = ["white","silver","gray","charcoal","black","navy","blue","lightblue","green","olive","tan","brown","gold","burgundy","salmon","coral"];
+function sortItems(list) {
+  const by = state.sort, cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base"});
+  if (by === "color") return [...list].sort((a, b) => COLOR_ORDER.indexOf(a.colorFamily) - COLOR_ORDER.indexOf(b.colorFamily) || cmp(a.color, b.color) || cmp(a.brand, b.brand) || cmp(a.name, b.name));
+  if (by === "brand") return [...list].sort((a, b) => (!a.brand) - (!b.brand) || cmp(a.brand, b.brand) || cmp(a.name, b.name) || COLOR_ORDER.indexOf(a.colorFamily) - COLOR_ORDER.indexOf(b.colorFamily));
+  return list;
+}
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
   live().forEach(i => i.formality.forEach(f => counts[f]++));
@@ -121,7 +129,7 @@ function renderCloset() {
   if (!chips.includes(state.group)) state.group = "All";
   const groups = state.group === "All" ? GROUPS : [state.group];
   const html = groups.map(g => {
-    const list = pool.filter(i => i.group === g);
+    const list = sortItems(pool.filter(i => i.group === g));
     if (!list.length) return "";
     return `<div class="group-block"><div class="group-title"><h2>${g}</h2><span>${list.length}</span></div>
       <div class="grid">${list.map(i => cardHTML(i)).join("")}</div></div>`;
@@ -221,7 +229,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "19";
+const VERSION = "20";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -792,6 +800,8 @@ function renderFit() {
 function bind() {
   window.addEventListener("hashchange", route);
   $("#search").addEventListener("input", e => { state.q = e.target.value; renderCloset(); });
+  $("#sortBy").value = state.sort;
+  $("#sortBy").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem("wardrobe.sort.v1", state.sort); } catch (x) {} renderCloset(); });
   $("#useFilter").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     state.use = b.dataset.use; $$("#useFilter button").forEach(x => x.classList.toggle("on", x === b)); renderCloset();
