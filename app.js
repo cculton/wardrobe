@@ -43,7 +43,7 @@ const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for t
 // Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
 try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const state = {
-  group: "All", use: "all", q: "", sort: (() => { try { return localStorage.getItem("wardrobe.sort.v1") || "default"; } catch (e) { return "default"; } })(),
+  group: "All", use: "all", q: "", subgroups: (() => { try { return localStorage.getItem("wardrobe.subgroups.v1") === "1"; } catch (e) { return false; } })(), sort: (() => { try { return localStorage.getItem("wardrobe.sort.v1") || "default"; } catch (e) { return "default"; } })(),
   build: {name:"", occ:"casual", temp:65, season: seasonNow(), weather: "clear", items:{}, editingId:null},
   weatherTouched: false,
   tempTouched: false, wx: null,
@@ -102,13 +102,33 @@ function route() {
 }
 
 /* ---------- closet ---------- */
-// Light neutrals → dark neutrals → blues → greens/earth tones → warm accents.
-const COLOR_ORDER = ["white","silver","gray","charcoal","black","navy","blue","lightblue","green","olive","tan","brown","gold","burgundy","salmon","coral"];
-function sortItems(list) {
-  const by = state.sort, cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base"});
-  if (by === "color") return [...list].sort((a, b) => COLOR_ORDER.indexOf(a.colorFamily) - COLOR_ORDER.indexOf(b.colorFamily) || cmp(a.color, b.color) || cmp(a.brand, b.brand) || cmp(a.name, b.name));
-  if (by === "brand") return [...list].sort((a, b) => (!a.brand) - (!b.brand) || cmp(a.brand, b.brand) || cmp(a.name, b.name) || COLOR_ORDER.indexOf(a.colorFamily) - COLOR_ORDER.indexOf(b.colorFamily));
+// Neutrals light → dark, then blues light → dark, greens, earth tones, warm accents.
+const COLOR_ORDER = ["white","silver","gray","charcoal","black","lightblue","blue","navy","green","olive","tan","brown","gold","salmon","coral","burgundy"];
+const colorRank = i => { const k = COLOR_ORDER.indexOf(i.colorFamily); return k < 0 ? COLOR_ORDER.length : k; };
+// Shade within a color family, from the color name: light/pale first, dark/deep last.
+function shadeRank(i) {
+  const c = i.color.toLowerCase().split(/[\/,(]/)[0];
+  if (/\b(light|pale|ivory|cream|heather(ed)?|faded|sky|stone|oatmeal)\b/.test(c)) return 0;
+  if (/\b(dark|deep|midnight|espresso|charcoal)\b/.test(c)) return 2;
+  return 1;
+}
+const UNBRANDED = new Set(["", "unknown", "unbranded", "no brand"]);
+const brandKey = i => UNBRANDED.has((i.brand || "").trim().toLowerCase()) ? null : i.brand.trim();
+function sortItems(list, by = state.sort) {
+  const cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
+  const byColor = (a, b) => colorRank(a) - colorRank(b) || shadeRank(a) - shadeRank(b) || cmp(a.color, b.color);
+  if (by === "color") return [...list].sort((a, b) => byColor(a, b) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name) || cmp(a.id, b.id));
+  if (by === "brand") return [...list].sort((a, b) => {
+    const A = brandKey(a), B = brandKey(b);
+    return (A === null) - (B === null) || cmp(A || "", B || "") || cmp(a.name, b.name) || byColor(a, b) || cmp(a.id, b.id);
+  });
   return list;
+}
+// Subgroups follow the order each sub first appears in the inventory.
+function subgroups(list) {
+  const order = []; ITEMS.forEach(i => { if (!order.includes(i.sub)) order.push(i.sub); });
+  const map = new Map(); list.forEach(i => { if (!map.has(i.sub)) map.set(i.sub, []); map.get(i.sub).push(i); });
+  return [...map.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
 }
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
@@ -131,8 +151,11 @@ function renderCloset() {
   const html = groups.map(g => {
     const list = sortItems(pool.filter(i => i.group === g));
     if (!list.length) return "";
-    return `<div class="group-block"><div class="group-title"><h2>${g}</h2><span>${list.length}</span></div>
-      <div class="grid">${list.map(i => cardHTML(i)).join("")}</div></div>`;
+    const subs = state.subgroups ? subgroups(list) : [];
+    const body = subs.length > 1
+      ? subs.map(([sub, items]) => `<div class="subgroup"><h3 class="sub-title">${esc(sub)}<span>${items.length}</span></h3><div class="grid">${items.map(i => cardHTML(i)).join("")}</div></div>`).join("")
+      : `<div class="grid">${list.map(i => cardHTML(i)).join("")}</div>`;
+    return `<div class="group-block"><div class="group-title"><h2>${g}</h2><span>${list.length}</span></div>${body}</div>`;
   }).join("");
   $("#closetGrid").innerHTML = html || `<p class="empty">Nothing matches.</p>`;
 }
@@ -222,14 +245,14 @@ function renderPicker() {
   if (!s) { $("#pickerGrid").innerHTML = ""; return; }
   const fit = $("#fitOccasion").checked, occ = state.build.occ;
   const sea = state.build.season;
-  const list = live().filter(i => s.accept.includes(i.slot) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea)))));
+  const list = sortItems(live().filter(i => s.accept.includes(i.slot) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea))))));
   const cur = [state.build.items[s.key]].flat();
   $("#pickerGrid").innerHTML = list.length ? list.map(i => cardHTML(i, cur.includes(i.id) ? "sel" : "")).join("")
     : `<p class="picker-hint">Nothing in this slot fits a ${sea} ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "20";
+const VERSION = "21";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -801,6 +824,8 @@ function bind() {
   window.addEventListener("hashchange", route);
   $("#search").addEventListener("input", e => { state.q = e.target.value; renderCloset(); });
   $("#sortBy").value = state.sort;
+  $("#subToggle").checked = state.subgroups;
+  $("#subToggle").addEventListener("change", e => { state.subgroups = e.target.checked; try { localStorage.setItem("wardrobe.subgroups.v1", state.subgroups ? "1" : "0"); } catch (x) {} renderCloset(); });
   $("#sortBy").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem("wardrobe.sort.v1", state.sort); } catch (x) {} renderCloset(); });
   $("#useFilter").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
