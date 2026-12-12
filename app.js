@@ -37,148 +37,11 @@ const DEFAULT_LOC = {q: "Raleigh, NC"};
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia"};
 
 let ITEMS = [], BY_ID = {}, outfits = [];
-const REMOVED_KEY = "wardrobe.removed.v1";   // legacy: list of ids removed on this device only
-const PENDING_RM_KEY = "wardrobe.pendingRemoved.v1"; // id -> true/false changes not yet saved to GitHub
-let removed = new Set(), pendingRm = {};
-try { pendingRm = JSON.parse(localStorage.getItem(PENDING_RM_KEY)) || {}; } catch (e) {}
-try { (JSON.parse(localStorage.getItem(REMOVED_KEY)) || []).forEach(id => { if (!(id in pendingRm)) pendingRm[id] = true; }); localStorage.removeItem(REMOVED_KEY); } catch (e) {}
+let removed = new Set();
 const live = () => ITEMS.filter(i => !removed.has(i.id));
-const CUSTOM_KEY = "wardrobe.custom.v1";
-let custom = [];
-try { custom = JSON.parse(localStorage.getItem(CUSTOM_KEY)) || []; } catch (e) {}
-const CATS = [
-  // label, group, sub, slot, kind, warmth, occasions, extra
-  ["T-shirt","Shirts","T-Shirts","top","tee",1,["casual"]],
-  ["Polo","Shirts","Polos","top","polo",1,["casual","work"]],
-  ["Oxford button-down (OCBD)","Shirts","Long-Sleeve Casual","top","ocbd",1.6,["casual","work","dressy"],{collared:true}],
-  ["Dress shirt","Shirts","Dress Shirts","top","dress",1.5,["work","dressy"],{collared:true}],
-  ["Casual long-sleeve shirt","Shirts","Long-Sleeve Casual","top","casual-ls",1.8,["casual","work"],{collared:true}],
-  ["Short-sleeve shirt","Shirts","Short-Sleeve Casual","top","ss",0.8,["casual"]],
-  ["Chinos / casual pants","Pants","Chinos & Trousers","bottom","chino",2,["casual","work"]],
-  ["Dress trousers","Pants","Chinos & Trousers","bottom","trouser",2.2,["work","dressy"]],
-  ["Joggers / sweatpants","Pants","Sweatpants / Joggers","bottom","jogger",2.5,["casual"]],
-  ["Shorts","Shorts","Shorts","bottom","shorts",0,["casual"]],
-  ["Sweater","Sweaters","Sweaters","mid",undefined,3,["casual","work"]],
-  ["Hoodie","Outerwear","Hoodies","mid","hoodie",3.5,["casual"]],
-  ["Light jacket","Outerwear","Lightweight Jackets","outer",undefined,3,["casual"]],
-  ["Heavy coat / puffer","Outerwear","Coats","outer",undefined,7,["casual"]],
-  ["Rain jacket","Outerwear","Functional","outer",undefined,1.5,["casual"],{weatherproof:["rain"]}],
-  ["Blazer / sport coat","Tailoring","Blazers","jacket",undefined,2,["work","dressy"]],
-  ["Suit","Tailoring","Suits","suit",undefined,4,["work","dressy"]],
-  ["Dress shoes","Footwear","Dress / Smart Casual","shoes","dress",0,["work","dressy"]],
-  ["Sneakers","Footwear","Casual Sneakers","shoes","sneaker",0,["casual"]],
-  ["Boots","Footwear","Boots","shoes","boot",0.5,["casual","work"]],
-  ["Belt","Belts","Leather","belt",undefined,0,["casual","work","dressy"]],
-  ["Tie","Ties","Ties","tie",undefined,0,["work","dressy"]],
-  ["Watch","Accessories","Watches","watch",undefined,0,["casual","work","dressy"]],
-  ["Pocket square","Accessories","Pocket Squares","extra",undefined,0,["work","dressy"],{square:true}],
-  ["Sunglasses","Accessories","Sunglasses","extra",undefined,0,["casual"]],
-  ["Socks","Socks","Socks","socks",undefined,0,["casual","work","dressy"]],
-];
-function saveCustom() { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); return true; } catch (e) { toast("Browser storage is full. Try a smaller photo."); return false; } }
-async function shrinkPhoto(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
-    const k = Math.min(1, 600 / Math.max(img.width, img.height));
-    const c = Object.assign(document.createElement("canvas"), {width: Math.round(img.width * k), height: Math.round(img.height * k)});
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-    let out = c.toDataURL("image/webp", .8);
-    if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/jpeg", .82);
-    return out;
-  } finally { URL.revokeObjectURL(url); }
-}
-function savePending() { try { localStorage.setItem(PENDING_RM_KEY, JSON.stringify(pendingRm)); } catch (e) { toast("Couldn't save in this browser"); } }
-const pendingCount = () => custom.length + Object.keys(pendingRm).length;
-
-/* ---------- GitHub sync ---------- */
-const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};
-const GH_KEY = "wardrobe.gh.v1";
-let ghToken = null;
-try { ghToken = localStorage.getItem(GH_KEY) || null; } catch (e) {}
-async function ghApi(path, opts = {}) {
-  const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path ? "/" + path : ""}`, {
-    ...opts, cache: "no-store",
-    headers: {Authorization: `Bearer ${ghToken}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? {"Content-Type": "application/json"} : {})},
-  });
-  if (!r.ok) { const e = new Error(`GitHub ${r.status}`); e.status = r.status; throw e; }
-  return r.status === 204 ? null : r.json();
-}
-const b64bytes = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
-const b64utf8 = str => b64bytes(new TextEncoder().encode(str));
-const utf8b64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
-async function ghGetJSON(path) { const f = await ghApi(`contents/${path}?ref=${GH.branch}`); return {sha: f.sha, data: JSON.parse(utf8b64(f.content))}; }
-async function ghPut(path, b64, message, sha) {
-  const body = sha => JSON.stringify({message, content: b64, branch: GH.branch, ...(sha ? {sha} : {})});
-  try { return await ghApi(`contents/${path}`, {method: "PUT", body: body(sha)}); }
-  catch (e) {
-    if (e.status !== 422 || sha) throw e;            // file already exists: overwrite it
-    const cur = await ghApi(`contents/${path}?ref=${GH.branch}`);
-    return ghApi(`contents/${path}`, {method: "PUT", body: body(cur.sha)});
-  }
-}
-async function updateWardrobe(mutate, message) {
-  for (let a = 0; ; a++) {
-    const {sha, data} = await ghGetJSON("data/wardrobe.json");
-    mutate(data); data.updated = new Date().toISOString().slice(0, 10);
-    try { return await ghPut("data/wardrobe.json", b64utf8(JSON.stringify(data, null, 1) + "\n"), message, sha); }
-    catch (e) { if (![409, 422].includes(e.status) || a >= 2) throw e; }
-  }
-}
-async function syncAdd(it) {
-  const rec = {...it}; delete rec.custom;
-  if (it.photo?.startsWith("data:")) {
-    const [meta, b64] = it.photo.split(",");
-    const path = `images/${it.id}.${meta.includes("webp") ? "webp" : meta.includes("png") ? "png" : "jpg"}`;
-    await ghPut(path, b64, `Add photo: ${title(it)}`);
-    rec.photo = path;
-  }
-  rec.added = new Date().toISOString().slice(0, 10);
-  await updateWardrobe(d => { if (!d.items.some(x => x.id === rec.id)) d.items.push(rec); }, `Add ${title(it)}`);
-}
-async function syncRemoved(id, val) {
-  await updateWardrobe(d => { const x = d.items.find(i => i.id === id); if (x) { if (val) x.removed = true; else delete x.removed; } },
-    `${val ? "Remove" : "Restore"} ${BY_ID[id] ? title(BY_ID[id]) : id}`);
-}
-function ghFailed(e) {
-  if (e?.status === 401) return "GitHub rejected the token (expired or revoked). Reconnect to keep syncing.";
-  if (e?.status === 403 || e?.status === 404) return "The token can't write to the wardrobe repo. Check its permissions.";
-  return "Couldn't reach GitHub.";
-}
-async function setRemoved(id, val) {
-  if (val) removed.add(id); else removed.delete(id);
-  const bi = state.build.items;
-  if (val) for (const k of Object.keys(bi)) { if (Array.isArray(bi[k])) { bi[k] = bi[k].filter(x => x !== id); if (!bi[k].length) delete bi[k]; } else if (bi[k] === id) delete bi[k]; }
-  renderCloset();
-  const local = custom.find(c => c.id === id);
-  if (ghToken && !local) {
-    setSync("saving");
-    try { await syncRemoved(id, val); delete pendingRm[id]; savePending(); setSync("saved"); return true; }
-    catch (e) { pendingRm[id] = val; savePending(); setSync("error", ghFailed(e)); return false; }
-  }
-  if (local) { if (val) { custom = custom.filter(c => c.id !== id); saveCustom(); local._trashed = true; } else if (local._trashed) { delete local._trashed; custom.push(local); saveCustom(); } }
-  else { pendingRm[id] = val; savePending(); }
-  setSync();
-  return null;
-}
-async function pushPending() {
-  let n = 0;
-  for (const it of [...custom]) { await syncAdd(it); custom = custom.filter(c => c.id !== it.id); saveCustom(); n++; }
-  for (const [id, val] of Object.entries(pendingRm)) { await syncRemoved(id, val); delete pendingRm[id]; savePending(); n++; }
-  return n;
-}
-let syncState = {s: "idle"};
-function setSync(s = "idle", msg = "") { syncState = {s, msg}; renderSync(); }
-function renderSync() {
-  const el = $("#syncStatus"); if (!el) return;
-  const p = pendingCount();
-  const {s, msg} = syncState;
-  if (!ghToken) el.innerHTML = `<span class="dot off"></span>Changes save on this device only${p ? ` (${p} unsynced)` : ""} · <button type="button" data-gh="connect">Connect GitHub</button> to update the site`;
-  else if (s === "saving") el.innerHTML = `<span class="dot busy"></span>Saving to your site…`;
-  else if (s === "error") el.innerHTML = `<span class="dot err"></span>${esc(msg)}${p ? ` ${p} change${p > 1 ? "s" : ""} waiting.` : ""} <button type="button" data-gh="retry">Retry</button> · <button type="button" data-gh="connect">Reconnect</button>`;
-  else el.innerHTML = `<span class="dot on"></span>Saving to your site${s === "saved" ? ": saved. Other devices update in about a minute" : ""}${p ? ` · ${p} unsynced <button type="button" data-gh="retry">Sync now</button>` : ""} · <button type="button" data-gh="disconnect">Disconnect</button>`;
-  $("#exportChanges").hidden = !p;
-}
+const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for the raw.githubusercontent image fallback
+// Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
+try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const state = {
   group: "All", use: "all", q: "",
   build: {name:"", occ:"casual", temp:65, season: seasonNow(), weather: "clear", items:{}, editingId:null},
@@ -228,6 +91,7 @@ function route() {
   const view = ["closet","build","outfits","fit"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
   sheet(false);
+  $$("dialog[open]").forEach(d => d.close());
   $$(".view").forEach(v => v.hidden = v.id !== `view-${view}`);
   $$(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === view));
   if (view === "closet") renderCloset();
@@ -241,22 +105,21 @@ function route() {
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
   live().forEach(i => i.formality.forEach(f => counts[f]++));
-  renderSync();
   $("#stats").textContent = `${live().length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy`;
 
   const q = state.q.trim().toLowerCase();
   const match = i => (state.use === "all" || i.formality.includes(state.use)) &&
     (!q || [i.brand, i.name, i.color, i.sub, i.group].join(" ").toLowerCase().includes(q));
-  const pool = (state.group === "Removed" ? ITEMS.filter(i => removed.has(i.id)) : live()).filter(match);
+  const pool = live().filter(match);
 
-  const chips = ["All", ...GROUPS, ...(removed.size ? ["Removed"] : [])];
+  const chips = ["All", ...GROUPS];
   $("#groupChips").innerHTML = chips.map(g => {
-    const n = g === "Removed" ? removed.size : g === "All" ? live().filter(match).length : pool.filter(i => i.group === g).length;
+    const n = g === "All" ? pool.length : pool.filter(i => i.group === g).length;
     return `<button class="chip ${state.group === g ? "on" : ""}" data-g="${g}">${g}<span class="n">${n}</span></button>`;
   }).join("");
 
-  if (state.group === "Removed" && !removed.size) state.group = "All";
-  const groups = state.group === "All" || state.group === "Removed" ? GROUPS : [state.group];
+  if (!chips.includes(state.group)) state.group = "All";
+  const groups = state.group === "All" ? GROUPS : [state.group];
   const html = groups.map(g => {
     const list = pool.filter(i => i.group === g);
     if (!list.length) return "";
@@ -276,18 +139,15 @@ function openItem(id) {
     <div class="sheet-info">
       <div><div class="meta" style="padding:0"><div class="brand">${esc(it.group)} · ${esc(it.sub)}</div></div>
       <h2>${esc(title(it))}</h2></div>
-      ${removed.has(it.id) ? `<div class="note"><b>Removed</b> from your wardrobe in this browser. It won't show up in the closet, builder or Surprise me.</div>` : ""}
       <dl class="kv"><dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
         <dt>Outfits</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any outfit yet"}</dd></dl>
-      <div class="tags">${it.custom ? `<span class="tag custom">Added by you</span>` : ""}${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
+      <div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
       <div class="sheet-actions">
-        ${removed.has(it.id) ? `<button class="btn primary" data-restore="${it.id}">Restore to wardrobe</button>` :
-          `<button class="btn primary" data-build="${it.id}">Build with this</button>
-        <button class="btn ghost danger" data-remove="${it.id}">Remove from wardrobe</button>`}
-        ${it.source && !it.custom ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener">Photo source ↗</a>` : ""}
+        <button class="btn primary" data-build="${it.id}">Build with this</button>
+        ${it.source ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener">Photo source ↗</a>` : ""}
       </div>
     </div>
   </div>`;
@@ -361,7 +221,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "16";
+const VERSION = "17";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -906,6 +766,7 @@ function renderFit() {
   $("#fitStats").textContent = `Updated ${monthYear(M.updated)}`;
   const f = M.feet, pc = M.properCloth;
   $("#fitBody").innerHTML = `
+    ${M.summary?.length ? `<div class="fit-summary"><h2>At a glance</h2><ul>${M.summary.map(x => `<li><b>${esc(x.label)}</b><span>${esc(x.text)}</span></li>`).join("")}</ul></div>` : ""}
     ${M.notes?.length ? `<div class="fit-notes">${M.notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
     <h2 class="fit-h">Body</h2>
     <div class="fit-grid">${measureCard(M.body.title, M.body.rows, esc(M.body.source))}
@@ -932,104 +793,12 @@ function bind() {
     const b = e.target.closest("button"); if (!b) return;
     state.use = b.dataset.use; $$("#useFilter button").forEach(x => x.classList.toggle("on", x === b)); renderCloset();
   });
-  const addDlg = $("#addDialog"), form = $("#addForm");
-  form.cat.innerHTML = `<option value="">Choose…</option>` + CATS.map((c, i) => `<option value="${i}">${c[0]}</option>`).join("");
-  form.fam.innerHTML = Object.keys(SWATCH).map(k => `<option value="${k}">${k === "lightblue" ? "Light blue" : cap(k)}</option>`).join("");
-  form.cat.addEventListener("change", () => {
-    const c = CATS[form.cat.value]; if (!c) return;
-    $$("input[name=occ]", form).forEach(x => x.checked = c[6].includes(x.value));
-    const lea = ["shoes", "belt", "watch"].includes(c[3]);
-    $(".leather-f", form).hidden = !lea; $(".suede-ck", form).hidden = !["shoes", "belt"].includes(c[3]);
-    if (c[3] === "shoes" && c[4] === "boot") { form.rain.checked = form.snow.checked = true; }
-  });
-  $("#addPiece").addEventListener("click", () => { form.reset(); $("#addErr").textContent = ""; $(".leather-f", form).hidden = $(".suede-ck", form).hidden = true; addDlg.showModal(); });
-  addDlg.addEventListener("click", e => { if (e.target === addDlg || e.target.closest("[data-close]")) addDlg.close(); });
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    const c = CATS[form.cat.value], err = $("#addErr");
-    const occ = $$("input[name=occ]:checked", form).map(x => x.value), sea = $$("input[name=sea]:checked", form).map(x => x.value);
-    if (!c) return err.textContent = "Pick a category.";
-    if (!form.name.value.trim()) return err.textContent = "Give it a name.";
-    if (!occ.length) return err.textContent = "Pick at least one occasion.";
-    if (!sea.length) return err.textContent = "Pick at least one season.";
-    const fam = form.fam.value;
-    const it = {id: `c${Date.now().toString(36)}`, custom: true, group: c[1], sub: c[2], brand: form.brand.value.trim(), name: form.name.value.trim(),
-      color: form.color.value.trim() || (fam === "lightblue" ? "Light blue" : cap(fam)), colorFamily: fam, size: form.size.value.trim(),
-      slot: c[3], formality: occ, seasons: SEASONS.filter(x => sea.includes(x)), warmth: c[5], ...(c[7] || {})};
-    if (c[4]) it.kind = c[4];
-    if (form.note.value.trim()) it.note = form.note.value.trim();
-    if (form.pattern.checked) it.pattern = true;
-    if (["burgundy","salmon","coral","gold"].includes(fam) && c[3] !== "bottom") it.accent = true;
-    const wp = [form.rain.checked && "rain", form.snow.checked && "snow"].filter(Boolean);
-    if (wp.length) it.weatherproof = wp; else delete it.weatherproof;
-    if (["shoes", "belt", "watch"].includes(c[3]) && form.leather.value) { const [l, t] = form.leather.value.split("-"); it.leather = l; if (c[3] !== "watch") it.tone = +t; }
-    if (form.suede.checked && ["shoes", "belt"].includes(c[3])) it.suede = true;
-    const file = form.photo.files[0];
-    it.photo = null;
-    if (file) { try { it.photo = await shrinkPhoto(file); } catch (x) { return err.textContent = "Couldn't read that photo. Try a JPG or PNG."; } }
-    if (ghToken) {
-      const btn = $("[type=submit]", form); btn.disabled = true; btn.textContent = "Saving…"; setSync("saving");
-      try { await syncAdd(it); setSync("saved"); }
-      catch (x) {
-        custom.push(it);
-        if (!saveCustom()) { custom.pop(); btn.disabled = false; btn.textContent = "Add to wardrobe"; setSync("error", ghFailed(x)); return err.textContent = `${ghFailed(x)} And browser storage is full, so it couldn't be saved locally either.`; }
-        setSync("error", ghFailed(x));
-      }
-      btn.disabled = false; btn.textContent = "Add to wardrobe";
-    } else {
-      custom.push(it);
-      if (!saveCustom()) { custom.pop(); return err.textContent = "Browser storage is full. Try a smaller photo or none."; }
-    }
-    ITEMS.push(it); BY_ID[it.id] = it;
-    addDlg.close(); state.group = "All"; renderCloset(); renderSync(); toast(`Added ${shortName(it)}`);
-  });
-  const ghDlg = $("#ghDialog");
-  $("#syncStatus").addEventListener("click", async e => {
-    const a = e.target.closest("[data-gh]")?.dataset.gh; if (!a) return;
-    if (a === "connect") { $("#ghToken").value = ""; $("#ghErr").textContent = ""; ghDlg.showModal(); }
-    if (a === "disconnect") { ghToken = null; try { localStorage.removeItem(GH_KEY); } catch (x) {} setSync(); toast("Disconnected. Changes will stay on this device."); }
-    if (a === "retry") { setSync("saving"); try { const n = await pushPending(); setSync("saved"); toast(n ? `Synced ${n} change${n > 1 ? "s" : ""}` : "All synced"); } catch (x) { setSync("error", ghFailed(x)); } }
-  });
-  ghDlg.addEventListener("click", e => { if (e.target === ghDlg || e.target.closest("[data-close]")) ghDlg.close(); });
-  $("#ghForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const tok = $("#ghToken").value.trim(), err = $("#ghErr"), btn = $("[type=submit]", e.target);
-    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) return err.textContent = "That doesn't look like a GitHub token. It should start with github_pat_.";
-    const prev = ghToken; ghToken = tok; btn.disabled = true; btn.textContent = "Checking…";
-    try {
-      const repo = await ghApi("");
-      if (repo.permissions && !repo.permissions.push) throw Object.assign(new Error("no push"), {status: 403});
-      await ghApi(`contents/data/wardrobe.json?ref=${GH.branch}`);
-      try { localStorage.setItem(GH_KEY, tok); } catch (x) {}
-      ghDlg.close(); setSync("saving");
-      const n = await pushPending().catch(x => { setSync("error", ghFailed(x)); return -1; });
-      if (n >= 0) { setSync("saved"); toast(n ? `Connected. Synced ${n} change${n > 1 ? "s" : ""} to your site.` : "Connected. Changes now update your site."); }
-    } catch (x) {
-      ghToken = prev; err.textContent = x.status === 401 ? "GitHub didn't accept that token." : x.status === 403 || x.status === 404 ? "That token can't write to cculton/wardrobe. Give it Contents: Read and write on that repo." : "Couldn't reach GitHub. Try again.";
-    }
-    btn.disabled = false; btn.textContent = "Connect";
-  });
-  $("#exportChanges").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), added: custom, removed: Object.entries(pendingRm).filter(([, v]) => v).map(([id]) => ({id, name: BY_ID[id] ? title(BY_ID[id]) : id})), restored: Object.entries(pendingRm).filter(([, v]) => !v).map(([id]) => id)}, null, 1)], {type: "application/json"});
-    const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(blob), download: "wardrobe-changes.json"});
-    a.click(); URL.revokeObjectURL(a.href);
-  });
   $("#groupChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.group = c.dataset.g; renderCloset(); } });
   $("#closetGrid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openItem(c.dataset.id); });
 
   const dlg = $("#itemDialog");
   dlg.addEventListener("click", e => {
     if (e.target === dlg || e.target.closest(".close-x")) return dlg.close();
-    const rm = e.target.closest("[data-remove]");
-    if (rm) {
-      if (!rm.dataset.armed) { rm.dataset.armed = 1; rm.textContent = "Confirm remove"; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.armed; rm.textContent = "Remove from wardrobe"; } }, 3000); return; }
-      const id = rm.dataset.remove; dlg.close();
-      toast(`Removed ${shortName(BY_ID[id])}`, "Undo", () => setRemoved(id, false));
-      setRemoved(id, true);
-      return;
-    }
-    const rs = e.target.closest("[data-restore]");
-    if (rs) { const id = rs.dataset.restore; dlg.close(); toast(`Restored ${shortName(BY_ID[id])}`); setRemoved(id, false); return; }
     const bb = e.target.closest("[data-build]");
     if (bb) {
       const it = BY_ID[bb.dataset.build];
@@ -1139,23 +908,13 @@ function bind() {
 }
 
 /* ---------- boot ---------- */
-async function loadWardrobe() {
-  if (ghToken) {
-    try { return (await ghGetJSON("data/wardrobe.json")).data; }
-    catch (e) { syncState = {s: "error", msg: ghFailed(e)}; }
-  }
-  return fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
-}
+const loadWardrobe = () => fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
 Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => []),
     fetch(`data/measurements.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json()).catch(() => null)])
   .then(([w, seed, meas]) => {
     MEAS = meas;
-    const known = new Set(w.items.map(i => i.id));
-    custom = custom.filter(c => c && c.id && c.slot && !known.has(c.id));
-    ITEMS = [...w.items, ...custom]; ITEMS.forEach(i => BY_ID[i.id] = i);
-    removed = new Set(w.items.filter(i => i.removed).map(i => i.id));
-    for (const [id, val] of Object.entries(pendingRm)) { if (!BY_ID[id] || !!val === removed.has(id)) { delete pendingRm[id]; continue; } if (val) removed.add(id); else removed.delete(id); }
-    savePending();
+    ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i);
+    removed = new Set(ITEMS.filter(i => i.removed).map(i => i.id));
     outfits = loadOutfits(seed);
     const bySeed = Object.fromEntries(seed.map(o => [o.id, o]));
     let changed = false;

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
 <header class="masthead">
@@ -29,11 +29,7 @@
   <!-- CLOSET -->
   <section id="view-closet" class="view" hidden>
     <div class="intro intro-row">
-      <div><h1>The closet</h1><p class="stats" id="stats"></p><p class="sync" id="syncStatus"></p></div>
-      <div class="intro-actions">
-        <button class="btn ghost" id="exportChanges" hidden>Export my changes</button>
-        <button class="btn primary" id="addPiece">+ Add a piece</button>
-      </div>
+      <div><h1>The closet</h1><p class="stats" id="stats"></p></div>
     </div>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Search brand, color, item…" autocomplete="off">
@@ -147,73 +143,8 @@
 </main>
 
 <dialog id="itemDialog" class="sheet"></dialog>
-<dialog id="ghDialog" class="sheet form-sheet">
-  <form id="ghForm" novalidate autocomplete="off">
-    <button type="button" class="close-x" data-close aria-label="Close">×</button>
-    <h2>Connect GitHub</h2>
-    <p class="form-sub">Lets this browser save added and removed pieces straight to your site, so every device sees them.</p>
-    <ol class="steps">
-      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-      <li>Name it "Wardrobe site" and choose an expiration.</li>
-      <li>Repository access: <b>Only select repositories</b> → <b>cculton/wardrobe</b>.</li>
-      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
-      <li>Generate it, copy it, and paste it below.</li>
-    </ol>
-    <label class="f full">Token <input id="ghToken" type="password" placeholder="github_pat_…" spellcheck="false"></label>
-    <p class="form-sub small">The token is stored only in this browser and can only touch the wardrobe repo. Do this once on each device you add pieces from.</p>
-    <p class="form-err" id="ghErr"></p>
-    <div class="sheet-actions"><button type="submit" class="btn primary">Connect</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
-  </form>
-</dialog>
-<dialog id="addDialog" class="sheet form-sheet">
-  <form id="addForm" method="dialog" novalidate>
-    <button type="button" class="close-x" data-close aria-label="Close">×</button>
-    <h2>Add a piece</h2>
-    <p class="form-sub">Fill in what you know. Category sets the rest.</p>
-    <div class="form-grid">
-      <label class="f full">Category
-        <select name="cat" required></select>
-      </label>
-      <label class="f">Brand <input name="brand" maxlength="40" placeholder="e.g. J.Crew"></label>
-      <label class="f">Item name <input name="name" maxlength="60" required placeholder="e.g. Oxford shirt"></label>
-      <label class="f">Color family
-        <select name="fam" required></select>
-      </label>
-      <label class="f">Color name <input name="color" maxlength="40" placeholder="e.g. Heather navy"></label>
-      <label class="f">Size <input name="size" maxlength="30" placeholder="e.g. M, 32×32, 11D"></label>
-      <label class="f leather-f" hidden>Leather
-        <select name="leather">
-          <option value="">None</option>
-          <option value="brown-1">Light brown</option><option value="brown-2">Mid brown</option>
-          <option value="brown-3">Dark brown</option><option value="black-3">Black</option>
-        </select>
-      </label>
-      <fieldset class="f full"><legend>Occasions</legend>
-        <label class="ck"><input type="checkbox" name="occ" value="casual"> Casual</label>
-        <label class="ck"><input type="checkbox" name="occ" value="work"> Work</label>
-        <label class="ck"><input type="checkbox" name="occ" value="dressy"> Dressy</label>
-      </fieldset>
-      <fieldset class="f full"><legend>Seasons</legend>
-        <label class="ck"><input type="checkbox" name="sea" value="spring" checked> Spring</label>
-        <label class="ck"><input type="checkbox" name="sea" value="summer" checked> Summer</label>
-        <label class="ck"><input type="checkbox" name="sea" value="fall" checked> Fall</label>
-        <label class="ck"><input type="checkbox" name="sea" value="winter" checked> Winter</label>
-      </fieldset>
-      <fieldset class="f full"><legend>Details</legend>
-        <label class="ck"><input type="checkbox" name="pattern"> Patterned</label>
-        <label class="ck suede-ck" hidden><input type="checkbox" name="suede"> Suede</label>
-        <label class="ck"><input type="checkbox" name="rain"> Rain-ready</label>
-        <label class="ck"><input type="checkbox" name="snow"> Snow-ready</label>
-      </fieldset>
-      <label class="f full">Photo <input type="file" name="photo" accept="image/*"></label>
-      <label class="f full">Notes <input name="note" maxlength="120" placeholder="Optional"></label>
-    </div>
-    <p class="form-err" id="addErr"></p>
-    <div class="sheet-actions"><button type="submit" class="btn primary">Add to wardrobe</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
-  </form>
-</dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

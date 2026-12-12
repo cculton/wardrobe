@@ -20,7 +20,7 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 6. **Boolean flags are `true` or absent, never `false`.** Delete the key instead of setting it to `false`.
 7. **Set `"updated"`** (top of `wardrobe.json`) to today's date, `YYYY-MM-DD`, whenever you change items.
 8. **Inventory changes touch only `data/` and `images/`.** Don't edit `app.js`, `styles.css` or `index.html` unless the owner asks for a site change (see "Changing the site code").
-9. **Never commit secrets.** The site stores a GitHub token in the owner's browser only. No tokens, keys or `.env` files in the repo.
+9. **Never commit secrets.** No tokens, keys or `.env` files in the repo.
 10. **One logical change per commit**, with messages like `Add Red Wing Iron Ranger boots`, `Remove Goodfellow black belt`, `Update J.Crew 770 olive chino size`.
 
 ---
@@ -33,7 +33,7 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 | `data/measurements.json` | Body, garment, foot-scan and Proper Cloth measurements shown on the **Fit** page |
 | `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |
 | `images/<id>.webp` | One photo per item, named by item id |
-| `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`) and GitHub sync |
+| `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`) and the Fit page (`renderFit()`). The site is read-only: it never writes to the repo |
 | `scripts/validate.mjs` | Validator + formatter for both data files (Node 18+, no installs) |
 | `scripts/add_photo.py` | Converts any image into `images/<id>.webp` (needs Pillow) |
 | `.github/workflows/validate.yml` | Runs the validator on every push and PR |
@@ -163,7 +163,7 @@ The warmth scale is additive: an outfit's warmth is the sum of its pieces, compa
 ## Removing an item
 
 1. Find it by id (search brand + name + color; several items can share a name, e.g. four `770 chino` colors).
-2. Add `"removed": true`. Leave everything else, including its photo file and any `outfits.json` references. Removed items disappear from the closet, builder and Surprise me, and can be restored from the site's **Removed** filter.
+2. Add `"removed": true`. Leave everything else, including its photo file and any `outfits.json` references. Removed items disappear from the closet, builder, Surprise me and the Fit page's size table.
 3. Update `"updated"`, validate, commit `Remove <Brand> <name> (<color>)`.
 
 **Restoring** = delete the `removed` key.
@@ -174,9 +174,9 @@ The warmth scale is additive: an outfit's warmth is the sum of its pieces, compa
 
 Change only the fields that are wrong. Keep the id. If you change `slot`, re-check `group`, `kind`, `collared` and `warmth` against the table, and run the validator, which also checks that `data/outfits.json` still puts the item in a valid slot.
 
-## Items added from the site
+## Older site-added items
 
-The owner can add, remove and restore pieces from the site itself, which commits straight to `data/wardrobe.json` (commit messages like `Add Red Wing Iron Ranger`, `Add photo: ...`, `Remove ...`). Those items have ids like `"cmxk2o6xo"`, an `added` date, and sometimes a `.jpg` photo. They are valid as-is. When tidying them up, you may improve `sub`, `warmth`, `seasons`, flags and the photo, but **keep the id** and don't rename the photo file unless you update `photo` in the same commit. Pull before editing (`git pull`), because the site may have committed since your last checkout.
+The site used to let the owner add and remove pieces itself; that was removed in Dec 2026, so **all inventory changes now come through AI tools following this file**. The schema still accepts ids like `"c…"` and the `added` field in case any site-added items exist. If you find one, it's valid as-is; keep its id.
 
 ## Starter outfits (`data/outfits.json`)
 
@@ -188,6 +188,7 @@ Feeds the **Fit** page. The "Sizes that fit" table on that page is built live fr
 
 - Store lengths in **inches** (`"in": 31.5`, or a range `"in": [31, 32]`), weight in **pounds** (`"lb": 180`, `"approx": true` for "~"), height as total inches with `"format": "height"` (`"in": 74` shows 6′2″). Text-only values use `"value"`. The page converts to cm/kg itself; never store metric.
 - Each row has exactly one of `in`, `lb` or `value`, plus a `label`.
+- `summary` (top of the page, "At a glance"): a short list of `{label, text}` bullets about overall sizing. Keep it in sync when sizes change (e.g. a new shoe size or jacket size).
 - Sections: `body.rows`, `garments[]` (each `{title, rows}`, flat garment measurements of things that fit well), `feet` (scan sizes and `traits` with positions 0–3 across a 3-step scale: 0–1 first box, 1–2 middle, 2–3 last), `properCloth` (`sizes`, `estimated`), plus text lists `notes` and `fitRules`.
 - When the owner gives a new measurement, update the matching row (or add one), set `"updated"`, and validate. Keep each source's date accurate (`YYYY-MM` or `YYYY-MM-DD`); dates show on the page.
 
@@ -204,7 +205,7 @@ Only when asked. Then:
 
 ## Before you push: checklist
 
-- [ ] `git pull` first (the site commits too)
+- [ ] `git pull` first
 - [ ] Only `data/` and `images/` changed (unless a site change was requested)
 - [ ] New item ids are unique, new photos exist at `images/<id>.webp`
 - [ ] `"updated"` is today

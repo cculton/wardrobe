@@ -187,6 +187,7 @@ if (M.data) {
     if (!Array.isArray(t.scale) || t.scale.length !== 3) err(`${where}: foot trait "${t.label}" needs a 3-step scale`);
     for (const k of ["left", "right"]) if (typeof t[k] !== "number" || t[k] < 0 || t[k] > 3) err(`${where}: foot trait "${t.label}" ${k} must be 0–3 (0–1 first box, 1–2 middle, 2–3 last)`);
   });
+  if (m.summary !== undefined && !(Array.isArray(m.summary) && m.summary.every(x => typeOf(x) === "object" && typeof x.label === "string" && typeof x.text === "string"))) err(`${where}: summary must be a list of {label, text}`);
   for (const k of ["notes", "fitRules"]) if (m[k] !== undefined && !(Array.isArray(m[k]) && m[k].every(x => typeof x === "string"))) err(`${where}: ${k} must be a list of text`);
   if (M.raw !== canonical(m)) (FIX ? warn : err)(`${where} isn't in canonical format${FIX ? " (fixed)" : " (run: node scripts/validate.mjs --fix)"}`);
   if (FIX) writeFileSync(M.path, canonical(m));

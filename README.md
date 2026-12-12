@@ -12,7 +12,7 @@ Cobey's closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no 
 
 ## Adding and removing pieces
 
-The item card has **Remove from wardrobe** (with undo, and a Removed list to restore), and the closet has **+ Add a piece**. With **Connect GitHub** (a fine-grained token with Contents: read/write on this repo only, stored in that browser), each add/remove/restore commits straight to `data/wardrobe.json` (and `images/`), so every device sees it. Removed pieces stay in the data with `"removed": true` so they can be restored. Without a token, changes stay in that browser until you connect; connecting pushes them.
+The site is read-only. Pieces are added, removed and edited by AI tools (or by hand) following [AGENTS.md](AGENTS.md), then validated with `node scripts/validate.mjs`.
 
 ## Updating the inventory
 
