@@ -23,11 +23,15 @@ const SLOTS = [
 const FLOW = ["top","bottom","shoes","belt"];
 const LEVEL = {casual:0, work:1, dressy:2};
 const LS_KEY = "wardrobe.outfits.v1";
+const LOC_KEY = "wardrobe.location.v1";
+const DEFAULT_LOC = {q: "Raleigh, NC"};
+const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia"};
 
 let ITEMS = [], BY_ID = {}, outfits = [];
 const state = {
   group: "All", use: "all", q: "",
-  build: {name:"", occ:"casual", items:{}, editingId:null},
+  build: {name:"", occ:"casual", temp:65, items:{}, editingId:null},
+  tempTouched: false, wx: null,
   active: "top", outfitOcc: "all",
 };
 
@@ -154,6 +158,8 @@ function renderBuilder() {
   const b = state.build;
   $("#outfitName").value = b.name;
   $$("#occasion button").forEach(x => x.classList.toggle("on", x.dataset.occ === b.occ));
+  $("#tempRange").value = b.temp; $("#tempOut").textContent = `${b.temp}°F`;
+  renderWx();
   $("#saveOutfit").textContent = b.editingId ? "Update outfit" : "Save outfit";
 
   $("#slots").innerHTML = SLOTS.map(s => {
@@ -185,6 +191,28 @@ function renderPicker() {
   const cur = [state.build.items[s.key]].flat();
   $("#pickerGrid").innerHTML = list.length ? list.map(i => cardHTML(i, cur.includes(i.id) ? "sel" : "")).join("")
     : `<p class="picker-hint">Nothing in this slot fits a ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
+}
+
+/* ---------- temperature ---------- */
+const clampT = t => Math.max(10, Math.min(100, Math.round(t)));
+function comfort(T, occ = "casual") {
+  let ideal = T <= 75 ? 3 + (75 - T) * 0.25 : Math.max(1, 3 - (T - 75) * 0.08);
+  // dressed-up days are mostly indoors: tailoring + an overcoat covers short trips in real cold
+  const indoor = occ === "casual" ? 0 : Math.max(0, 45 - T) * 0.22;
+  ideal -= indoor * 0.6;
+  return {ideal, lo: Math.max(0, ideal - (2.5 + indoor * 0.4 + Math.max(0, T - 60) * 0.1)), hi: ideal + 2.5 + indoor * 0.4};
+}
+function warmthOf(b) { return Object.values(itemsOf(b)).flat().filter(Boolean).reduce((a, i) => a + (i.warmth || 0), 0); }
+function tempBand(T) { return T <= 32 ? "Freezing" : T <= 45 ? "Cold" : T <= 58 ? "Chilly" : T <= 70 ? "Mild" : T <= 82 ? "Warm" : "Hot"; }
+function hasCore(I) { const suit = I.jacket?.slot === "suit"; return !!((I.top || suit) && (I.bottom || suit)); }
+function renderWarmth() {
+  const b = state.build, I = itemsOf(b);
+  if (!hasCore(I)) { $("#warmth").innerHTML = ""; return; }
+  const W = warmthOf(b), c = comfort(b.temp, b.occ), max = 22, pct = v => `${Math.min(100, v / max * 100)}%`;
+  const verdict = W < c.lo ? "too light" : W > c.hi ? "too heavy" : "about right";
+  $("#warmth").innerHTML = `<div class="warmth-top"><span>Outfit warmth: <b>${verdict}</b> for ${b.temp}°F</span><span>Comfortable range shaded</span></div>
+    <div class="meter"><div class="band" style="left:${pct(c.lo)};width:calc(${pct(c.hi)} - ${pct(c.lo)})"></div><div class="mark" style="left:${pct(W)}"></div></div>
+    <div class="meter-scale"><span>Light</span><span>Heavy</span></div>`;
 }
 
 /* ---------- style checks ---------- */
@@ -246,12 +274,25 @@ function checks(b = state.build) {
   if (top && bottom && top.colorFamily === bottom.colorFamily && !["white"].includes(top.colorFamily) && !suit)
     tip(`${top.color} top with ${bottom.color.toLowerCase()} pants is very tonal. That can work, but more contrast usually reads cleaner.`);
 
+  // temperature
+  if (hasCore(I) && b.temp != null) {
+    const T = b.temp, W = warmthOf(b), c = comfort(T, occ);
+    if (W < c.lo) {
+      const fix = !I.mid && T < 68 && !isWarm(bottom) ? "add a sweater" : !I.outer && T < 65 ? "add outerwear" : isWarm(bottom) ? "swap the shorts for pants" : isWarm(top) ? "swap to long sleeves" : I.outer ? "go with a heavier coat" : "add a layer";
+      (c.lo - W > 2.5 ? warn : tip)(`Too cold for ${T}°F: ${fix}.`);
+    } else if (W > c.hi) {
+      const layers = [I.outer, I.mid, !suit && I.jacket].filter(Boolean).sort((a, z) => (z.warmth || 0) - (a.warmth || 0));
+      const fix = layers.length ? `drop the ${shortName(layers[0])}` : suit && (suit.warmth || 0) > 3 ? "the stone cotton-linen suit breathes better" : suit || jacket ? "this is as light as your tailoring gets, so take the jacket off when you can" : bottom && !isWarm(bottom) && occ === "casual" ? "switch to shorts" : "go lighter";
+      (W - c.hi > 2.5 ? warn : tip)(`Too warm for ${T}°F: ${fix}.`);
+    } else if (!out.some(([l]) => l !== "good")) good(`Right weight for ${T}°F.`);
+  }
   const core = (top || suit) && (bottom || suit) && shoes;
   if (!core) out.push(["tip", `Add ${[!top && "a shirt", !(bottom || suit) && "pants", !shoes && "shoes"].filter(Boolean).join(", ")} for a full check.`]);
   else if (!out.some(([l]) => l === "warn" || l === "tip")) good("Clean. Nothing clashing.");
   return out;
 }
 function renderChecks() {
+  renderWarmth();
   const ic = {warn:"!", tip:"•", good:"✓"};
   $("#checks").innerHTML = checks().map(([l, t]) => `<div class="check ${l}"><span class="ic">${ic[l]}</span><span>${t}</span></div>`).join("");
 }
@@ -264,7 +305,7 @@ const COLD_OUTER = new Set(["068","069","070","071"]);
 const isWarm = i => i && (i.kind === "ss" || i.kind === "shorts");
 const NEUTRAL = new Set(["navy","gray","charcoal","white","black","tan","olive","brown","lightblue","blue","silver"]);
 
-function generate(occ, kept) {
+function generate(occ, kept, T = 65) {
   const fits = i => i.formality.includes(occ);
   const pool = slot => ITEMS.filter(i => i.slot === slot && fits(i));
   const it = {...kept};
@@ -274,7 +315,7 @@ function generate(occ, kept) {
   // jacket / suit
   if (!has("jacket")) {
     if (occ === "dressy") it.jacket = rnd(chance(.6) ? pool("suit") : pool("jacket")).id;
-    else if (occ === "work" && chance(.3)) it.jacket = rnd(pool("jacket")).id;
+    else if (occ === "work" && T < 85 && chance(.3)) it.jacket = rnd(pool("jacket")).id;
     else delete it.jacket;
   }
   const suit = get("jacket")?.slot === "suit", jacket = get("jacket");
@@ -283,14 +324,17 @@ function generate(occ, kept) {
     let tops = pool("top");
     if (occ === "dressy" || suit) tops = tops.filter(t => (chance(.7) ? ["dress"] : ["dress","ocbd"]).includes(t.kind));
     else if (jacket) tops = tops.filter(t => t.collared || t.kind === "tee");
-    it.top = rnd(tops).id;
+    if (T < 55) tops = tops.filter(t => t.kind !== "ss") ;
+    else if (T >= 80 && occ === "casual" && chance(.8)) tops = tops.filter(t => ["tee","polo","ss"].includes(t.kind));
+    it.top = rnd(tops.length ? tops : pool("top")).id;
   }
   // bottom
   if (suit) delete it.bottom;
   else if (!has("bottom")) {
     let bots = pool("bottom").filter(b => b.kind !== "jogger");
     if (jacket) bots = bots.filter(b => b.kind !== "shorts");
-    if (occ === "casual" && !chance(.35)) bots = bots.filter(b => b.kind !== "shorts");
+    const shortsP = occ !== "casual" || T < 68 ? 0 : T >= 80 ? .65 : .3;
+    if (!chance(shortsP)) bots = bots.filter(b => b.kind !== "shorts");
     it.bottom = rnd(bots).id;
   }
   const bottom = get("bottom");
@@ -300,6 +344,8 @@ function generate(occ, kept) {
     if (bottom?.kind === "shorts") shoes = shoes.filter(s => s.kind === "sneaker");
     else if (suit || occ === "dressy") shoes = shoes.filter(s => s.kind === "dress");
     else if (jacket) shoes = shoes.filter(s => s.kind !== "sneaker" || s.id === "004");
+    else if (T >= 82 && chance(.8)) shoes = shoes.filter(s => s.kind !== "boot");
+    else if (T < 40 && chance(.7)) shoes = shoes.filter(s => s.kind !== "sneaker");
     it.shoes = rnd(shoes.length ? shoes : pool("shoes")).id;
   }
   const shoes = get("shoes");
@@ -330,7 +376,8 @@ function generate(occ, kept) {
   // mid layer
   if (!has("mid")) {
     delete it.mid;
-    if (!suit && occ !== "dressy" && !isWarm(get("top")) && !isWarm(bottom) && chance(.35)) {
+    const midP = T < 45 ? .9 : T < 60 ? .7 : T < 68 ? .3 : 0;
+    if (!suit && occ !== "dressy" && !isWarm(get("top")) && !isWarm(bottom) && chance(midP)) {
       let mids = pool("mid");
       if (jacket) mids = mids.filter(m => m.kind !== "hoodie");
       it.mid = rnd(mids)?.id; if (!it.mid) delete it.mid;
@@ -339,11 +386,15 @@ function generate(occ, kept) {
   // outerwear (it's winter-friendly by default; feel free to skip)
   if (!has("outer")) {
     delete it.outer;
-    if (chance(occ === "dressy" ? .25 : .35)) {
-      let outs = pool("outer");
+    const need = comfort(T, occ).ideal - warmthOf({items: it});
+    if (T < 65 && need > 1) {
+      let outs = ITEMS.filter(i => i.slot === "outer" && (fits(i) || i.id === "070"));
       if (jacket) outs = outs.filter(o => o.id === "070");
       if (isWarm(get("top")) || isWarm(bottom)) outs = outs.filter(o => !COLD_OUTER.has(o.id) && o.id !== "062");
-      if (outs.length) it.outer = rnd(outs).id;
+      outs = outs.filter(o => o.id !== "067" || chance(.15));
+      outs.sort((a, z) => Math.abs(a.warmth - need) - Math.abs(z.warmth - need));
+      const close = outs.filter(o => Math.abs(o.warmth - need) <= Math.abs((outs[0]?.warmth ?? 0) - need) + 1.5);
+      if (close.length) it.outer = rnd(close).id;
     }
   }
   // socks
@@ -398,12 +449,13 @@ function surprise() {
   for (const [k, v] of Object.entries(b.items)) if (!auto.has(k)) kept[k] = v;
   const lastKey = JSON.stringify(b.items);
   let best = [], bestScore = Infinity;
-  for (let n = 0; n < 160; n++) {
+  const c = comfort(b.temp, b.occ);
+  for (let n = 0; n < 260; n++) {
     let items;
-    try { items = generate(b.occ, kept); } catch (e) { continue; }
-    const cand = {occ: b.occ, items};
+    try { items = generate(b.occ, kept, b.temp); } catch (e) { continue; }
+    const cand = {occ: b.occ, temp: b.temp, items};
     const res = checks(cand);
-    const score = res.filter(r => r[0] === "warn").length * 100 + res.filter(r => r[0] === "tip").length * 8 + colorPenalty(cand) + Math.random();
+    const score = res.filter(r => r[0] === "warn").length * 100 + res.filter(r => r[0] === "tip").length * 8 + colorPenalty(cand) + Math.abs(warmthOf(cand) - c.ideal) * 1.5 + Math.random() * 2;
     if (JSON.stringify(items) === lastKey) continue;
     if (score < bestScore - 4) { bestScore = score; best = [items]; }
     else if (score < bestScore + 4) best.push(items);
@@ -411,11 +463,58 @@ function surprise() {
   if (!best.length) return toast("Couldn't find a combo. Try removing a piece.");
   const items = rnd(best);
   const keptKeys = Object.keys(kept);
-  state.build = {name: "", occ: b.occ, items, editingId: null, auto: Object.keys(items).filter(k => !keptKeys.includes(k))};
+  state.build = {name: "", occ: b.occ, temp: b.temp, items, editingId: null, auto: Object.keys(items).filter(k => !keptKeys.includes(k))};
   state.active = "top";
   renderBuilder();
   const keptNames = keptKeys.map(k => [kept[k]].flat().map(id => shortName(BY_ID[id]))).flat();
   toast(keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
+}
+
+/* ---------- weather ---------- */
+function getLoc() { try { return JSON.parse(localStorage.getItem(LOC_KEY)) || DEFAULT_LOC; } catch (e) { return DEFAULT_LOC; } }
+function setLoc(l) { try { localStorage.setItem(LOC_KEY, JSON.stringify(l)); } catch (e) {} }
+async function geocode(q) {
+  const [city, region] = q.split(",").map(x => x.trim());
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`).then(r => r.json());
+  let res = r.results || [];
+  if (!res.length) throw new Error("not found");
+  if (region) {
+    const want = (STATES[region.toUpperCase()] || region).toLowerCase();
+    const m = res.filter(x => (x.admin1 || "").toLowerCase() === want || (x.country || "").toLowerCase() === want || (x.country_code || "").toLowerCase() === region.toLowerCase());
+    if (m.length) res = m;
+  } else {
+    const us = res.filter(x => x.country_code === "US");
+    if (us.length) res = us;
+  }
+  const x = res[0];
+  const st = Object.keys(STATES).find(k => STATES[k] === x.admin1);
+  return {lat: x.latitude, lon: x.longitude, name: x.country_code === "US" && st ? `${x.name}, ${st}` : `${x.name}, ${x.country}`};
+}
+async function loadWeather(loc) {
+  state.wx = {loading: true, name: loc.name || loc.q};
+  renderWx();
+  try {
+    if (loc.lat == null) Object.assign(loc, await geocode(loc.q));
+    const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`).then(r => r.json());
+    const hi = Math.round(f.daily.temperature_2m_max[0]), lo = Math.round(f.daily.temperature_2m_min[0]);
+    state.wx = {name: loc.name || loc.q, hi, lo, avg: Math.round((hi + lo) / 2)};
+    setLoc(loc);
+    if (!state.tempTouched) state.build.temp = clampT(state.wx.avg);
+  } catch (e) {
+    state.wx = {error: true, name: loc.q || loc.name};
+  }
+  if (!$("#view-build").hidden) renderBuilder(); else renderWx();
+}
+function renderWx() {
+  const w = state.wx, el = $("#wxNote"); if (!el) return;
+  const inp = $("#locInput");
+  if (document.activeElement !== inp) inp.value = w?.name || getLoc().name || getLoc().q;
+  if (!w) { el.textContent = ""; return; }
+  if (w.loading) { el.textContent = `Getting today's weather for ${w.name}…`; return; }
+  if (w.error) { el.textContent = `Couldn't find weather for "${w.name}". Try "City, ST".`; return; }
+  const t = state.build.temp;
+  el.innerHTML = `${tempBand(t)} · Today in ${esc(w.name)}: high ${w.hi}°, low ${w.lo}°, avg ${w.avg}°F` +
+    (t !== clampT(w.avg) ? ` · <button type="button" id="useAvg">Use ${clampT(w.avg)}°F</button>` : "");
 }
 
 /* ---------- share / load ---------- */
@@ -423,6 +522,7 @@ function toQuery(o) {
   const p = new URLSearchParams();
   if (o.name) p.set("n", o.name);
   p.set("o", o.occ);
+  if (o.temp != null) p.set("t", o.temp);
   p.set("i", Object.entries(o.items).map(([k, v]) => `${k}.${[v].flat().join("-")}`).join(","));
   return p.toString();
 }
@@ -434,11 +534,14 @@ function loadFromQuery(p) {
     items[k] = k === "extra" ? v.split("-").filter(id => BY_ID[id]) : (BY_ID[v] ? v : undefined);
     if (!items[k] || (Array.isArray(items[k]) && !items[k].length)) delete items[k];
   });
-  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", items, editingId: null, auto: Object.keys(items)};
+  const t = parseInt(p.get("t"), 10);
+  if (!isNaN(t)) state.tempTouched = true;
+  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", temp: isNaN(t) ? state.build.temp : clampT(t), items, editingId: null, auto: Object.keys(items)};
   state.active = nextEmpty(items) || "top";
 }
 function editOutfit(o, copy = false) {
-  state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id, auto: Object.keys(o.items)};
+  if (o.temp != null) state.tempTouched = true;
+  state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, temp: o.temp ?? state.build.temp, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id, auto: Object.keys(o.items)};
   state.active = nextEmpty(o.items) || "top";
   location.hash = "#build";
 }
@@ -464,7 +567,7 @@ function renderOutfits() {
     while (pics.length < 3 || (pics.length > 3 && pics.length < 6)) pics.push(null);
     return `<article class="ocard" data-oid="${o.id}">
       <div class="collage">${pics.map(p => `<div>${p ? img(p) : ""}</div>`).join("")}</div>
-      <div class="ocard-body"><div class="meta" style="padding:0"><div class="brand">${esc(o.occ)}</div></div>
+      <div class="ocard-body"><div class="meta" style="padding:0"><div class="brand">${esc(o.occ)}${o.temp != null ? ` · ${o.temp}°F` : ""}</div></div>
         <h3>${esc(o.name || "Untitled outfit")}</h3>
         <div class="list">${pieces.map(p => esc(shortName(p))).join(" · ")}</div>
         <div class="ocard-actions">
@@ -517,12 +620,30 @@ function bind() {
   $("#occasion").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.build.occ = b.dataset.occ; renderBuilder(); } });
   $("#outfitName").addEventListener("input", e => state.build.name = e.target.value);
   $("#surprise").addEventListener("click", surprise);
-  $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
+  $("#tempRange").addEventListener("input", e => {
+    state.build.temp = clampT(+e.target.value); state.tempTouched = true;
+    $("#tempOut").textContent = `${state.build.temp}°F`; renderWx(); renderChecks();
+  });
+  $("#wxNote").addEventListener("click", e => {
+    if (e.target.id === "useAvg") { state.build.temp = clampT(state.wx.avg); state.tempTouched = false; renderBuilder(); }
+  });
+  $("#locForm").addEventListener("submit", e => {
+    e.preventDefault(); const q = $("#locInput").value.trim(); if (!q) return;
+    state.tempTouched = false; $("#locInput").blur(); loadWeather({q});
+  });
+  $("#locInput").addEventListener("change", () => $("#locForm").requestSubmit());
+  $("#geoBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) return toast("Location isn't available in this browser");
+    navigator.geolocation.getCurrentPosition(
+      p => { state.tempTouched = false; loadWeather({q: "My location", name: "your location", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3)}); },
+      () => toast("Location permission was denied"), {timeout: 10000, maximumAge: 600000});
+  });
+  $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, temp: state.build.temp, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
   $("#shareOutfit").addEventListener("click", () => copyLink(state.build));
   $("#saveOutfit").addEventListener("click", () => {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");
-    const rec = {id: b.editingId || `o${Date.now().toString(36)}`, name: b.name.trim() || "Untitled outfit", occ: b.occ, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
+    const rec = {id: b.editingId || `o${Date.now().toString(36)}`, name: b.name.trim() || "Untitled outfit", occ: b.occ, temp: b.temp, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
     const i = outfits.findIndex(o => o.id === rec.id);
     if (i >= 0) outfits[i] = rec; else outfits.unshift(rec);
     b.editingId = rec.id; persist(); renderBuilder(); toast(i >= 0 ? "Outfit updated" : "Outfit saved");
@@ -565,6 +686,7 @@ Promise.all([fetch("data/wardrobe.json").then(r => r.json()), fetch("data/outfit
     ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i);
     outfits = loadOutfits(seed);
     bind(); route();
+    loadWeather({...getLoc()});
   })
   .catch(() => { document.querySelector("main").innerHTML = `<p class="empty">Couldn't load wardrobe data.</p>`; });
 })();

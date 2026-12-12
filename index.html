@@ -49,13 +49,34 @@
       <div class="board">
         <div class="board-head">
           <input id="outfitName" class="name-input" placeholder="Untitled outfit" maxlength="60">
-          <div class="seg small" id="occasion" role="group" aria-label="Occasion">
-            <button data-occ="casual" class="on">Casual</button>
-            <button data-occ="work">Work</button>
-            <button data-occ="dressy">Dressy</button>
+        </div>
+        <div class="conditions">
+          <div class="cond">
+            <span class="cond-lab">Occasion</span>
+            <div class="seg small" id="occasion" role="group" aria-label="Occasion">
+              <button data-occ="casual" class="on">Casual</button>
+              <button data-occ="work">Work</button>
+              <button data-occ="dressy">Dressy</button>
+            </div>
+          </div>
+          <div class="cond">
+            <span class="cond-lab">Location</span>
+            <form class="loc" id="locForm" autocomplete="off">
+              <input id="locInput" placeholder="City, ST" aria-label="Location">
+              <button type="button" class="icon-btn" id="geoBtn" title="Use my location" aria-label="Use my location">⌖</button>
+            </form>
+          </div>
+          <div class="cond cond-temp">
+            <span class="cond-lab">Temperature</span>
+            <div class="temp-row">
+              <input type="range" id="tempRange" min="10" max="100" step="1" value="65" aria-label="Outdoor temperature">
+              <output id="tempOut">65°F</output>
+            </div>
+            <div class="wx" id="wxNote"></div>
           </div>
         </div>
         <div class="slots" id="slots"></div>
+        <div class="warmth" id="warmth"></div>
         <div class="checks" id="checks"></div>
         <div class="board-actions">
           <button class="btn surprise" id="surprise">⚄ Surprise me</button>

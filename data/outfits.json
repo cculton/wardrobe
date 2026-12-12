@@ -9,7 +9,8 @@
    "shoes": "002",
    "belt": "009",
    "watch": "094"
-  }
+  },
+  "temp": 72
  },
  {
   "id": "seed-smart-layers",
@@ -22,7 +23,8 @@
    "shoes": "007",
    "belt": "012",
    "watch": "096"
-  }
+  },
+  "temp": 55
  },
  {
   "id": "seed-conference",
@@ -35,7 +37,8 @@
    "shoes": "002",
    "belt": "009",
    "watch": "094"
-  }
+  },
+  "temp": 65
  },
  {
   "id": "seed-weekend",
@@ -45,7 +48,8 @@
    "top": "020",
    "bottom": "043",
    "shoes": "004"
-  }
+  },
+  "temp": 85
  },
  {
   "id": "seed-fall-walk",
@@ -57,7 +61,8 @@
    "bottom": "048",
    "shoes": "006",
    "belt": "009"
-  }
+  },
+  "temp": 62
  },
  {
   "id": "seed-cold-day",
@@ -70,7 +75,8 @@
    "bottom": "050",
    "shoes": "005",
    "belt": "009"
-  }
+  },
+  "temp": 35
  },
  {
   "id": "seed-wedding",
@@ -87,7 +93,8 @@
    "extra": [
     "097"
    ]
-  }
+  },
+  "temp": 65
  },
  {
   "id": "seed-interview",
@@ -101,6 +108,7 @@
    "belt": "010",
    "socks": "102",
    "watch": "096"
-  }
+  },
+  "temp": 60
  }
 ]

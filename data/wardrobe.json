@@ -20,7 +20,8 @@
    "kind": "dress",
    "photo": "images/001.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/405997616489"
+   "source": "https://www.ebay.com/itm/405997616489",
+   "warmth": 0
   },
   {
    "id": "002",
@@ -42,7 +43,8 @@
    "kind": "dress",
    "photo": "images/002.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/116840083550"
+   "source": "https://www.ebay.com/itm/116840083550",
+   "warmth": 0
   },
   {
    "id": "003",
@@ -61,7 +63,8 @@
    "photo": "images/003.webp",
    "photoStatus": "needs review",
    "photoNote": "Super Liga OG Retro white candidate; confirm stripe and sole colors against your pair.",
-   "source": "https://www.kickscrew.com/products/puma-liga-og-356999-27"
+   "source": "https://www.kickscrew.com/products/puma-liga-og-356999-27",
+   "warmth": 0
   },
   {
    "id": "004",
@@ -80,7 +83,8 @@
    "kind": "sneaker",
    "photo": "images/004.webp",
    "photoStatus": "certain",
-   "source": "https://thursdayboots.com/products/mens-premier-low-top-sneaker-white"
+   "source": "https://thursdayboots.com/products/mens-premier-low-top-sneaker-white",
+   "warmth": 0
   },
   {
    "id": "005",
@@ -101,7 +105,8 @@
    "kind": "boot",
    "photo": "images/005.webp",
    "photoStatus": "certain",
-   "source": "https://thursdayboots.com/products/mens-captain-terracotta"
+   "source": "https://thursdayboots.com/products/mens-captain-terracotta",
+   "warmth": 0.5
   },
   {
    "id": "006",
@@ -122,7 +127,8 @@
    "kind": "boot",
    "photo": "images/006.webp",
    "photoStatus": "certain",
-   "source": "https://thursdayboots.com/products/mens-captain-brandy?srsltid=AfmBOoroT9mhIHSXJe4p9JqcJQTe7PamuCpkw0vfwhEVpLCqe76A-0Ur"
+   "source": "https://thursdayboots.com/products/mens-captain-brandy?srsltid=AfmBOoroT9mhIHSXJe4p9JqcJQTe7PamuCpkw0vfwhEVpLCqe76A-0Ur",
+   "warmth": 0.5
   },
   {
    "id": "007",
@@ -145,7 +151,8 @@
    "photo": "images/007.webp",
    "photoStatus": "needs review",
    "photoNote": "MacAlister suede chukka candidate; exact J.Crew model not supplied.",
-   "source": "https://www.jcrew.com/p/mens/categories/shoes/boots/adults-1990-macalister-boots-in-suede/79438"
+   "source": "https://www.jcrew.com/p/mens/categories/shoes/boots/adults-1990-macalister-boots-in-suede/79438",
+   "warmth": 0.3
   },
   {
    "id": "008",
@@ -166,7 +173,8 @@
    "photo": "images/008.webp",
    "photoStatus": "needs review",
    "photoNote": "Tan Feather-Edge candidate; exact belt model and buckle not supplied.",
-   "source": "https://www.johnstonmurphy.com/p/men-sale-belts/feather-edge-belt/5000.html?dwvar_5000_color=Tan"
+   "source": "https://www.johnstonmurphy.com/p/men-sale-belts/feather-edge-belt/5000.html?dwvar_5000_color=Tan",
+   "warmth": 0
   },
   {
    "id": "009",
@@ -188,7 +196,8 @@
    "photo": "images/009.webp",
    "photoStatus": "needs review",
    "photoNote": "Brown Shadow-Edged candidate; exact belt model and buckle not supplied.",
-   "source": "https://www.johnstonmurphy.com/p/mens-belts/shadow-edged-leather-belt/14816.html?dwvar_14816_color=Brown"
+   "source": "https://www.johnstonmurphy.com/p/mens-belts/shadow-edged-leather-belt/14816.html?dwvar_14816_color=Brown",
+   "warmth": 0
   },
   {
    "id": "010",
@@ -210,7 +219,8 @@
    "photo": "images/010.webp",
    "photoStatus": "needs review",
    "photoNote": "Dark Brown Topstitched candidate; exact belt model and buckle not supplied.",
-   "source": "https://www.johnstonmurphy.com/p/mens-belts/topstitched-leather-belt/07561551-30.html"
+   "source": "https://www.johnstonmurphy.com/p/mens-belts/topstitched-leather-belt/07561551-30.html",
+   "warmth": 0
   },
   {
    "id": "011",
@@ -232,7 +242,8 @@
    "photo": "images/011.webp",
    "photoStatus": "needs review",
    "photoNote": "Goodfellow black harness-buckle candidate; exact style not supplied.",
-   "source": "https://www.upcitemdb.com/upc/197543931554"
+   "source": "https://www.upcitemdb.com/upc/197543931554",
+   "warmth": 0
   },
   {
    "id": "012",
@@ -253,7 +264,8 @@
    "suede": true,
    "photo": "images/012.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/389015427954"
+   "source": "https://www.ebay.com/itm/389015427954",
+   "warmth": 0
   },
   {
    "id": "013",
@@ -272,7 +284,8 @@
    "photo": "images/013.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic khaki braided stretch reference; brand/model unknown.",
-   "source": "https://www.kohls.com/product/prd-2438183/mens-dockers-braided-stretch-belt.jsp"
+   "source": "https://www.kohls.com/product/prd-2438183/mens-dockers-braided-stretch-belt.jsp",
+   "warmth": 0
   },
   {
    "id": "014",
@@ -292,7 +305,8 @@
    "photo": "images/014.webp",
    "photoStatus": "needs review",
    "photoNote": "Uniqlo wine/red Supima candidate; exact red/maroon shade not supplied.",
-   "source": "https://www.uniqlo.com/ca/en/products/E455365-000/00"
+   "source": "https://www.uniqlo.com/ca/en/products/E455365-000/00",
+   "warmth": 1
   },
   {
    "id": "015",
@@ -312,7 +326,8 @@
    "photo": "images/015.webp",
    "photoStatus": "needs review",
    "photoNote": "Uniqlo Supima green candidate; confirm shade and version.",
-   "source": "https://uq.goodjack.tw/hmall-products/u0000000017704"
+   "source": "https://uq.goodjack.tw/hmall-products/u0000000017704",
+   "warmth": 1
   },
   {
    "id": "016",
@@ -332,7 +347,8 @@
    "photo": "images/016.webp",
    "photoStatus": "needs review",
    "photoNote": "Uniqlo Supima gray crew-neck candidate; exact gray shade and version need confirmation.",
-   "source": "https://www.ebay.com/itm/167785731881"
+   "source": "https://www.ebay.com/itm/167785731881",
+   "warmth": 1
   },
   {
    "id": "017",
@@ -350,7 +366,8 @@
    "kind": "tee",
    "photo": "images/017.webp",
    "photoStatus": "certain",
-   "source": "https://freshcleantees.com/products/white-crew-neck"
+   "source": "https://freshcleantees.com/products/white-crew-neck",
+   "warmth": 1
   },
   {
    "id": "018",
@@ -368,7 +385,8 @@
    "kind": "tee",
    "photo": "images/018.webp",
    "photoStatus": "certain",
-   "source": "https://freshcleantees.com/en-ca/products/black-crew-neck"
+   "source": "https://freshcleantees.com/en-ca/products/black-crew-neck",
+   "warmth": 1
   },
   {
    "id": "019",
@@ -386,7 +404,8 @@
    "kind": "tee",
    "photo": "images/019.webp",
    "photoStatus": "certain",
-   "source": "https://freshcleantees.com/products/navy-crew-neck"
+   "source": "https://freshcleantees.com/products/navy-crew-neck",
+   "warmth": 1
   },
   {
    "id": "020",
@@ -405,7 +424,8 @@
    "photo": "images/020.webp",
    "photoStatus": "needs review",
    "photoNote": "Fresh Clean Threads olive/sage crew-neck candidate; faded-olive shade name is unconfirmed.",
-   "source": "https://www.ebay.com/itm/800577449137"
+   "source": "https://www.ebay.com/itm/800577449137",
+   "warmth": 1
   },
   {
    "id": "021",
@@ -423,7 +443,8 @@
    "kind": "tee",
    "photo": "images/021.webp",
    "photoStatus": "certain",
-   "source": "https://freshcleantees.com/products/charcoal-crew-neck"
+   "source": "https://freshcleantees.com/products/charcoal-crew-neck",
+   "warmth": 1
   },
   {
    "id": "022",
@@ -444,7 +465,8 @@
    "photo": "images/022.webp",
    "photoStatus": "needs review",
    "photoNote": "Performance pique model found; confirm whether retailer red/salmon is your shade.",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/performance-piqueacute-polo-shirt/CG194"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/performance-piqueacute-polo-shirt/CG194",
+   "warmth": 1
   },
   {
    "id": "023",
@@ -465,7 +487,8 @@
    "photo": "images/023.webp",
    "photoStatus": "needs review",
    "photoNote": "Performance pique Cool Cypress candidate; confirm your olive shade.",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/performance-piqueacute-polo-shirt/CG194"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/performance-piqueacute-polo-shirt/CG194",
+   "warmth": 1
   },
   {
    "id": "024",
@@ -486,7 +509,8 @@
    "photo": "images/024.webp",
    "photoStatus": "needs review",
    "photoNote": "Performance pique Evening Sky candidate; confirm your navy shade.",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/slim-performance-piqueacute-polo-shirt/CG194?N=LARGE&color_name=evening-sky&fit=Slim&noPopUp=true"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/polos/cotton-pique/slim-performance-piqueacute-polo-shirt/CG194?N=LARGE&color_name=evening-sky&fit=Slim&noPopUp=true",
+   "warmth": 1
   },
   {
    "id": "025",
@@ -506,7 +530,8 @@
    "accent": false,
    "photo": "images/025.webp",
    "photoStatus": "certain",
-   "source": "https://www.jcrew.com/buy/performance-polo-shirts-0agz07b"
+   "source": "https://www.jcrew.com/buy/performance-polo-shirts-0agz07b",
+   "warmth": 1
   },
   {
    "id": "026",
@@ -526,7 +551,8 @@
    "collared": true,
    "photo": "images/026.webp",
    "photoStatus": "certain",
-   "source": "https://us.spierandmackay.com/product/white-twill-non-iron-shirt-8747-c2f5"
+   "source": "https://us.spierandmackay.com/product/white-twill-non-iron-shirt-8747-c2f5",
+   "warmth": 1.5
   },
   {
    "id": "027",
@@ -546,7 +572,8 @@
    "collared": true,
    "photo": "images/027.webp",
    "photoStatus": "certain",
-   "source": "https://www.spierandmackay.com/product/product-detail/blue-twill-non-iron-shirt"
+   "source": "https://www.spierandmackay.com/product/product-detail/blue-twill-non-iron-shirt",
+   "warmth": 1.5
   },
   {
    "id": "028",
@@ -568,7 +595,8 @@
    "photo": "images/028.webp",
    "photoStatus": "needs review",
    "photoNote": "J.Crew Broken-in white Oxford candidate; exact generation unknown.",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/shirts/broken-in-oxford/broken-in-garment-dyed-organic-cotton-oxford-shirt/AU762"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/shirts/broken-in-oxford/broken-in-garment-dyed-organic-cotton-oxford-shirt/AU762",
+   "warmth": 1.6
   },
   {
    "id": "029",
@@ -590,7 +618,8 @@
    "photo": "images/029.webp",
    "photoStatus": "needs review",
    "photoNote": "Light blue Oxford candidate from made-to-order fabric page; confirm collar and cloth.",
-   "source": "https://www.spierandmackay.com/mto_product/TS-3323-MTO?srsltid=AfmBOorcrODp78_5lA0UmKo1I1CdeuOezkWRfkjmk01M4qFAauSPkdLz"
+   "source": "https://www.spierandmackay.com/mto_product/TS-3323-MTO?srsltid=AfmBOorcrODp78_5lA0UmKo1I1CdeuOezkWRfkjmk01M4qFAauSPkdLz",
+   "warmth": 1.6
   },
   {
    "id": "030",
@@ -611,7 +640,8 @@
    "photo": "images/030.webp",
    "photoStatus": "needs review",
    "photoNote": "Brown corduroy sportshirt candidate; confirm light-brown shade and generation.",
-   "source": "https://us.spierandmackay.com/product/brown-corduroy-sportshirt-12165-2c3kf5k"
+   "source": "https://us.spierandmackay.com/product/brown-corduroy-sportshirt-12165-2c3kf5k",
+   "warmth": 2.5
   },
   {
    "id": "031",
@@ -632,7 +662,8 @@
    "photo": "images/031.webp",
    "photoStatus": "needs review",
    "photoNote": "Bowery spread-collar model found; verify chambray fabric and shade.",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/dress-shirts/business-casual-shirts/bowery-wrinkle-free-dress-shirt-with-spread-collar/BK293"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/dress-shirts/business-casual-shirts/bowery-wrinkle-free-dress-shirt-with-spread-collar/BK293",
+   "warmth": 1.8
   },
   {
    "id": "032",
@@ -654,7 +685,8 @@
    "photo": "images/032.webp",
    "photoStatus": "needs review",
    "photoNote": "Secret Wash mini-dot candidate; confirm the dot spacing and blue shade.",
-   "source": "https://poshmark.com/listing/JCrew-Slim-Untucked-stretch-Secret-Wash-shirt-in-mini-dotL7261NWTcotton-63bb1a3e948f48cd4365a4e4"
+   "source": "https://poshmark.com/listing/JCrew-Slim-Untucked-stretch-Secret-Wash-shirt-in-mini-dotL7261NWTcotton-63bb1a3e948f48cd4365a4e4",
+   "warmth": 1.8
   },
   {
    "id": "034",
@@ -673,7 +705,8 @@
    "photo": "images/034.webp",
    "photoStatus": "needs review",
    "photoNote": "Airing Easy candidate; exact white lightweight-weave model unknown.",
-   "source": "https://www.eu.lululemon.com/en-no/p/airing-easy-short-sleeve-shirt/LM3DWJS.html"
+   "source": "https://www.eu.lululemon.com/en-no/p/airing-easy-short-sleeve-shirt/LM3DWJS.html",
+   "warmth": 0.6
   },
   {
    "id": "035",
@@ -694,7 +727,8 @@
    "photo": "images/035.webp",
    "photoStatus": "needs review",
    "photoNote": "Brooks Brothers striped short-sleeve candidate; confirm stripe scale and cotton fabric.",
-   "source": "https://www.brooksbrothers.co.jp/items/detail?pid=100227121"
+   "source": "https://www.brooksbrothers.co.jp/items/detail?pid=100227121",
+   "warmth": 0.6
   },
   {
    "id": "036",
@@ -713,7 +747,8 @@
    "photo": "images/036.webp",
    "photoStatus": "needs review",
    "photoNote": "Amazon Essentials candidate; your list says Amazon Basics. Confirm brand and shade.",
-   "source": "https://poshmark.com/listing/Mens-Chambray-button-down-65d76ce702760b6432e36bcb"
+   "source": "https://poshmark.com/listing/Mens-Chambray-button-down-65d76ce702760b6432e36bcb",
+   "warmth": 0.8
   },
   {
    "id": "037",
@@ -732,7 +767,8 @@
    "photo": "images/037.webp",
    "photoStatus": "needs review",
    "photoNote": "Amazon Essentials candidate; your list says Amazon Basics. Confirm brand and shade.",
-   "source": "https://www.nellisauction.com/p/Amazon-Essentials-Men-s-Regular-Fit-Short-Sleeve-Button-Down/61419658"
+   "source": "https://www.nellisauction.com/p/Amazon-Essentials-Men-s-Regular-Fit-Short-Sleeve-Button-Down/61419658",
+   "warmth": 0.8
   },
   {
    "id": "038",
@@ -751,7 +787,8 @@
    "photo": "images/038.webp",
    "photoStatus": "needs review",
    "photoNote": "Airing Easy navy candidate; exact lululemon model unknown.",
-   "source": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451"
+   "source": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
+   "warmth": 0.8
   },
   {
    "id": "039",
@@ -770,7 +807,8 @@
    "photo": "images/039.webp",
    "photoStatus": "needs review",
    "photoNote": "Airing Easy black candidate; exact vented/textured model unknown.",
-   "source": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451"
+   "source": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
+   "warmth": 0.8
   },
   {
    "id": "040",
@@ -788,7 +826,8 @@
    "kind": "ss",
    "photo": "images/040.webp",
    "photoStatus": "certain",
-   "source": "https://www.jcrew.com/dplp/mens-linen-shirts/men?l_color=Black"
+   "source": "https://www.jcrew.com/dplp/mens-linen-shirts/men?l_color=Black",
+   "warmth": 0.6
   },
   {
    "id": "041",
@@ -806,7 +845,8 @@
    "kind": "shorts",
    "photo": "images/041.webp",
    "photoStatus": "certain",
-   "source": "https://www.chubbiesshorts.com/products/the-every-days-6-heather-everywear-performance-short"
+   "source": "https://www.chubbiesshorts.com/products/the-every-days-6-heather-everywear-performance-short",
+   "warmth": 0
   },
   {
    "id": "042",
@@ -825,7 +865,8 @@
    "photo": "images/042.webp",
    "photoStatus": "needs review",
    "photoNote": "Retailer names The Forests and Everywear Performance, while your inventory says Stretch; confirm generation and fabric.",
-   "source": "https://www.chubbiesshorts.com/products/the-forests-6-stretch-new-travel-short?srsltid=AfmBOor9tjvjikdGtHzpsZv2wREYuVbJ6hGcO1BxGgmcvvPWzYJ-t8vg"
+   "source": "https://www.chubbiesshorts.com/products/the-forests-6-stretch-new-travel-short?srsltid=AfmBOor9tjvjikdGtHzpsZv2wREYuVbJ6hGcO1BxGgmcvvPWzYJ-t8vg",
+   "warmth": 0
   },
   {
    "id": "043",
@@ -843,7 +884,8 @@
    "kind": "shorts",
    "photo": "images/043.webp",
    "photoStatus": "certain",
-   "source": "https://www.chubbiesshorts.com/products/the-navy-babys-6-quot-everywear-performance-short"
+   "source": "https://www.chubbiesshorts.com/products/the-navy-babys-6-quot-everywear-performance-short",
+   "warmth": 0
   },
   {
    "id": "044",
@@ -861,7 +903,8 @@
    "kind": "shorts",
    "photo": "images/044.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/257783963998"
+   "source": "https://www.ebay.com/itm/257783963998",
+   "warmth": 0
   },
   {
    "id": "045",
@@ -878,7 +921,8 @@
    ],
    "kind": "shorts",
    "photo": null,
-   "photoStatus": "missing"
+   "photoStatus": "missing",
+   "warmth": 0
   },
   {
    "id": "046",
@@ -896,7 +940,8 @@
    "kind": "shorts",
    "photo": "images/046.webp",
    "photoStatus": "certain",
-   "source": "https://factory.jcrew.com/p/mens/categories/clothing/swim/6-inch-trunks/6quot-two-in-one-quick-drying-short/CR869"
+   "source": "https://factory.jcrew.com/p/mens/categories/clothing/swim/6-inch-trunks/6quot-two-in-one-quick-drying-short/CR869",
+   "warmth": 0
   },
   {
    "id": "047",
@@ -915,7 +960,8 @@
    "kind": "chino",
    "photo": "images/047.webp",
    "photoStatus": "certain",
-   "source": "https://www.jcrew.com/bg/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=navy&display=standard&fit=Straight"
+   "source": "https://www.jcrew.com/bg/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=navy&display=standard&fit=Straight",
+   "warmth": 2
   },
   {
    "id": "048",
@@ -936,7 +982,8 @@
    "photo": "images/048.webp",
    "photoStatus": "needs review",
    "photoNote": "770 Catskill Green candidate; confirm your olive shade.",
-   "source": "https://www.jcrew.com/ca/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886?N=38%2F32&color_name=catskill-green"
+   "source": "https://www.jcrew.com/ca/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886?N=38%2F32&color_name=catskill-green",
+   "warmth": 2
   },
   {
    "id": "049",
@@ -956,7 +1003,8 @@
    "photo": "images/049.webp",
    "photoStatus": "needs review",
    "photoNote": "770 dark gray candidate; confirm charcoal shade and fabric generation.",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/AR886",
+   "warmth": 2
   },
   {
    "id": "050",
@@ -976,7 +1024,8 @@
    "photo": "images/050.webp",
    "photoStatus": "needs review",
    "photoNote": "770 River Brown candidate; confirm against your tobacco color.",
-   "source": "https://www.jcrew.com/cr/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=river-brown&display=standard&fit=Straight"
+   "source": "https://www.jcrew.com/cr/m/mens/categories/clothing/pants-and-chinos/chino/770trade-straight-fit-stretch-chino-pant/MP714?colorProductCode=AR886&color_name=river-brown&display=standard&fit=Straight",
+   "warmth": 2
   },
   {
    "id": "051",
@@ -995,7 +1044,8 @@
    "kind": "trouser",
    "photo": "images/051.webp",
    "photoStatus": "certain",
-   "source": "https://us.spierandmackay.com/product/medium-grey-flannel-moro-trousers-15121-nt01"
+   "source": "https://us.spierandmackay.com/product/medium-grey-flannel-moro-trousers-15121-nt01",
+   "warmth": 2.2
   },
   {
    "id": "052",
@@ -1016,7 +1066,8 @@
    "photo": "images/052.webp",
    "photoStatus": "needs review",
    "photoNote": "ABC Classic Fit Utilitech in retailer shade Artifact; confirm whether this matches your tobacco-brown pair.",
-   "source": "https://www.ebay.com/itm/940105639098"
+   "source": "https://www.ebay.com/itm/940105639098",
+   "warmth": 2
   },
   {
    "id": "053",
@@ -1036,7 +1087,8 @@
    "note": "Ideal hemmed",
    "photo": "images/053.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/406185702025"
+   "source": "https://www.ebay.com/itm/406185702025",
+   "warmth": 2
   },
   {
    "id": "054",
@@ -1055,7 +1107,8 @@
    "photo": "images/054.webp",
    "photoStatus": "needs review",
    "photoNote": "Gym People fleece sweatpants candidate; exact jogger version and cuff design need confirmation.",
-   "source": "https://thegympeople.com/collections/men/products/mens-fleece-sweatpants"
+   "source": "https://thegympeople.com/collections/men/products/mens-fleece-sweatpants",
+   "warmth": 2.5
   },
   {
    "id": "055",
@@ -1074,7 +1127,8 @@
    "photo": "images/055.webp",
    "photoStatus": "needs review",
    "photoNote": "Listing identifies Gym People navy joggers; verify brand label and exact construction.",
-   "source": "https://www.ebay.com/itm/116880881175"
+   "source": "https://www.ebay.com/itm/116880881175",
+   "warmth": 2.5
   },
   {
    "id": "056",
@@ -1093,7 +1147,8 @@
    "photo": "images/056.webp",
    "photoStatus": "needs review",
    "photoNote": "Champion Eco Authentic black fleece straight-leg sweatpants candidate; confirm cuff and logo details.",
-   "source": "https://www.ebay.com/itm/137834353748"
+   "source": "https://www.ebay.com/itm/137834353748",
+   "warmth": 3
   },
   {
    "id": "057",
@@ -1111,7 +1166,8 @@
    ],
    "photo": "images/057.webp",
    "photoStatus": "certain",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/coats-and-jackets/bomber-jacket/harrington-jacket-in-cotton-twill/BJ059"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/coats-and-jackets/bomber-jacket/harrington-jacket-in-cotton-twill/BJ059",
+   "warmth": 2.5
   },
   {
    "id": "058",
@@ -1129,7 +1185,8 @@
    "photo": "images/058.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic black bomber reference from H&M; your jacket brand was unknown. This is not an identified match.",
-   "source": "https://www.ebay.com/itm/196907591712"
+   "source": "https://www.ebay.com/itm/196907591712",
+   "warmth": 3
   },
   {
    "id": "059",
@@ -1147,7 +1204,8 @@
    "photo": "images/059.webp",
    "photoStatus": "needs review",
    "photoNote": "Wallace & Barnes/J.Crew blue wool sherpa-collar bomber candidate; confirm against your blue-gray jacket.",
-   "source": "https://www.ebay.com/itm/117524028918"
+   "source": "https://www.ebay.com/itm/117524028918",
+   "warmth": 4
   },
   {
    "id": "060",
@@ -1165,7 +1223,8 @@
    "photo": "images/060.webp",
    "photoStatus": "needs review",
    "photoNote": "Hollister brown/tan barn-chore jacket with black corduroy collar, size M; confirm pocket layout and shade.",
-   "source": "https://www.ebay.com/itm/900118988020"
+   "source": "https://www.ebay.com/itm/900118988020",
+   "warmth": 3.5
   },
   {
    "id": "061",
@@ -1182,7 +1241,8 @@
    ],
    "photo": "images/061.webp",
    "photoStatus": "certain",
-   "source": "https://www.jcrew.com/plp/mens/features/wallace-and-barnes"
+   "source": "https://www.jcrew.com/plp/mens/features/wallace-and-barnes",
+   "warmth": 3.5
   },
   {
    "id": "062",
@@ -1199,7 +1259,8 @@
    ],
    "photo": "images/062.webp",
    "photoStatus": "certain",
-   "source": "https://www.jcrew.com/p/mens/categories/clothing/coats-and-jackets/bomber-jacket/box-quilt-insulated-bomber-jacket-with-primaloftreg/CL887"
+   "source": "https://www.jcrew.com/p/mens/categories/clothing/coats-and-jackets/bomber-jacket/box-quilt-insulated-bomber-jacket-with-primaloftreg/CL887",
+   "warmth": 5
   },
   {
    "id": "063",
@@ -1218,7 +1279,8 @@
    "photo": "images/063.webp",
    "photoStatus": "needs review",
    "photoNote": "Champion black Reverse Weave pullover candidate; your inventory says doubleweave. Confirm model and fabric.",
-   "source": "https://www.ebay.com/itm/135200190552"
+   "source": "https://www.ebay.com/itm/135200190552",
+   "warmth": 4
   },
   {
    "id": "064",
@@ -1237,7 +1299,8 @@
    "photo": "images/064.webp",
    "photoStatus": "needs review",
    "photoNote": "J.Crew gray French terry cotton hoodie candidate; confirm light-gray shade and trim.",
-   "source": "https://www.ebay.com/itm/840136280260"
+   "source": "https://www.ebay.com/itm/840136280260",
+   "warmth": 3.5
   },
   {
    "id": "065",
@@ -1256,7 +1319,8 @@
    "accent": true,
    "photo": "images/065.webp",
    "photoStatus": "certain",
-   "source": "https://www.lulufanatics.com/item/68170/lululemon-city-sweat-pullover-hoodie-gold-spice"
+   "source": "https://www.lulufanatics.com/item/68170/lululemon-city-sweat-pullover-hoodie-gold-spice",
+   "warmth": 3.5
   },
   {
    "id": "066",
@@ -1274,7 +1338,8 @@
    "kind": "hoodie",
    "logo": true,
    "photo": null,
-   "photoStatus": "missing"
+   "photoStatus": "missing",
+   "warmth": 3.5
   },
   {
    "id": "067",
@@ -1292,7 +1357,8 @@
    "photo": "images/067.webp",
    "photoStatus": "needs review",
    "photoNote": "Columbia Watertight black rain-jacket candidate; your exact rain-jacket model was unspecified.",
-   "source": "https://www.ebay.com/itm/840046964301"
+   "source": "https://www.ebay.com/itm/840046964301",
+   "warmth": 1.5
   },
   {
    "id": "068",
@@ -1310,7 +1376,8 @@
    "photo": "images/068.webp",
    "photoStatus": "needs review",
    "photoNote": "Goodfellow gray hooded water-resistant puffer candidate; confirm charcoal shade, quilting and hood.",
-   "source": "https://www.ebay.com/itm/198827190565"
+   "source": "https://www.ebay.com/itm/198827190565",
+   "warmth": 6
   },
   {
    "id": "069",
@@ -1328,7 +1395,8 @@
    "photo": "images/069.webp",
    "photoStatus": "needs review",
    "photoNote": "Tommy Hilfiger black hooded soft-shell candidate; confirm quilted lining and logo details.",
-   "source": "https://www.ebay.com/itm/860193246330"
+   "source": "https://www.ebay.com/itm/860193246330",
+   "warmth": 5
   },
   {
    "id": "070",
@@ -1349,7 +1417,8 @@
    "photo": "images/070.webp",
    "photoStatus": "needs review",
    "photoNote": "Kavon brown wool/cashmere overcoat resale candidate; confirm herringbone scale and tan-brown shade.",
-   "source": "https://www.ebay.com/itm/407395151151"
+   "source": "https://www.ebay.com/itm/407395151151",
+   "warmth": 7
   },
   {
    "id": "071",
@@ -1367,7 +1436,8 @@
    "note": "Below-20° use",
    "photo": "images/071.webp",
    "photoStatus": "certain",
-   "source": "https://www.uniqlo.com/us/en/products/E459679-000/00?colorDisplayCode=09&sizeDisplayCode=001"
+   "source": "https://www.uniqlo.com/us/en/products/E459679-000/00?colorDisplayCode=09&sizeDisplayCode=001",
+   "warmth": 10
   },
   {
    "id": "072",
@@ -1385,7 +1455,8 @@
    ],
    "photo": "images/072.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/297420010963"
+   "source": "https://www.ebay.com/itm/297420010963",
+   "warmth": 2
   },
   {
    "id": "073",
@@ -1404,7 +1475,8 @@
    "photo": "images/073.webp",
    "photoStatus": "needs review",
    "photoNote": "Retailer dark-brown 100% merino Easy Merino quarter-zip reference; confirm brown shade, generation and fit.",
-   "source": "https://www.spierandmackay.com/product/product-detail/dark-brown-easy-merino-quarter-zip-sweater"
+   "source": "https://www.spierandmackay.com/product/product-detail/dark-brown-easy-merino-quarter-zip-sweater",
+   "warmth": 3
   },
   {
    "id": "074",
@@ -1423,7 +1495,8 @@
    "photo": "images/074.webp",
    "photoStatus": "needs review",
    "photoNote": "Retailer oatmeal 100% merino Easy Merino quarter-zip reference; confirm generation and relaxed fit against your sweater.",
-   "source": "https://www.spierandmackay.com/product/product-detail/oatmeal-easy-merino-quarter-zip-sweater"
+   "source": "https://www.spierandmackay.com/product/product-detail/oatmeal-easy-merino-quarter-zip-sweater",
+   "warmth": 3
   },
   {
    "id": "075",
@@ -1443,7 +1516,8 @@
    "photo": "images/075.webp",
    "photoStatus": "needs review",
    "photoNote": "J.Crew Italian merino wool navy crewneck candidate, style 98193; confirm knit and trim.",
-   "source": "https://www.ebay.com/itm/860048291837"
+   "source": "https://www.ebay.com/itm/860048291837",
+   "warmth": 2.5
   },
   {
    "id": "076",
@@ -1462,7 +1536,8 @@
    "pattern": true,
    "photo": "images/076.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/336285080305"
+   "source": "https://www.ebay.com/itm/336285080305",
+   "warmth": 2.5
   },
   {
    "id": "077",
@@ -1481,7 +1556,8 @@
    "note": "Contemporary fit; trousers tailored at waist",
    "photo": "images/077.webp",
    "photoStatus": "certain",
-   "source": "https://us.spierandmackay.com/product/charcoal-high-twist-wool-suit-11166-sc01-nt01"
+   "source": "https://us.spierandmackay.com/product/charcoal-high-twist-wool-suit-11166-sc01-nt01",
+   "warmth": 4
   },
   {
    "id": "078",
@@ -1500,7 +1576,8 @@
    "note": "Contemporary fit; trousers tailored at waist",
    "photo": "images/078.webp",
    "photoStatus": "certain",
-   "source": "https://us.spierandmackay.com/product/navy-high-twist-wool-suit-11163-sc01-nt01"
+   "source": "https://us.spierandmackay.com/product/navy-high-twist-wool-suit-11163-sc01-nt01",
+   "warmth": 4
   },
   {
    "id": "079",
@@ -1520,7 +1597,8 @@
    "note": "Contemporary fit; trousers tailored at waist",
    "photo": "images/079.webp",
    "photoStatus": "certain",
-   "source": "https://us.spierandmackay.com/product/stone-cottonlinen-suit-11305-sc02-nt01"
+   "source": "https://us.spierandmackay.com/product/stone-cottonlinen-suit-11305-sc02-nt01",
+   "warmth": 3
   },
   {
    "id": "080",
@@ -1541,7 +1619,8 @@
    "photo": "images/080.webp",
    "photoStatus": "needs review",
    "photoNote": "1905 tailored-fit gray/blue windowpane suit resale candidate; confirm shade and windowpane contrast.",
-   "source": "https://www.ebay.com/itm/840162987860"
+   "source": "https://www.ebay.com/itm/840162987860",
+   "warmth": 4
   },
   {
    "id": "081",
@@ -1562,7 +1641,8 @@
    "photo": "images/081.webp",
    "photoStatus": "needs review",
    "photoNote": "Charles Tyrwhitt textured pure-wool burgundy tie retailer reference; confirm exact texture and width.",
-   "source": "https://www.johnlewis.com/charles-tyrwhitt-textured-pure-wool-tie-burgundy-red/p114175407"
+   "source": "https://www.johnlewis.com/charles-tyrwhitt-textured-pure-wool-tie-burgundy-red/p114175407",
+   "warmth": 0
   },
   {
    "id": "082",
@@ -1583,7 +1663,8 @@
    "photo": "images/082.webp",
    "photoStatus": "needs review",
    "photoNote": "Burgundy silk tie candidate; exact weave/width unspecified.",
-   "source": "https://www.charlestyrwhitt.com/us/silk-tie---burgundy-red/TIC2111BGD.html"
+   "source": "https://www.charlestyrwhitt.com/us/silk-tie---burgundy-red/TIC2111BGD.html",
+   "warmth": 0
   },
   {
    "id": "083",
@@ -1604,7 +1685,8 @@
    "photo": "images/083.webp",
    "photoStatus": "needs review",
    "photoNote": "Navy silk textured tie candidate; exact weave/width unspecified.",
-   "source": "https://www.charlestyrwhitt.com/us/silk-textured-tie---navy/TIC2111NAV.html"
+   "source": "https://www.charlestyrwhitt.com/us/silk-textured-tie---navy/TIC2111NAV.html",
+   "warmth": 0
   },
   {
    "id": "084",
@@ -1625,7 +1707,8 @@
    "photo": "images/084.webp",
    "photoStatus": "needs review",
    "photoNote": "Black silk textured tie candidate; exact weave/width unspecified.",
-   "source": "https://www.charlestyrwhitt.com/us/silk-textured-tie---black/TIC2111BLK.html"
+   "source": "https://www.charlestyrwhitt.com/us/silk-textured-tie---black/TIC2111BLK.html",
+   "warmth": 0
   },
   {
    "id": "085",
@@ -1645,7 +1728,8 @@
    "accent": false,
    "photo": "images/085.webp",
    "photoStatus": "certain",
-   "source": "https://www.charlestyrwhitt.com/ca/en_CA/silk-grenadine-tie---dark-green/TIL0640DGN.html"
+   "source": "https://www.charlestyrwhitt.com/ca/en_CA/silk-grenadine-tie---dark-green/TIL0640DGN.html",
+   "warmth": 0
   },
   {
    "id": "086",
@@ -1666,7 +1750,8 @@
    "photo": "images/086.webp",
    "photoStatus": "needs review",
    "photoNote": "Coral/orange polka-dot resale candidate; verify color and dot scale.",
-   "source": "https://www.ebay.com/itm/306138450210"
+   "source": "https://www.ebay.com/itm/306138450210",
+   "warmth": 0
   },
   {
    "id": "087",
@@ -1687,7 +1772,8 @@
    "photo": "images/087.webp",
    "photoStatus": "needs review",
    "photoNote": "Charles Tyrwhitt stripe resale candidate; verify stripe order and width.",
-   "source": "https://www.ebay.com/itm/235607581129"
+   "source": "https://www.ebay.com/itm/235607581129",
+   "warmth": 0
   },
   {
    "id": "088",
@@ -1706,7 +1792,8 @@
    "pattern": true,
    "accent": false,
    "photo": null,
-   "photoStatus": "missing"
+   "photoStatus": "missing",
+   "warmth": 0
   },
   {
    "id": "089",
@@ -1727,7 +1814,8 @@
    "photo": "images/089.webp",
    "photoStatus": "needs review",
    "photoNote": "Charles Tyrwhitt light-blue woven geometric silk candidate; confirm exact texture and pattern scale.",
-   "source": "https://www.ebay.com/itm/800940932254"
+   "source": "https://www.ebay.com/itm/800940932254",
+   "warmth": 0
   },
   {
    "id": "090",
@@ -1748,7 +1836,8 @@
    "photo": "images/090.webp",
    "photoStatus": "needs review",
    "photoNote": "Closer light-blue/silver diagonal-stripe candidate. Seller text claims 70% silk and calls remainder London; composition is unclear and linen remains unverified.",
-   "source": "https://www.ebay.com/itm/128159595640"
+   "source": "https://www.ebay.com/itm/128159595640",
+   "warmth": 0
   },
   {
    "id": "091",
@@ -1767,7 +1856,8 @@
    "pattern": true,
    "accent": false,
    "photo": null,
-   "photoStatus": "missing"
+   "photoStatus": "missing",
+   "warmth": 0
   },
   {
    "id": "092",
@@ -1788,7 +1878,8 @@
    "photo": "images/092.webp",
    "photoStatus": "needs review",
    "photoNote": "Zimni by Alberto silk tie with light-blue, navy and white diagonal stripes; confirm stripe order and widths.",
-   "source": "https://www.ebay.com/itm/146049439518"
+   "source": "https://www.ebay.com/itm/146049439518",
+   "warmth": 0
   },
   {
    "id": "093",
@@ -1808,7 +1899,8 @@
    "photo": "images/093.webp",
    "photoStatus": "needs review",
    "photoNote": "AE0369 tortoise/green resale reference. Confirm frame and hinge details.",
-   "source": "https://www.ebay.com/itm/316984391175"
+   "source": "https://www.ebay.com/itm/316984391175",
+   "warmth": 0
   },
   {
    "id": "094",
@@ -1828,7 +1920,8 @@
    "photo": "images/094.webp",
    "photoStatus": "needs review",
    "photoNote": "Weekender Chronograph TW2R42600 candidate; verify dial and strap color.",
-   "source": "https://www.bezali.com/products/timex-mens-tw2r42600-weekender-chronograph-brown-leather-watch"
+   "source": "https://www.bezali.com/products/timex-mens-tw2r42600-weekender-chronograph-brown-leather-watch",
+   "warmth": 0
   },
   {
    "id": "095",
@@ -1848,7 +1941,8 @@
    "photo": "images/095.webp",
    "photoStatus": "needs review",
    "photoNote": "Citizen rose-gold case and black-leather-strap candidate; exact watch model and dial were unspecified.",
-   "source": "https://www.ebay.com/itm/206606679198"
+   "source": "https://www.ebay.com/itm/206606679198",
+   "warmth": 0
   },
   {
    "id": "096",
@@ -1868,7 +1962,8 @@
    "metal": true,
    "photo": "images/096.webp",
    "photoStatus": "certain",
-   "source": "https://www.ebay.com/itm/336924882596"
+   "source": "https://www.ebay.com/itm/336924882596",
+   "warmth": 0
   },
   {
    "id": "097",
@@ -1888,7 +1983,8 @@
    "photo": "images/097.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic white linen pocket-square reference; brand and edge finish unspecified.",
-   "source": "https://www.rampleyandco.com/products/white-linen-pocket-square"
+   "source": "https://www.rampleyandco.com/products/white-linen-pocket-square",
+   "warmth": 0
   },
   {
    "id": "098",
@@ -1909,7 +2005,8 @@
    "photo": "images/098.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic olive-green and white polka-dot silk pocket-square reference; confirm shade, dot size and edge.",
-   "source": "https://www.ebay.com/itm/325773373104"
+   "source": "https://www.ebay.com/itm/325773373104",
+   "warmth": 0
   },
   {
    "id": "099",
@@ -1927,7 +2024,8 @@
    "photo": "images/099.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic white crew sock reference; brand, fabric and length of your socks were unspecified.",
-   "source": "https://www.ebay.com/itm/127013974691"
+   "source": "https://www.ebay.com/itm/127013974691",
+   "warmth": 0
   },
   {
    "id": "100",
@@ -1947,7 +2045,8 @@
    "photo": "images/100.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic navy crew sock reference; brand, fabric and length of your socks were unspecified. Small thumbnail.",
-   "source": "https://www.ebay.com/itm/123708849416"
+   "source": "https://www.ebay.com/itm/123708849416",
+   "warmth": 0
   },
   {
    "id": "101",
@@ -1967,7 +2066,8 @@
    "photo": "images/101.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic gray crew sock reference; brand, fabric and length of your socks were unspecified.",
-   "source": "https://www.ebay.com/itm/153970650280"
+   "source": "https://www.ebay.com/itm/153970650280",
+   "warmth": 0
   },
   {
    "id": "102",
@@ -1987,7 +2087,8 @@
    "photo": "images/102.webp",
    "photoStatus": "needs review",
    "photoNote": "Generic black sock reference; brand, fabric and length of your socks were unspecified. Small thumbnail.",
-   "source": "https://www.ebay.com/itm/274432701856"
+   "source": "https://www.ebay.com/itm/274432701856",
+   "warmth": 0
   }
  ]
 }

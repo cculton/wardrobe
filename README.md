@@ -4,6 +4,7 @@ Cobey's closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no 
 
 - **Closet**: every piece with photo, color, size and use case (casual / work / dressy).
 - **Build**: fill slots, or hit *Surprise me* for a random outfit that passes the style checks (it builds around any pieces you picked yourself). Style checks cover (leather matching, formality, tie/shirt rules, pattern and accent-color discipline).
+- **Conditions**: occasion, location and temperature (10–100°F). Location auto-fills today's average temp (Open-Meteo, no key). Every piece has a `warmth` score; outfits outside the comfortable range for the temperature get flagged.
 - **Outfits**: saved in the browser (localStorage). *Copy link* moves an outfit between devices; Export/Import backs them all up.
 
 ## Updating the inventory
@@ -19,6 +20,7 @@ Cobey's closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no 
 | `colorFamily` | drives the swatch and color rules |
 | `leather` / `tone` | shoes, belts, watch straps: `brown`/`black`, tone 1 light – 3 dark |
 | `pattern`, `accent`, `collared`, `kind` | inputs to the style checks |
+| `warmth` | rough insulation score: tee 1, chinos 2, sweater 3, puffer 6, overcoat 7, down coat 10 |
 
 `data/outfits.json` holds the starter outfits loaded on a browser's first visit.
 
