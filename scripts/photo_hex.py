@@ -6,7 +6,7 @@ Usage:  python3 scripts/photo_hex.py <item-id> [<item-id> ...]
         python3 scripts/photo_hex.py --all --write   # also save into data/wardrobe.json
 
 How: removes the white background (flood fill from the edges), groups the remaining
-pixels into 4 colors, and returns the largest group. It's an estimate: if it looks
+pixels into 4 colors, and returns the largest group. Patterned items and watches get the average color instead (their overall tone). It's an estimate: if it looks
 wrong next to the photo, set "hex" by hand. Requires Pillow only.
 """
 import json, sys
@@ -18,7 +18,7 @@ root = Path(__file__).resolve().parent.parent
 def _px(im):
     return list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
 
-def photo_hex(path):
+def photo_hex(path, mean=False):
     im = Image.open(path).convert("RGB")
     im.thumbnail((240, 240))
     W, H = im.size
@@ -31,6 +31,9 @@ def photo_hex(path):
     px = [p for p, q in zip(_px(im), _px(bg)) if q != marker]
     if len(px) < 200:  # nothing found: fall back to everything that isn't pure white
         px = [p for p in _px(im) if min(p) < 250] or _px(im)
+    if mean:  # patterned items and watches: overall tone, not one color
+        n = len(px); r, g, b = (round(sum(c[k] for c in px) / n) for k in range(3))
+        return f"#{r:02x}{g:02x}{b:02x}"
     strip = Image.new("RGB", (len(px), 1)); strip.putdata(px)
     q = strip.quantize(colors=4, method=Image.Quantize.MEDIANCUT)
     pal = q.getpalette()
@@ -48,7 +51,7 @@ if __name__ == "__main__":
     for i in ids:
         it = items[i]
         if not it.get("photo"): print(i, "no photo"); continue
-        h = photo_hex(root / it["photo"])
+        h = photo_hex(root / it["photo"], mean=bool(it.get("pattern")) or it["slot"] == "watch")
         print(i, h, it["brand"], it["name"], "|", it["color"])
         if "--write" in args: it["hex"] = h
     if "--write" in args:

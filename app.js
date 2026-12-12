@@ -115,7 +115,8 @@ function shade(i) {
   const L = i.hex ? lstar(i.hex) : FAMILY_L[i.colorFamily] ?? 50;
   if (i.colorFamily === "black") return 2 + L * .4;      // ~2–12
   if (i.colorFamily === "charcoal") return 18 + L * .15; // ~20–23
-  if (i.colorFamily === "navy") return 24 + L * .2;      // ~25–30
+  if (i.colorFamily === "navy") return 24 + L * .1;      // ~25–27, so navies stay together
+  if (i.colorFamily === "gray") return Math.max(L, 31);  // grays always lighter than navy
   return L;
 }
 const UNBRANDED = new Set(["", "unknown", "unbranded", "no brand"]);
@@ -260,7 +261,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "23";
+const VERSION = "24";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
