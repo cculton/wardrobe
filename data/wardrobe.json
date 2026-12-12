@@ -2611,7 +2611,7 @@
    "group": "Shirts",
    "sub": "Long-Sleeve Casual",
    "brand": "Gap",
-   "name": "Long-sleeve popover shirt",
+   "name": "Long-sleeve button-down shirt",
    "color": "Washed navy blue",
    "colorFamily": "navy",
    "size": "M",
@@ -2629,7 +2629,7 @@
    "warmth": 1.8,
    "kind": "casual-ls",
    "collared": true,
-   "photo": "images/110.jpg",
+   "photo": "images/110.png",
    "added": "2026-12-12"
   },
   {
@@ -2638,8 +2638,8 @@
    "sub": "T-Shirts",
    "brand": "Fresh Clean Threads",
    "name": "Long-sleeve crew tee",
-   "color": "Heather gray",
-   "colorFamily": "gray",
+   "color": "Light heathered blue-gray",
+   "colorFamily": "lightblue",
    "size": "M",
    "slot": "top",
    "formality": [
@@ -2653,7 +2653,7 @@
    ],
    "warmth": 1.5,
    "kind": "tee",
-   "photo": "images/111.jpg",
+   "photo": "images/111.png",
    "added": "2026-12-12"
   },
   {
@@ -2662,7 +2662,7 @@
    "sub": "T-Shirts",
    "brand": "Fresh Clean Threads",
    "name": "Long-sleeve crew tee",
-   "color": "Brown",
+   "color": "Espresso brown",
    "colorFamily": "brown",
    "size": "M",
    "slot": "top",
@@ -2677,7 +2677,7 @@
    ],
    "warmth": 1.5,
    "kind": "tee",
-   "photo": "images/112.jpg",
+   "photo": "images/112.png",
    "added": "2026-12-12"
   },
   {
@@ -2709,8 +2709,8 @@
    "group": "Shirts",
    "sub": "T-Shirts",
    "brand": "Tailored Athlete",
-   "name": "Muscle-fit crew tee",
-   "color": "Sage green",
+   "name": "Crew tee",
+   "color": "Dark sage green",
    "colorFamily": "green",
    "size": "XL · muscle fit",
    "slot": "top",
@@ -2723,8 +2723,9 @@
    ],
    "warmth": 1,
    "kind": "tee",
-   "photo": "images/114.jpg",
-   "added": "2026-12-12"
+   "photo": "images/114.png",
+   "added": "2026-12-12",
+   "note": "Muscle-fit model; fits like a regular T-shirt"
   }
  ]
 }
