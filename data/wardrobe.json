@@ -2534,6 +2534,73 @@
    "pattern": true,
    "photo": "images/106.webp",
    "added": "2026-12-12"
+  },
+  {
+   "id": "107",
+   "group": "Sweaters",
+   "sub": "Sweaters",
+   "brand": "H&M",
+   "name": "Cotton crewneck sweatshirt",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "M",
+   "slot": "mid",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 2.5,
+   "photo": "images/107.jpg",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "108",
+   "group": "Sweaters",
+   "sub": "Sweaters",
+   "brand": "H&M",
+   "name": "Cotton crewneck sweatshirt",
+   "color": "Brown",
+   "colorFamily": "brown",
+   "size": "M",
+   "slot": "mid",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 2.5,
+   "photo": "images/108.jpg",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "109",
+   "group": "Sweaters",
+   "sub": "Sweaters",
+   "brand": "Jordan",
+   "name": "UNC quarter-zip",
+   "color": "Black / Carolina blue",
+   "colorFamily": "black",
+   "size": "M",
+   "slot": "mid",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 2.5,
+   "photo": "images/109.jpg",
+   "added": "2026-12-12",
+   "logo": true
   }
  ]
 }
