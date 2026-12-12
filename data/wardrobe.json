@@ -2258,17 +2258,16 @@
    "sub": "Watches",
    "brand": "Citizen",
    "name": "Rose-gold dress watch",
-   "color": "Rose gold, black leather",
-   "colorFamily": "black",
+   "color": "Rose gold, brown leather",
+   "colorFamily": "brown",
    "size": "",
    "slot": "watch",
    "formality": [
     "work",
     "dressy"
    ],
-   "leather": "black",
+   "leather": "brown",
    "photo": "images/095.webp",
-   "source": "https://www.ebay.com/itm/206606679198",
    "warmth": 0,
    "seasons": [
     "spring",
