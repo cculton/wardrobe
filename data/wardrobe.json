@@ -1728,7 +1728,7 @@
     "casual",
     "work"
    ],
-   "photo": "images/073.jpg",
+   "photo": "images/073.png",
    "source": "https://www.spierandmackay.com/product/product-detail/dark-brown-easy-merino-quarter-zip-sweater",
    "warmth": 3,
    "seasons": [
@@ -2605,6 +2605,126 @@
    "photo": "images/109.png",
    "added": "2026-12-12",
    "logo": true
+  },
+  {
+   "id": "110",
+   "group": "Shirts",
+   "sub": "Long-Sleeve Casual",
+   "brand": "Gap",
+   "name": "Long-sleeve popover shirt",
+   "color": "Washed navy blue",
+   "colorFamily": "navy",
+   "size": "M",
+   "slot": "top",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1.8,
+   "kind": "casual-ls",
+   "collared": true,
+   "photo": "images/110.jpg",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "111",
+   "group": "Shirts",
+   "sub": "T-Shirts",
+   "brand": "Fresh Clean Threads",
+   "name": "Long-sleeve crew tee",
+   "color": "Heather gray",
+   "colorFamily": "gray",
+   "size": "M",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1.5,
+   "kind": "tee",
+   "photo": "images/111.jpg",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "112",
+   "group": "Shirts",
+   "sub": "T-Shirts",
+   "brand": "Fresh Clean Threads",
+   "name": "Long-sleeve crew tee",
+   "color": "Brown",
+   "colorFamily": "brown",
+   "size": "M",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1.5,
+   "kind": "tee",
+   "photo": "images/112.jpg",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "113",
+   "group": "Shirts",
+   "sub": "T-Shirts",
+   "brand": "Fresh Clean Threads",
+   "name": "Long-sleeve crew tee",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "M",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1.5,
+   "kind": "tee",
+   "photo": "images/113.jpg",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "114",
+   "group": "Shirts",
+   "sub": "T-Shirts",
+   "brand": "Tailored Athlete",
+   "name": "Muscle-fit crew tee",
+   "color": "Sage green",
+   "colorFamily": "green",
+   "size": "XL · muscle fit",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "warmth": 1,
+   "kind": "tee",
+   "photo": "images/114.jpg",
+   "added": "2026-12-12"
   }
  ]
 }
