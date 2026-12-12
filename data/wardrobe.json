@@ -2508,7 +2508,9 @@
     "snow"
    ],
    "photo": "images/105.webp",
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "severeOnly": true,
+   "note": "Severe weather only"
   }
  ]
 }

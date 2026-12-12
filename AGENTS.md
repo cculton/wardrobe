@@ -70,6 +70,7 @@ Every item in `items` has these **required** fields:
 | `tone` | leather shoes/belts | `1` light, `2` mid, `3` dark. Belts must be within 1 of the shoes |
 | `suede` | shoes, belts | Suede. Shoes get flagged in rain/snow |
 | `leatherSole` | shoes | Leather-soled dress shoes (slick in snow) |
+| `severeOnly` | shoes | Only for severe weather (snow, or rain at 45°F or below), e.g. duck boots. Surprise me skips them otherwise and the checks flag them |
 | `braided` | belts | Casual braided/stretch belt |
 | `metal` | watches | Metal bracelet (goes with any leather) |
 | `square` | extras | Pocket square (needs a jacket) |

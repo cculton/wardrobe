@@ -221,10 +221,11 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "17";
+const VERSION = "18";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
+const severe = (wx, T) => wx === "snow" || (wx === "rain" && T <= 45);   // when severe-weather-only shoes make sense
 const CLIMATE_KEY = "wardrobe.climate.v1:";
 const seasonRange = (season = state.build.season) => {
   const r = state.climate?.[season];
@@ -335,6 +336,7 @@ function checks(b = state.build) {
   }
   // precipitation
   const wx = b.weather;
+  if (shoes?.severeOnly && !severe(wx, b.temp ?? 65)) tip(`${shoes.name} are for severe weather (snow, or cold rain). Pick everyday shoes for ${wx === "rain" ? "mild rain" : "a normal day"}.`);
   if (wx === "rain" || wx === "snow") {
     const outer = I.outer;
     if (shoes?.suede) warn(`${shortName(shoes)} and ${wx} don't mix. The Captain boots handle it.`);
@@ -418,6 +420,7 @@ function generate(occ, kept, T = 65, season = null, wx = "clear") {
   if (!has("shoes")) {
     let shoes = pool("shoes");
     if (wx !== "clear") shoes = shoes.filter(s => !s.suede);
+    if (!severe(wx, T)) shoes = shoes.filter(s => !s.severeOnly);
     if (bottom?.kind === "shorts") shoes = shoes.filter(s => s.kind === "sneaker");
     else if (suit || occ === "dressy") {
       shoes = shoes.filter(s => s.kind === "dress");

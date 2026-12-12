@@ -26,7 +26,7 @@ const KIND_REQUIRED = ["top","bottom","shoes"];
 const ZERO_WARMTH = ["belt","tie","watch","extra","socks"];
 const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", color:"string", colorFamily:"string", size:"string", slot:"string", formality:"array", seasons:"array", warmth:"number" };
 const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
-  leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", metal:"true", square:"true",
+  leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
   weatherproof:"array", removed:"true", added:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
 const okType = (v, spec) => spec === "true" ? v === true : spec.split("|").includes(typeOf(v));
@@ -104,6 +104,7 @@ if (W.data) {
     if (it.tone !== undefined && it.slot === "watch") err(`${where}: watches don't use tone`);
     if (it.suede && !["shoes","belt"].includes(it.slot)) err(`${where}: suede only applies to shoes and belts`);
     if (it.braided && it.slot !== "belt") err(`${where}: braided only applies to belts`);
+    if (it.severeOnly && it.slot !== "shoes") err(`${where}: severeOnly only applies to shoes`);
     if (it.leatherSole && it.slot !== "shoes") err(`${where}: leatherSole only applies to shoes`);
     if (it.square && it.slot !== "extra") err(`${where}: square only applies to extras (pocket squares)`);
     if (Array.isArray(it.weatherproof)) {
