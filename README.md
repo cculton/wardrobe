@@ -3,7 +3,7 @@
 Cobey's closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no build step), hosted on GitHub Pages.
 
 - **Closet**: every piece with photo, color, size and use case (casual / work / dressy).
-- **Build**: fill slots, get style checks (leather matching, formality, tie/shirt rules, pattern and accent-color discipline).
+- **Build**: fill slots, or hit *Surprise me* for a random outfit that passes the style checks (it builds around any pieces you picked yourself). Style checks cover (leather matching, formality, tie/shirt rules, pattern and accent-color discipline).
 - **Outfits**: saved in the browser (localStorage). *Copy link* moves an outfit between devices; Export/Import backs them all up.
 
 ## Updating the inventory

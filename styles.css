@@ -172,3 +172,6 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
   .picker-grid .card .nm{font-size:12.5px}
   .picker-grid .card .cl{font-size:12px}
 }
+.btn.surprise{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.surprise:hover{background:#2f3c28}
+.slot.kept .s-lab::after{content:" · kept";color:var(--accent);text-transform:none;letter-spacing:0;font-weight:500}

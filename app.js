@@ -132,6 +132,7 @@ function openItem(id) {
 function slotFor(it) { return SLOTS.find(s => s.accept.includes(it.slot)).key; }
 function setItem(it) {
   const b = state.build.items, key = slotFor(it);
+  if (state.build.auto) state.build.auto = state.build.auto.filter(k => k !== key);
   if (key === "extra") {
     const arr = b.extra || [];
     b.extra = arr.includes(it.id) ? arr.filter(x => x !== it.id) : [...arr, it.id];
@@ -164,7 +165,8 @@ function renderBuilder() {
     const list = s.multi ? (val || []).map(i => BY_ID[i]).filter(Boolean) : (val && BY_ID[val] ? [BY_ID[val]] : []);
     const filled = list.length > 0;
     const pic = filled ? (list.length > 1 ? `<div style="display:flex;width:100%">${list.map(i => `<div style="flex:1">${img(i)}</div>`).join("")}</div>` : img(list[0])) : `<span class="s-plus">+</span>`;
-    return `<button class="slot ${filled ? "filled" : ""} ${state.active === s.key ? "active" : ""}" data-slot="${s.key}">
+    const kept = filled && b.auto && !b.auto.includes(s.key);
+    return `<button class="slot ${filled ? "filled" : ""} ${kept ? "kept" : ""} ${state.active === s.key ? "active" : ""}" data-slot="${s.key}">
       <div class="s-lab">${s.label}</div><div class="s-img">${pic}</div>
       <div class="s-nm">${filled ? esc(list.map(shortName).join(" + ")) : ""}</div>
       ${filled ? `<span class="rm" data-rm="${s.key}" role="button" aria-label="Remove">×</span>` : ""}</button>`;
@@ -186,8 +188,8 @@ function renderPicker() {
 }
 
 /* ---------- style checks ---------- */
-function checks() {
-  const b = state.build, occ = b.occ, I = itemsOf(b), out = [];
+function checks(b = state.build) {
+  const occ = b.occ, I = itemsOf(b), out = [];
   const warn = t => out.push(["warn", t]), tip = t => out.push(["tip", t]), good = t => out.push(["good", t]);
   const all = Object.values(I).flat().filter(Boolean);
   if (!all.length) return [];
@@ -233,6 +235,8 @@ function checks() {
   if (occ === "dressy" && !jacket && top) tip("Dressy events usually call for a jacket.");
   if (extras.some(e => e.square) && !jacket) warn("A pocket square needs a jacket.");
   if (socks?.colorFamily === "white" && shoes && shoes.kind !== "sneaker") warn("Wear white athletic socks only with sneakers. Match socks to your pants instead.");
+  if ((isWarm(top) || isWarm(bottom)) && I.outer && COLD_OUTER.has(I.outer.id)) tip(`${isWarm(bottom) ? "Shorts" : "Short sleeves"} under a winter coat. Pick one season.`);
+  if (isWarm(bottom) && I.mid && I.mid.kind !== "hoodie") tip("A merino sweater with shorts mixes seasons.");
   // pattern & color discipline
   const patterned = [top, tie, jacket, ...extras].filter(x => x?.pattern);
   if (patterned.length >= 3) tip("Three patterns at once. Drop one, or make sure each is a different scale.");
@@ -252,6 +256,168 @@ function renderChecks() {
   $("#checks").innerHTML = checks().map(([l, t]) => `<div class="check ${l}"><span class="ic">${ic[l]}</span><span>${t}</span></div>`).join("");
 }
 
+
+/* ---------- surprise me ---------- */
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+const COLD_OUTER = new Set(["068","069","070","071"]);
+const isWarm = i => i && (i.kind === "ss" || i.kind === "shorts");
+const NEUTRAL = new Set(["navy","gray","charcoal","white","black","tan","olive","brown","lightblue","blue","silver"]);
+
+function generate(occ, kept) {
+  const fits = i => i.formality.includes(occ);
+  const pool = slot => ITEMS.filter(i => i.slot === slot && fits(i));
+  const it = {...kept};
+  const get = k => BY_ID[it[k]];
+  const has = k => k in kept;
+
+  // jacket / suit
+  if (!has("jacket")) {
+    if (occ === "dressy") it.jacket = rnd(chance(.6) ? pool("suit") : pool("jacket")).id;
+    else if (occ === "work" && chance(.3)) it.jacket = rnd(pool("jacket")).id;
+    else delete it.jacket;
+  }
+  const suit = get("jacket")?.slot === "suit", jacket = get("jacket");
+  // shirt
+  if (!has("top")) {
+    let tops = pool("top");
+    if (occ === "dressy" || suit) tops = tops.filter(t => (chance(.7) ? ["dress"] : ["dress","ocbd"]).includes(t.kind));
+    else if (jacket) tops = tops.filter(t => t.collared || t.kind === "tee");
+    it.top = rnd(tops).id;
+  }
+  // bottom
+  if (suit) delete it.bottom;
+  else if (!has("bottom")) {
+    let bots = pool("bottom").filter(b => b.kind !== "jogger");
+    if (jacket) bots = bots.filter(b => b.kind !== "shorts");
+    if (occ === "casual" && !chance(.35)) bots = bots.filter(b => b.kind !== "shorts");
+    it.bottom = rnd(bots).id;
+  }
+  const bottom = get("bottom");
+  // shoes
+  if (!has("shoes")) {
+    let shoes = pool("shoes");
+    if (bottom?.kind === "shorts") shoes = shoes.filter(s => s.kind === "sneaker");
+    else if (suit || occ === "dressy") shoes = shoes.filter(s => s.kind === "dress");
+    else if (jacket) shoes = shoes.filter(s => s.kind !== "sneaker" || s.id === "004");
+    it.shoes = rnd(shoes.length ? shoes : pool("shoes")).id;
+  }
+  const shoes = get("shoes");
+  // belt
+  if (!has("belt")) {
+    delete it.belt;
+    const loops = suit || (bottom && !["shorts","jogger"].includes(bottom.kind));
+    if (loops) {
+      let belts = pool("belt");
+      if (shoes?.leather) {
+        belts = belts.filter(b => b.leather === shoes.leather && Math.abs((b.tone || 2) - (shoes.tone || 2)) <= 1);
+        const exact = belts.filter(b => b.tone === shoes.tone && !b.suede);
+        if ((suit || occ === "dressy") && exact.length) belts = exact;
+        const suede = belts.filter(b => b.suede);
+        if (shoes.suede && suede.length && chance(.7)) belts = suede;
+        it.belt = rnd(belts)?.id;
+      } else if (chance(.5)) {
+        it.belt = rnd(belts.filter(b => b.braided || (b.leather === "brown" && (b.tone || 2) <= 2)))?.id;
+      }
+      if (!it.belt) delete it.belt;
+    }
+  }
+  // tie
+  if (!has("tie")) {
+    delete it.tie;
+    if (occ === "dressy" && jacket && chance(.85)) it.tie = rnd(pool("tie")).id;
+  }
+  // mid layer
+  if (!has("mid")) {
+    delete it.mid;
+    if (!suit && occ !== "dressy" && !isWarm(get("top")) && !isWarm(bottom) && chance(.35)) {
+      let mids = pool("mid");
+      if (jacket) mids = mids.filter(m => m.kind !== "hoodie");
+      it.mid = rnd(mids)?.id; if (!it.mid) delete it.mid;
+    }
+  }
+  // outerwear (it's winter-friendly by default; feel free to skip)
+  if (!has("outer")) {
+    delete it.outer;
+    if (chance(occ === "dressy" ? .25 : .35)) {
+      let outs = pool("outer");
+      if (jacket) outs = outs.filter(o => o.id === "070");
+      if (isWarm(get("top")) || isWarm(bottom)) outs = outs.filter(o => !COLD_OUTER.has(o.id) && o.id !== "062");
+      if (outs.length) it.outer = rnd(outs).id;
+    }
+  }
+  // socks
+  if (!has("socks")) {
+    delete it.socks;
+    if (suit || occ === "dressy" || shoes?.kind === "dress") {
+      const dark = pool("socks").filter(s => ["navy","gray","black","charcoal"].includes(s.colorFamily));
+      const want = (suit ? get("jacket") : bottom)?.colorFamily;
+      const map = {navy:["navy"], charcoal:["gray","black"], gray:["gray"], black:["black"]};
+      const ok = map[want] || ["navy","gray"];
+      const match = dark.filter(s => ok.includes(s.colorFamily));
+      it.socks = rnd(match.length ? match : dark).id;
+    }
+  }
+  // watch
+  if (!has("watch")) {
+    delete it.watch;
+    if (chance(occ === "casual" ? .5 : .8)) {
+      const w = pool("watch").filter(x => !x.leather || !shoes?.leather || x.leather === shoes.leather);
+      if (w.length) it.watch = rnd(w).id;
+    }
+  }
+  // extras
+  if (!has("extra")) {
+    delete it.extra;
+    const ex = [];
+    if (jacket && occ !== "casual" && chance(.5)) ex.push(rnd(pool("extra").filter(e => e.square)).id);
+    if (occ === "casual" && chance(.25)) { const sg = pool("extra").find(e => e.sub === "Sunglasses"); if (sg) ex.push(sg.id); }
+    if (ex.length) it.extra = ex;
+  }
+  return it;
+}
+
+function colorPenalty(b) {
+  const I = itemsOf(b); let p = 0;
+  const top = I.top, bot = I.jacket?.slot === "suit" ? I.jacket : I.bottom;
+  if (top && bot) {
+    const pair = new Set([top.colorFamily, bot.colorFamily]);
+    if (pair.has("black") && pair.has("navy")) p += 3;          // low-contrast, reads like a mistake
+    if (pair.has("black") && pair.has("brown")) p += 2;
+    if (!NEUTRAL.has(top.colorFamily) && !NEUTRAL.has(bot.colorFamily)) p += 4;
+  }
+  const layers = [I.outer, I.jacket, I.mid, top].filter(Boolean);
+  for (let i = 1; i < layers.length; i++) if (layers[i].colorFamily === layers[i - 1].colorFamily && layers[i].colorFamily !== "white") p += 1;
+  return p;
+}
+
+function surprise() {
+  const b = state.build;
+  const auto = new Set(b.auto || []);
+  const kept = {};
+  for (const [k, v] of Object.entries(b.items)) if (!auto.has(k)) kept[k] = v;
+  const lastKey = JSON.stringify(b.items);
+  let best = [], bestScore = Infinity;
+  for (let n = 0; n < 160; n++) {
+    let items;
+    try { items = generate(b.occ, kept); } catch (e) { continue; }
+    const cand = {occ: b.occ, items};
+    const res = checks(cand);
+    const score = res.filter(r => r[0] === "warn").length * 100 + res.filter(r => r[0] === "tip").length * 8 + colorPenalty(cand) + Math.random();
+    if (JSON.stringify(items) === lastKey) continue;
+    if (score < bestScore - 4) { bestScore = score; best = [items]; }
+    else if (score < bestScore + 4) best.push(items);
+  }
+  if (!best.length) return toast("Couldn't find a combo. Try removing a piece.");
+  const items = rnd(best);
+  const keptKeys = Object.keys(kept);
+  state.build = {name: "", occ: b.occ, items, editingId: null, auto: Object.keys(items).filter(k => !keptKeys.includes(k))};
+  state.active = "top";
+  renderBuilder();
+  const keptNames = keptKeys.map(k => [kept[k]].flat().map(id => shortName(BY_ID[id]))).flat();
+  toast(keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
+}
+
 /* ---------- share / load ---------- */
 function toQuery(o) {
   const p = new URLSearchParams();
@@ -268,11 +434,11 @@ function loadFromQuery(p) {
     items[k] = k === "extra" ? v.split("-").filter(id => BY_ID[id]) : (BY_ID[v] ? v : undefined);
     if (!items[k] || (Array.isArray(items[k]) && !items[k].length)) delete items[k];
   });
-  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", items, editingId: null};
+  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", items, editingId: null, auto: Object.keys(items)};
   state.active = nextEmpty(items) || "top";
 }
 function editOutfit(o, copy = false) {
-  state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id};
+  state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id, auto: Object.keys(o.items)};
   state.active = nextEmpty(o.items) || "top";
   location.hash = "#build";
 }
@@ -350,6 +516,7 @@ function bind() {
   $("#fitOccasion").addEventListener("change", renderPicker);
   $("#occasion").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.build.occ = b.dataset.occ; renderBuilder(); } });
   $("#outfitName").addEventListener("input", e => state.build.name = e.target.value);
+  $("#surprise").addEventListener("click", surprise);
   $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
   $("#shareOutfit").addEventListener("click", () => copyLink(state.build));
   $("#saveOutfit").addEventListener("click", () => {
