@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "items": [
   {
    "id": "001",
@@ -1792,7 +1792,8 @@
     "spring",
     "fall",
     "winter"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "076",
@@ -2058,7 +2059,8 @@
    "seasons": [
     "spring",
     "summer"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "087",
