@@ -2864,7 +2864,8 @@
    "photo": "images/115.webp",
    "added": "2026-12-12",
    "note": "No-show",
-   "hex": "#130f12"
+   "hex": "#130f12",
+   "removed": true
   },
   {
    "id": "116",
