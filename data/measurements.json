@@ -1,0 +1,270 @@
+{
+ "updated": "2026-12-12",
+ "notes": [
+  "Needs room in the thighs and calves relative to waist size.",
+  "Fit anchor: olive J.Crew 770 chinos, 33×32 with a tailored waist, predict how other trousers will fit."
+ ],
+ "body": {
+  "title": "Body",
+  "source": "Self-measured",
+  "rows": [
+   {
+    "label": "Height",
+    "in": 74,
+    "format": "height"
+   },
+   {
+    "label": "Weight",
+    "lb": 180,
+    "approx": true
+   },
+   {
+    "label": "Neck",
+    "in": 15
+   },
+   {
+    "label": "Chest",
+    "in": 39
+   },
+   {
+    "label": "Natural waist",
+    "in": 31.5
+   }
+  ]
+ },
+ "garments": [
+  {
+   "title": "Suit jacket",
+   "rows": [
+    {
+     "label": "Shoulder to shoulder",
+     "in": 18
+    },
+    {
+     "label": "Pit to pit",
+     "in": 21.5
+    },
+    {
+     "label": "Sleeve (shoulder to wrist)",
+     "in": 25
+    }
+   ]
+  },
+  {
+   "title": "OCBD",
+   "rows": [
+    {
+     "label": "Across back (below armpits)",
+     "in": [
+      23,
+      24
+     ]
+    },
+    {
+     "label": "Length",
+     "in": [
+      29,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Workout shirt",
+   "rows": [
+    {
+     "label": "Across back (below armpits)",
+     "in": 21.5
+    },
+    {
+     "label": "Shoulders",
+     "in": 17.75
+    },
+    {
+     "label": "Length",
+     "in": 30
+    }
+   ]
+  },
+  {
+   "title": "Chinos",
+   "rows": [
+    {
+     "label": "Waist (laid flat)",
+     "in": 16.5
+    },
+    {
+     "label": "Inseam",
+     "in": [
+      31,
+      32
+     ]
+    },
+    {
+     "label": "Total length",
+     "in": [
+      40,
+      41.5
+     ]
+    },
+    {
+     "label": "Leg opening",
+     "in": [
+      7,
+      7.5
+     ]
+    }
+   ]
+  }
+ ],
+ "feet": {
+  "source": "Fleet Feet · Volumental 3D scan",
+  "date": "2021-08",
+  "size": {
+   "left": "11.1 E",
+   "right": "11.1 D"
+  },
+  "traits": [
+   {
+    "label": "Heel-to-toe length",
+    "scale": [
+     "Short",
+     "Medium",
+     "Long"
+    ],
+    "left": 2.33,
+    "right": 2.33
+   },
+   {
+    "label": "Ball width",
+    "scale": [
+     "Narrow",
+     "Medium",
+     "Wide"
+    ],
+    "left": 1.88,
+    "right": 1.28
+   },
+   {
+    "label": "Ball girth",
+    "scale": [
+     "Small",
+     "Medium",
+     "Large"
+    ],
+    "left": 1.93,
+    "right": 1.58
+   },
+   {
+    "label": "Instep girth",
+    "scale": [
+     "Small",
+     "Medium",
+     "Large"
+    ],
+    "left": 2.49,
+    "right": 1.82
+   },
+   {
+    "label": "Instep height",
+    "scale": [
+     "Low",
+     "Medium",
+     "High"
+    ],
+    "left": 1.23,
+    "right": 2.06
+   },
+   {
+    "label": "Arch height",
+    "scale": [
+     "Low",
+     "Medium",
+     "High"
+    ],
+    "left": 1.33,
+    "right": 2.12
+   },
+   {
+    "label": "Heel width",
+    "scale": [
+     "Narrow",
+     "Medium",
+     "Wide"
+    ],
+    "left": 0.79,
+    "right": 1.62
+   }
+  ]
+ },
+ "properCloth": {
+  "source": "Proper Cloth Body & Fit Profile",
+  "date": "2018-01-28",
+  "sizes": [
+   {
+    "label": "Shirt collar",
+    "value": "15.5"
+   },
+   {
+    "label": "Shirt sleeve",
+    "value": "34.5"
+   },
+   {
+    "label": "Shirt fit",
+    "value": "Slim, tucked"
+   },
+   {
+    "label": "T-shirt",
+    "value": "Medium"
+   },
+   {
+    "label": "Suit jacket",
+    "value": "39"
+   },
+   {
+    "label": "Pants waist",
+    "value": "32"
+   },
+   {
+    "label": "Midsection",
+    "value": "Small"
+   }
+  ],
+  "estimated": [
+   {
+    "label": "Neck around",
+    "in": 14.7
+   },
+   {
+    "label": "Sleeve length",
+    "in": 35
+   },
+   {
+    "label": "Shoulder width",
+    "in": 19
+   },
+   {
+    "label": "Chest around",
+    "in": 40.6
+   },
+   {
+    "label": "Waist around",
+    "in": 34.5
+   },
+   {
+    "label": "Bicep around",
+    "in": 12.6
+   },
+   {
+    "label": "Wrist around",
+    "in": 6.8
+   }
+  ]
+ },
+ "fitRules": [
+  "Clothes follow the body without clinging: no spray-on skinny, no billowy wide.",
+  "Tailored sleeves show a bit of shirt cuff; casual shirts end at the wrist bone.",
+  "Chinos and dress pants: slight break or no break. Jeans skim the top of the shoe.",
+  "Higher rise over low rise."
+ ]
+}

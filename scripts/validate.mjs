@@ -165,6 +165,33 @@ if (O.data) {
   if (FIX) writeFileSync(O.path, canonical(O.data));
 }
 
+// ---------- measurements.json ----------
+const M = load("data/measurements.json");
+if (M.data) {
+  const m = M.data, where = "measurements.json";
+  if (typeof m.updated !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(m.updated)) err(`${where}: "updated" must be YYYY-MM-DD`);
+  const row = (r, ctx) => {
+    if (typeOf(r) !== "object" || typeof r.label !== "string" || !r.label) return err(`${where}: ${ctx}: each row needs a label`);
+    const vals = ["in", "lb", "value"].filter(k => k in r);
+    if (vals.length !== 1) return err(`${where}: ${ctx} "${r.label}": give exactly one of in, lb or value`);
+    if ("in" in r && !(typeof r.in === "number" || (Array.isArray(r.in) && r.in.length === 2 && r.in.every(n => typeof n === "number") && r.in[0] <= r.in[1]))) err(`${where}: ${ctx} "${r.label}": in must be a number or [min, max] in inches`);
+    if ("lb" in r && typeof r.lb !== "number") err(`${where}: ${ctx} "${r.label}": lb must be a number`);
+    if ("value" in r && typeof r.value !== "string") err(`${where}: ${ctx} "${r.label}": value must be text`);
+    if (r.format !== undefined && r.format !== "height") err(`${where}: ${ctx} "${r.label}": format can only be "height"`);
+  };
+  const rows = (list, ctx) => Array.isArray(list) ? list.forEach(r => row(r, ctx)) : err(`${where}: ${ctx} needs a rows array`);
+  if (m.body) rows(m.body.rows, "body");
+  (m.garments || []).forEach(g => typeof g.title === "string" ? rows(g.rows, g.title) : err(`${where}: each garment needs a title`));
+  if (m.properCloth) { rows(m.properCloth.sizes, "properCloth.sizes"); rows(m.properCloth.estimated, "properCloth.estimated"); }
+  if (m.feet) (m.feet.traits || []).forEach(t => {
+    if (!Array.isArray(t.scale) || t.scale.length !== 3) err(`${where}: foot trait "${t.label}" needs a 3-step scale`);
+    for (const k of ["left", "right"]) if (typeof t[k] !== "number" || t[k] < 0 || t[k] > 3) err(`${where}: foot trait "${t.label}" ${k} must be 0–3 (0–1 first box, 1–2 middle, 2–3 last)`);
+  });
+  for (const k of ["notes", "fitRules"]) if (m[k] !== undefined && !(Array.isArray(m[k]) && m[k].every(x => typeof x === "string"))) err(`${where}: ${k} must be a list of text`);
+  if (M.raw !== canonical(m)) (FIX ? warn : err)(`${where} isn't in canonical format${FIX ? " (fixed)" : " (run: node scripts/validate.mjs --fix)"}`);
+  if (FIX) writeFileSync(M.path, canonical(m));
+}
+
 // ---------- app.js constants stay in sync ----------
 try {
   const app = readFileSync(join(ROOT, "app.js"), "utf8");

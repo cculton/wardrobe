@@ -225,7 +225,7 @@ function cardHTML(it, extra = "") {
 /* ---------- routing ---------- */
 function route() {
   const [tab, qs] = (location.hash.slice(1) || "closet").split("?");
-  const view = ["closet","build","outfits"].includes(tab) ? tab : "closet";
+  const view = ["closet","build","outfits","fit"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
   sheet(false);
   $$(".view").forEach(v => v.hidden = v.id !== `view-${view}`);
@@ -233,6 +233,7 @@ function route() {
   if (view === "closet") renderCloset();
   if (view === "build") renderBuilder();
   if (view === "outfits") renderOutfits();
+  if (view === "fit") renderFit();
   window.scrollTo(0, 0);
 }
 
@@ -360,7 +361,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "15";
+const VERSION = "16";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -851,6 +852,78 @@ function renderOutfits() {
   }).join("") : `<p class="empty">No outfits yet. Head to <a href="#build">Build</a> to make one.</p>`;
 }
 
+/* ---------- fit & measurements ---------- */
+let MEAS = null;
+const UNIT_KEY = "wardrobe.units.v1";
+let units = "in";
+try { units = localStorage.getItem(UNIT_KEY) === "cm" ? "cm" : "in"; } catch (e) {}
+const trimNum = n => String(+n.toFixed(1)).replace(/\.0$/, "");
+const fracIn = n => { const w = Math.floor(n), f = n - w; const map = {0.25: "¼", 0.5: "½", 0.75: "¾"}; const k = Object.keys(map).find(x => Math.abs(f - x) < .01); return k ? `${w || ""}${map[k]}` : trimNum(n); };
+function fmtMeasure(r) {
+  if (r.format === "height") {
+    if (units === "cm") return `${Math.round(r.in * 2.54)} cm`;
+    return `${Math.floor(r.in / 12)}′${r.in % 12}″`;
+  }
+  if (r.lb != null) return `${r.approx ? "~" : ""}${units === "cm" ? Math.round(r.lb * 0.4536) + " kg" : r.lb + " lb"}`;
+  if (r.in != null) {
+    const one = v => units === "cm" ? trimNum(v * 2.54) : fracIn(v);
+    const val = Array.isArray(r.in) ? `${one(r.in[0])}–${one(r.in[1])}` : one(r.in);
+    return `${r.approx ? "~" : ""}${val}${units === "cm" ? " cm" : "″"}`;
+  }
+  return esc(r.value ?? "");
+}
+const monthYear = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, (m || 1) - 1, dd || 1).toLocaleDateString("en-US", {month: "long", year: "numeric"}); };
+function sizeTable() {
+  const groups = [["Shirts", i => i.slot === "top"], ["Pants & shorts", i => i.slot === "bottom"], ["Tailoring", i => i.group === "Tailoring"], ["Sweaters & outerwear", i => ["mid", "outer"].includes(i.slot)], ["Footwear", i => i.slot === "shoes"], ["Belts", i => i.slot === "belt"]];
+  return groups.map(([label, test]) => {
+    const rows = {};
+    live().filter(i => test(i) && i.size).forEach(i => {
+      const line = i.brand || "Unbranded";
+      const key = `${line}|${i.size}`;
+      (rows[key] ||= {brand: line, size: i.size, items: []}).items.push(i);
+    });
+    const list = Object.values(rows).sort((a, b) => a.brand.localeCompare(b.brand) || a.size.localeCompare(b.size));
+    if (!list.length) return "";
+    return `<div class="fit-card"><h3>${label}</h3><div class="size-list">${list.map(r => `<div class="size-row">
+      <div class="size-head"><b>${esc(r.brand)}</b><span class="size-pill">${esc(r.size)}</span></div>
+      <div class="size-items">${r.items.map(i => `<a href="#closet" data-open="${i.id}">${esc(shortName(i))}</a>${i.note && i.note.length <= 24 ? ` <span class="muted">(${esc(i.note.toLowerCase())})</span>` : ""}`).join(" · ")}</div></div>`).join("")}</div></div>`;
+  }).join("");
+}
+function traitBar(t) {
+  const pos = v => `${Math.max(2, Math.min(98, v / 3 * 100))}%`;
+  return `<div class="trait"><div class="trait-label">${esc(t.label)}</div>
+    <div class="trait-bar">${t.scale.map(s => `<span>${esc(s)}</span>`).join("")}
+      <i class="mk l" style="left:${pos(t.left)}" title="Left foot">L</i><i class="mk r" style="left:${pos(t.right)}" title="Right foot">R</i></div></div>`;
+}
+function measureCard(title, rows, sub) {
+  return `<div class="fit-card"><h3>${esc(title)}</h3>${sub ? `<p class="fit-sub">${sub}</p>` : ""}
+    <dl class="mlist">${rows.map(r => `<div><dt>${esc(r.label)}</dt><dd>${fmtMeasure(r)}</dd></div>`).join("")}</dl></div>`;
+}
+function renderFit() {
+  $$("#unitToggle button").forEach(b => b.classList.toggle("on", b.dataset.unit === units));
+  if (!MEAS) { $("#fitBody").innerHTML = `<p class="empty">Couldn't load measurements.</p>`; return; }
+  const M = MEAS;
+  $("#fitStats").textContent = `Updated ${monthYear(M.updated)}`;
+  const f = M.feet, pc = M.properCloth;
+  $("#fitBody").innerHTML = `
+    ${M.notes?.length ? `<div class="fit-notes">${M.notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
+    <h2 class="fit-h">Body</h2>
+    <div class="fit-grid">${measureCard(M.body.title, M.body.rows, esc(M.body.source))}
+      ${M.fitRules?.length ? `<div class="fit-card"><h3>How things should fit</h3><ul class="rules">${M.fitRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}</div>
+    <h2 class="fit-h">Garment measurements <span>laid flat, what fits well</span></h2>
+    <div class="fit-grid">${M.garments.map(g => measureCard(g.title, g.rows)).join("")}</div>
+    <h2 class="fit-h">Sizes that fit <span>from your closet</span></h2>
+    <div class="fit-grid wide">${sizeTable()}</div>
+    ${f ? `<h2 class="fit-h">Feet <span>${esc(f.source)} · ${monthYear(f.date)}</span></h2>
+    <div class="fit-grid">
+      <div class="fit-card"><h3>Scanned size</h3><div class="foot-size"><div><b>${esc(f.size.left)}</b><span>Left</span></div><div><b>${esc(f.size.right)}</b><span>Right</span></div></div>
+        <p class="fit-sub">US men's. Your shoes run from ${(() => { const s = live().filter(i => i.slot === "shoes" && i.size).map(i => parseFloat(i.size)).filter(n => !isNaN(n)); return s.length ? `${Math.min(...s)} to ${Math.max(...s)}` : "n/a"; })()} depending on the brand.</p></div>
+      <div class="fit-card span2"><h3>Shape <span class="legend"><i class="mk l">L</i> left <i class="mk r">R</i> right</span></h3>${f.traits.map(traitBar).join("")}</div>
+    </div>` : ""}
+    ${pc ? `<h2 class="fit-h">Proper Cloth profile <span>${monthYear(pc.date)}</span></h2>
+    <div class="fit-grid">${measureCard("Saved sizes", pc.sizes)}${measureCard("Estimated body measurements", pc.estimated, "Proper Cloth's estimates from the sizes above")}</div>` : ""}`;
+}
+
 /* ---------- events ---------- */
 function bind() {
   window.addEventListener("hashchange", route);
@@ -1031,6 +1104,8 @@ function bind() {
     b.editingId = rec.id; persist(); renderBuilder(); toast(i >= 0 ? "Outfit updated" : "Outfit saved");
   });
 
+  $("#unitToggle").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; units = b.dataset.unit; try { localStorage.setItem(UNIT_KEY, units); } catch (x) {} renderFit(); });
+  $("#fitBody").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
   $("#occChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.outfitOcc = c.dataset.occ; renderOutfits(); } });
   $("#outfitGrid").addEventListener("click", e => {
     const btn = e.target.closest("[data-act]"); if (!btn) return;
@@ -1071,8 +1146,10 @@ async function loadWardrobe() {
   }
   return fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
 }
-Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => [])])
-  .then(([w, seed]) => {
+Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => []),
+    fetch(`data/measurements.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json()).catch(() => null)])
+  .then(([w, seed, meas]) => {
+    MEAS = meas;
     const known = new Set(w.items.map(i => i.id));
     custom = custom.filter(c => c && c.id && c.slot && !known.has(c.id));
     ITEMS = [...w.items, ...custom]; ITEMS.forEach(i => BY_ID[i.id] = i);

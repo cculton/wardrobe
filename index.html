@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <header class="masthead">
@@ -20,6 +20,7 @@
       <a href="#closet" data-tab="closet">Closet</a>
       <a href="#build" data-tab="build">Build</a>
       <a href="#outfits" data-tab="outfits">Outfits</a>
+      <a href="#fit" data-tab="fit">Fit</a>
     </nav>
   </div>
 </header>
@@ -132,6 +133,17 @@
       <label class="btn ghost">Import outfits<input type="file" id="importOutfits" accept="application/json" hidden></label>
     </div>
   </section>
+  <!-- FIT / MEASUREMENTS -->
+  <section id="view-fit" class="view" hidden>
+    <div class="intro intro-row">
+      <div><h1>Fit &amp; measurements</h1><p class="stats" id="fitStats"></p></div>
+      <div class="seg" id="unitToggle" role="group" aria-label="Units">
+        <button data-unit="in" class="on">in / lb</button>
+        <button data-unit="cm">cm / kg</button>
+      </div>
+    </div>
+    <div id="fitBody"></div>
+  </section>
 </main>
 
 <dialog id="itemDialog" class="sheet"></dialog>
@@ -202,6 +214,6 @@
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

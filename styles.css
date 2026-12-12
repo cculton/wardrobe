@@ -234,3 +234,59 @@ fieldset.f legend{width:100%;padding:0;margin-bottom:6px}
 .steps a{color:var(--accent);font-weight:600}
 .form-sub.small{font-size:12.5px;margin:8px 0 0}
 .btn:disabled{opacity:.6;cursor:default}
+
+/* fit page */
+.fit-notes{background:var(--accent-soft);color:var(--accent);border-radius:14px;padding:12px 16px;margin-bottom:8px}
+.fit-notes p{margin:4px 0;font-size:14.5px}
+.fit-h{font:500 24px/1.2 var(--serif);margin:30px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fit-h span{font:400 13px var(--sans);color:var(--ink-3)}
+.fit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.fit-grid.wide{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-items:start}
+.fit-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.fit-card.span2{grid-column:span 2}
+.fit-card h3{font:500 18px/1.2 var(--serif);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fit-sub{font-size:12.5px;color:var(--ink-3);margin:-4px 0 10px}
+.mlist{margin:0}
+.mlist div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.mlist div:last-child{border-bottom:0}
+.mlist dt{color:var(--ink-2);font-size:14px}
+.mlist dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rules{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.rules li{margin-bottom:6px}
+.size-table{width:100%;border-collapse:collapse;font-size:14px}
+.size-table td{padding:7px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+.size-table tr:last-child td{border-bottom:0}
+.brand-cell{font-weight:600;white-space:nowrap;width:1%}
+.size-cell{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
+.items-cell{color:var(--ink-2)}
+.items-cell a{color:var(--ink-2);text-decoration:none;border-bottom:1px dotted var(--line-2)}
+.items-cell a:hover{color:var(--ink)}
+.muted{color:var(--ink-3)}
+.foot-size{display:flex;gap:12px;margin-bottom:12px}
+.foot-size div{flex:1;background:var(--paper);border-radius:12px;padding:12px;text-align:center}
+.foot-size b{display:block;font:500 28px/1.1 var(--serif)}
+.foot-size span{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.trait{display:grid;grid-template-columns:140px 1fr;align-items:center;gap:12px;padding:9px 0}
+.trait-label{font-size:13.5px;color:var(--ink-2)}
+.trait-bar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;height:30px}
+.trait-bar span{background:var(--paper);border-radius:6px;font-size:11px;color:var(--ink-3);display:flex;align-items:center;justify-content:center;text-transform:uppercase;letter-spacing:.04em}
+.mk{position:absolute;font-style:normal;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;transform:translateX(-50%)}
+.trait-bar .mk.l{top:-9px;background:var(--ink)}
+.trait-bar .mk.r{bottom:-9px;background:var(--accent)}
+.legend{font:400 12px var(--sans);color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.legend .mk{position:static;transform:none}
+.legend .mk.l{background:var(--ink)}.legend .mk.r{background:var(--accent)}
+@media (max-width:640px){
+  .fit-grid.wide{grid-template-columns:1fr}
+  .fit-card.span2{grid-column:auto}
+  .trait{grid-template-columns:1fr;gap:12px}
+  .size-table .brand-cell{white-space:normal}
+  .tabs a{padding:7px 9px;font-size:13px}
+}
+.size-row{padding:9px 0;border-bottom:1px dashed var(--line)}
+.size-row:last-child{border-bottom:0}
+.size-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.size-pill{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;background:var(--paper);border-radius:999px;padding:2px 9px;text-align:right}
+.size-items{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+.size-items a{color:var(--ink-2);text-decoration:none;border-bottom:1px dotted var(--line-2)}
+.size-items a:hover{color:var(--ink)}

@@ -30,6 +30,7 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 | Path | What it is |
 |---|---|
 | `data/wardrobe.json` | Inventory: `{ "updated": "YYYY-MM-DD", "items": [ ... ] }` |
+| `data/measurements.json` | Body, garment, foot-scan and Proper Cloth measurements shown on the **Fit** page |
 | `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |
 | `images/<id>.webp` | One photo per item, named by item id |
 | `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`) and GitHub sync |
@@ -180,6 +181,15 @@ The owner can add, remove and restore pieces from the site itself, which commits
 ## Starter outfits (`data/outfits.json`)
 
 An array of `{ id, name, occ, season?, temp?, weather?, items }` where `items` maps slots (`outer, jacket, mid, top, tie, bottom, belt, shoes, socks, watch`) to an item id, and `extra` to an array of ids. A suit goes in `jacket` with no `bottom`. Starter outfits should pass the site's style checks for their own `occ`/`season`/`temp`/`weather`. Ids start with `seed-`.
+
+## Measurements (`data/measurements.json`)
+
+Feeds the **Fit** page. The "Sizes that fit" table on that page is built live from `wardrobe.json` sizes, so it needs no edits here.
+
+- Store lengths in **inches** (`"in": 31.5`, or a range `"in": [31, 32]`), weight in **pounds** (`"lb": 180`, `"approx": true` for "~"), height as total inches with `"format": "height"` (`"in": 74` shows 6′2″). Text-only values use `"value"`. The page converts to cm/kg itself; never store metric.
+- Each row has exactly one of `in`, `lb` or `value`, plus a `label`.
+- Sections: `body.rows`, `garments[]` (each `{title, rows}`, flat garment measurements of things that fit well), `feet` (scan sizes and `traits` with positions 0–3 across a 3-step scale: 0–1 first box, 1–2 middle, 2–3 last), `properCloth` (`sizes`, `estimated`), plus text lists `notes` and `fitRules`.
+- When the owner gives a new measurement, update the matching row (or add one), set `"updated"`, and validate. Keep older sources (like the 2018 Proper Cloth profile) as they are; they're dated on the page.
 
 ---
 
