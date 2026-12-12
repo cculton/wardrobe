@@ -18,7 +18,7 @@
    "leather": "brown",
    "tone": 3,
    "kind": "dress",
-   "photo": "images/001.webp",
+   "photo": "images/001.jpg",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -46,7 +46,7 @@
    "leather": "brown",
    "tone": 2,
    "kind": "dress",
-   "photo": "images/002.webp",
+   "photo": "images/002.jpg",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -1557,7 +1557,7 @@
    ],
    "kind": "hoodie",
    "logo": true,
-   "photo": "images/066.webp",
+   "photo": "images/066.jpg",
    "warmth": 3.5,
    "seasons": [
     "fall",
@@ -1728,7 +1728,7 @@
     "casual",
     "work"
    ],
-   "photo": "images/073.webp",
+   "photo": "images/073.jpg",
    "source": "https://www.spierandmackay.com/product/product-detail/dark-brown-easy-merino-quarter-zip-sweater",
    "warmth": 3,
    "seasons": [
@@ -1750,7 +1750,7 @@
     "casual",
     "work"
    ],
-   "photo": "images/074.webp",
+   "photo": "images/074.jpg",
    "source": "https://www.spierandmackay.com/product/product-detail/oatmeal-easy-merino-quarter-zip-sweater",
    "warmth": 3,
    "seasons": [
@@ -2589,8 +2589,8 @@
    "sub": "Sweaters",
    "brand": "Jordan",
    "name": "UNC quarter-zip",
-   "color": "Black / Carolina blue",
-   "colorFamily": "black",
+   "color": "Charcoal gray / Carolina blue",
+   "colorFamily": "charcoal",
    "size": "M",
    "slot": "mid",
    "formality": [
@@ -2602,7 +2602,7 @@
     "winter"
    ],
    "warmth": 2.5,
-   "photo": "images/109.jpg",
+   "photo": "images/109.png",
    "added": "2026-12-12",
    "logo": true
   }
