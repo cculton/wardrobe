@@ -2,7 +2,7 @@
 
 > **AI tools and contributors:** read [AGENTS.md](AGENTS.md) before editing. It covers the data schema and the exact steps for adding, removing and editing pieces. Run `node scripts/validate.mjs` before every commit.
 
-Cobey's closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no build step), hosted on GitHub Pages.
+A personal closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no build step), hosted on GitHub Pages.
 
 - **Closet**: every piece with photo, color, size and use case (casual / work / dressy).
 - **Build**: fill slots, or hit *Surprise me* for a random outfit for the current conditions (it builds around any pieces you picked yourself), or *Surprise me: anything* to randomize the conditions too. Style checks cover (leather matching, formality, tie/shirt rules, pattern and accent-color discipline).

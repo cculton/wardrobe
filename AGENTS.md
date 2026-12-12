@@ -1,6 +1,6 @@
 # AGENTS.md — instructions for AI tools editing this repo
 
-This repo is Cobey's personal wardrobe site: a closet inventory, an outfit builder with style checks, and saved outfits. It is a **static site** (plain HTML/CSS/JS, no build step, no dependencies) served by **GitHub Pages from the root of `main`**. Every push to `main` goes live in about a minute, so a broken commit breaks the live site.
+This repo is the owner's personal wardrobe site: a closet inventory, an outfit builder with style checks, and saved outfits. It is a **static site** (plain HTML/CSS/JS, no build step, no dependencies) served by **GitHub Pages from the root of `main`**. Every push to `main` goes live in about a minute, so a broken commit breaks the live site.
 
 Most requests will be "add this piece", "remove that piece" or "fix this item". Follow this file exactly.
 
