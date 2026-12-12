@@ -266,7 +266,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "26";
+const VERSION = "27";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -851,9 +851,28 @@ const MISSING_TIP = /^(Leather shoes with belt-loop|Dressy events usually|Add |A
 function versatility() {
   if (VERS) return VERS;
   const L = live().filter(i => !unscored(i));
+  // checks() only reads these fields (plus a few hard-coded ids), so pieces with the same
+  // signature always get the same verdict. Memoizing on signatures keeps this fast as the closet grows.
+  const SPECIAL = new Set([...COLD_OUTER, "070", "072", "034", "035", "040", "079"]);
+  const sigs = new Map(), verdicts = new Map();
+  const sig = id => { if (!sigs.has(id)) { const i = BY_ID[id]; sigs.set(id, SPECIAL.has(id) ? `#${id}` : JSON.stringify([i.slot, i.kind, i.colorFamily, i.formality, i.seasons, i.collared, i.pattern, i.accent, i.logo, i.leather, i.tone, i.suede, i.leatherSole, i.braided, i.metal, i.square, i.weatherproof, i.severeOnly])); } return sigs.get(id); };
   const clean = (occ, season, items) => {
+    const key = `${occ}|${season}|${Object.entries(items).map(([k, v]) => `${k}:${sig(v)}`).join("|")}`;
+    if (verdicts.has(key)) return verdicts.get(key);
     const b = {occ, season, weather: "clear", items};
-    return colorPenalty(b) < 2 && !checks(b).some(([l, t]) => l === "warn" || (l === "tip" && !MISSING_TIP.test(t)));
+    const ok = colorPenalty(b) < 2 && !checks(b).some(([l, t]) => l === "warn" || (l === "tip" && !MISSING_TIP.test(t)));
+    verdicts.set(key, ok);
+    return ok;
+  };
+  // Shoes only interact with the bottoms (or suit) in checks(), so an outfit is clean when its
+  // shirt + bottoms are clean together and its shoes are clean with the bottoms. Checking those
+  // two pairs separately gives the same answer as checking all three, far faster.
+  const memo = new Map();
+  const shoeOK = (occ, season, items, s) => {
+    const base = items.jacket ? {jacket: items.jacket} : {bottom: items.bottom};
+    const k = `${occ}${season}${base.jacket || base.bottom}|${s.id}`;
+    if (!memo.has(k)) memo.set(k, clean(occ, season, {...base, shoes: s.id}));
+    return memo.get(k);
   };
   const per = Object.fromEntries(L.map(i => [i.id, new Set()]));
   const coreOcc = new Map(), pairs = {};
@@ -871,12 +890,13 @@ function versatility() {
       for (const season of SEASONS) {
         if (!xs.every(x => x.seasons.includes(season)) || !clean(occ, season, items)) continue;
         for (const s of shoes) {
-          if (!s.seasons.includes(season) || !clean(occ, season, {...items, shoes: s.id})) continue;
+          if (!s.seasons.includes(season) || !shoeOK(occ, season, items, s)) continue;
           const k = `${pk}|${s.id}`;
-          [...xs, s].forEach(x => per[x.id].add(`${k}@${season}`));
-          if (!coreOcc.has(k)) coreOcc.set(k, new Set());
-          coreOcc.get(k).add(occ);
-          (pair.cores[season] ||= []).push(k);
+          if (!coreOcc.has(k)) coreOcc.set(k, {n: coreOcc.size, occ: new Set()});
+          const c = coreOcc.get(k), slotKey = c.n * 4 + SEASONS.indexOf(season);   // integers keep the sets fast
+          c.occ.add(occ);
+          [...xs, s].forEach(x => per[x.id].add(slotKey));
+          (pair.cores[season] ||= []).push(slotKey);
         }
       }
       if (Object.keys(pair.cores).length) pairs[occ].push(pair);
@@ -887,19 +907,20 @@ function versatility() {
     for (const occ of it.formality) for (const p of pairs[occ]) {
       if (p.items[slot]) continue;
       for (const [season, ks] of Object.entries(p.cores))
-        if (it.seasons.includes(season) && clean(occ, season, {...p.items, [slot]: it.id})) ks.forEach(k => per[it.id].add(`${k}+${it.id}@${season}`));
+        if (it.seasons.includes(season) && clean(occ, season, {...p.items, [slot]: it.id})) ks.forEach(k => per[it.id].add(k));
     }
   }
   // An outfit counts once per season it works in, divided by 4: a year-round outfit = 1.
   const score = Object.fromEntries(Object.entries(per).map(([id, s]) => [id, Math.round(s.size / 4)]));
-  const rank = {}, ratio = {};
+  const rank = {}, ratio = {}, median = {};
   for (const slot of SCORED) {
     const xs = L.filter(i => i.slot === slot).sort((a, b) => score[b.id] - score[a.id]);
-    const med = xs.length ? score[xs[Math.floor(xs.length / 2)].id] || 1 : 1;
-    xs.forEach((i, n) => { rank[i.id] = [n + 1, xs.length]; ratio[i.id] = score[i.id] / med; });
+    const med = xs.length ? score[xs[Math.floor(xs.length / 2)].id] : 0;
+    median[slot] = med;
+    xs.forEach((i, n) => { rank[i.id] = [n + 1, xs.length]; ratio[i.id] = score[i.id] / (med || 1); });
   }
-  const occCount = Object.fromEntries(OCCS.map(o => [o, [...coreOcc.values()].filter(c => c.has(o)).length]));
-  return VERS = {score, rank, ratio, occCount, total: coreOcc.size};
+  const occCount = Object.fromEntries(OCCS.map(o => [o, [...coreOcc.values()].filter(c => c.occ.has(o)).length]));
+  return VERS = {score, rank, ratio, median, occCount, total: coreOcc.size};
 }
 function versLine(it) {
   const why = unscored(it);
@@ -907,53 +928,102 @@ function versLine(it) {
   const V = versatility(), n = V.score[it.id] ?? 0, [r, of] = V.rank[it.id] || [0, 0];
   return `${n.toLocaleString()} outfit${n === 1 ? "" : "s"} <span class="muted">· #${r} of ${of} ${SLOT_NOUN[it.slot]}</span>`;
 }
-function insRow(it) {
-  const V = versatility(), n = V.score[it.id], [r, of] = V.rank[it.id];
-  return `<a class="ins-row" href="#closet" data-open="${it.id}"><span class="ins-th">${img(it)}</span>
-    <span class="ins-nm"><b>${esc(shortName(it))}</b><span>${esc(it.brand || it.sub)} · #${r} of ${of} ${SLOT_NOUN[it.slot]}</span></span>
-    <span class="ins-n">${n.toLocaleString()}</span></a>`;
+const OCC_COLOR = {casual: "#5a7f3e", work: "#c98a3b", dressy: "#5570b0"};   // validated: CVD-safe, 3:1 on white
+const INS_CATS = [["top", "Shirts"], ["bottom", "Pants & shorts"], ["shoes", "Shoes"], ["mid", "Sweaters & hoodies"], ["outer", "Outerwear"], ["jacket", "Jackets"], ["suit", "Suits"], ["tie", "Ties"]];
+let insCat = "top", insAll = false;
+function segBar(label, parts) {
+  return `<div class="seg-row"><div class="seg-lab">${label}</div>
+    <div class="segbar" role="img" aria-label="${label}: ${parts.map(([o, v]) => `${o} ${v}%`).join(", ")}">${parts.map(([o, v]) => v > 0
+      ? `<span style="flex:${v} 1 0;background:${OCC_COLOR[o]}" title="${cap(o)} · ${v}%">${v >= 9 ? `${v}%` : ""}</span>` : "").join("")}</div></div>`;
+}
+function insCard(it, tone) {
+  const V = versatility(), [r, of] = V.rank[it.id];
+  return `<a class="ins-card ${tone}" href="#closet" data-open="${it.id}">
+    <span class="ins-ph">${img(it)}</span>
+    <span class="ins-big">${V.score[it.id].toLocaleString()}<small>outfits</small></span>
+    <span class="ins-cnm">${esc(shortName(it))}</span>
+    <span class="ins-sub">#${r} of ${of} ${SLOT_NOUN[it.slot]}</span></a>`;
+}
+function lineup(slot) {
+  const V = versatility(), xs = live().filter(i => i.slot === slot && !unscored(i)).sort((a, b) => V.score[b.id] - V.score[a.id]);
+  if (!xs.length) return `<p class="empty">Nothing here yet.</p>`;
+  const max = Math.max(1, V.score[xs[0].id]), med = V.median[slot], mx = med / max * 100;
+  return `<div class="lineup">
+    <div class="lineup-ref" aria-hidden="true"><i style="--x:${mx}%"><b>median ${med.toLocaleString()}</b></i></div>
+    ${(insAll ? xs : xs.slice(0, 10)).map((i, n) => `<a class="lu-row" href="#closet" data-open="${i.id}" title="${esc(title(i))}: ${V.score[i.id].toLocaleString()} outfits">
+      <span class="lu-rk">${n + 1}</span><span class="lu-th">${img(i)}</span>
+      <span class="lu-nm"><b>${esc(shortName(i))}</b><span>${esc(i.brand || i.sub)}</span></span>
+      <span class="lu-track"><i style="width:${Math.max(1.5, V.score[i.id] / max * 100)}%"></i></span>
+      <span class="lu-n">${V.score[i.id].toLocaleString()}</span></a>`).join("")}</div>
+    ${xs.length > 10 ? `<button class="lu-more" data-more>${insAll ? "Show top 10" : `Show all ${xs.length}`}</button>` : ""}`;
+}
+function renderLineup() {
+  $("#insChips").innerHTML = INS_CATS.filter(([s]) => live().some(i => i.slot === s && !unscored(i)))
+    .map(([s, l]) => `<button class="chip ${insCat === s ? "on" : ""}" data-cat="${s}">${l}<span class="n">${live().filter(i => i.slot === s && !unscored(i)).length}</span></button>`).join("");
+  $("#insLineup").innerHTML = lineup(insCat);
 }
 function renderInsights() {
   $("#insBody").innerHTML = `<p class="empty">Running the numbers…</p>`;
   setTimeout(() => {
-    const V = versatility(), L = live();
+    const L = live(), clothes = L.filter(i => CLOTHES.includes(i.slot));
+    if (!clothes.length) { $("#insStats").textContent = ""; $("#insBody").innerHTML = `<p class="empty">Add some clothes to see insights.</p>`; return; }
+    const V = versatility();
     // use-case balance: each piece split evenly across the occasions it's tagged for
-    const clothes = L.filter(i => CLOTHES.includes(i.slot));
     const share = {casual: 0, work: 0, dressy: 0};
     clothes.forEach(i => i.formality.forEach(f => share[f] += 1 / i.formality.length));
-    const pct = o => Math.round(share[o] / clothes.length * 100);
-    const verdict = o => { const r = pct(o) / TARGET[o]; return r >= 1.4 ? ["over", "Overbuilt"] : r <= .7 ? ["thin", "Thin"] : ["ok", "On track"]; };
+    const raw = OCCS.map(o => share[o] / clothes.length * 100), pct = {};
+    const fl = raw.map(Math.floor); let left = 100 - fl.reduce((a, b) => a + b, 0);   // largest remainder, so the bar sums to 100
+    raw.map((v, n) => [v - fl[n], n]).sort((a, b) => b[0] - a[0]).forEach(([, n]) => { if (left-- > 0) fl[n]++; });
+    OCCS.forEach((o, n) => pct[o] = fl[n]);
+    const verdict = o => { const r = pct[o] / TARGET[o]; return r >= 1.4 ? ["over", "Overbuilt"] : r <= .7 ? ["thin", "Thin"] : ["ok", "On track"]; };
+    const thin = OCCS.filter(o => verdict(o)[0] === "thin"), over = OCCS.filter(o => verdict(o)[0] === "over");
+    const lean = over.length ? `Your closet leans ${over.length > 1 ? "toward " + over.join(" and ") : "toward " + over[0]}` : thin.length ? "Your closet is close to how you live" : "Your closet matches how you live";
+    const headline = `${lean}${thin.length ? `${over.length ? ", and" : ", but"} ${thin.join(" and ")} ${thin.length > 1 ? "are" : "is"} thin` : ""}.`;
     const cats = [["Shirts", ["top"]], ["Bottoms", ["bottom"]], ["Shoes", ["shoes"]], ["Layers", ["mid", "outer"]], ["Tailoring", ["jacket", "suit"]]];
     const cnt = (o, slots) => clothes.filter(i => slots.includes(i.slot) && i.formality.includes(o)).length;
-    const thin = OCCS.filter(o => verdict(o)[0] === "thin"), over = OCCS.filter(o => verdict(o)[0] === "over");
-    const summary = [thin.length && `${thin.map(cap).join(" and ")} ${thin.length > 1 ? "are" : "is"} thin for how often you dress that way`, over.length && `${over.join(" and ")} ${over.length > 1 ? "are" : "is"} overbuilt`].filter(Boolean).join("; ");
+    const colMax = cats.map(([, s]) => Math.max(1, ...OCCS.map(o => cnt(o, s))));
+    const outMax = Math.max(1, ...OCCS.map(o => V.occCount[o]));
+    const tint = r => `background:rgba(90,127,62,${(0.06 + r * 0.30).toFixed(3)})`;
 
-    const scored = L.filter(i => !unscored(i));
-    const byRatio = [...scored].sort((a, b) => V.ratio[b.id] - V.ratio[a.id] || V.score[b.id] - V.score[a.id]);
-    const top = byRatio.slice(0, 8), low = byRatio.slice(-8).reverse();
-    $("#insStats").textContent = `${V.total.toLocaleString()} valid outfits from ${scored.length} scored pieces`;
+    const scored = L.filter(i => !unscored(i)), big = new Set(INS_CATS.map(([s]) => s).filter(s => scored.filter(i => i.slot === s).length >= 4));
+    const pool = scored.filter(i => big.has(i.slot));
+    const byRatio = [...pool].sort((a, b) => V.ratio[b.id] - V.ratio[a.id] || V.score[b.id] - V.score[a.id]);
+    const top = byRatio.slice(0, 6), low = byRatio.filter(i => !top.includes(i)).slice(-6).reverse();
+    if (!scored.some(i => i.slot === insCat)) insCat = (INS_CATS.find(([s]) => scored.some(i => i.slot === s)) || ["top"])[0];
+
+    $("#insStats").textContent = `${V.total.toLocaleString()} outfits from ${scored.length} pieces`;
     $("#insBody").innerHTML = `
-      <h2 class="fit-h">Use-case balance <span>share of your clothes vs. share of your days</span></h2>
-      <div class="fit-card bal">${OCCS.map(o => { const [cls, lab] = verdict(o); return `<div class="bal-row">
-        <div class="bal-lab"><b>${cap(o)}</b><span class="pill ${cls}">${lab}</span></div>
-        <div class="bal-track"><i class="bal-fill" style="width:${pct(o)}%"></i><i class="bal-target" style="left:${TARGET[o]}%" title="Target ${TARGET[o]}%"></i></div>
-        <div class="bal-num"><b>${pct(o)}%</b> of clothes · target ${TARGET[o]}%</div></div>`; }).join("")}
-        ${summary ? `<p class="bal-sum">${esc(summary)}.</p>` : ""}
-        <p class="fit-sub">Each piece is split across the occasions it's tagged for. Bar = your clothes, line = how often you dress that way. Accessories aren't counted.</p></div>
-      <div class="fit-card ins-table"><h3>Pieces by occasion</h3><table>
-        <thead><tr><th></th>${cats.map(([c]) => `<th>${c}</th>`).join("")}<th>Outfits</th></tr></thead>
-        <tbody>${OCCS.map(o => `<tr><th>${cap(o)}</th>${cats.map(([, s]) => `<td>${cnt(o, s)}</td>`).join("")}<td>${V.occCount[o].toLocaleString()}</td></tr>`).join("")}</tbody></table>
-        <p class="fit-sub">A piece tagged for two occasions counts in both rows. Outfits = shirt + bottoms + shoes combinations that pass the style checks in at least one season.</p></div>
+      <section class="ins-sec">
+        <div class="ins-head"><span class="eyebrow">Balance</span><h2 class="ins-lede">${esc(headline)}</h2></div>
+        <div class="fit-card bal2">
+          ${segBar("Your days", OCCS.map(o => [o, TARGET[o]]))}
+          ${segBar("Your closet", OCCS.map(o => [o, pct[o]]))}
+          <div class="bal-stats">${OCCS.map(o => { const [cls, lab] = verdict(o), d = pct[o] - TARGET[o]; return `<div class="bal-stat">
+            <div class="bs-name"><i class="sw" style="background:${OCC_COLOR[o]}"></i>${cap(o)}</div>
+            <div class="bs-fig">${pct[o]}<small>%</small></div>
+            <div class="bs-meta">${d === 0 ? "matches target" : `${d > 0 ? "+" : "−"}${Math.abs(d)} pts vs ${TARGET[o]}% target`}</div>
+            <span class="pill ${cls}">${cls === "ok" ? "✓" : cls === "thin" ? "↓" : "↑"} ${lab}</span></div>`; }).join("")}</div>
+          <p class="fit-sub">Clothes and shoes only. A piece tagged for two occasions counts half to each.</p>
+        </div>
+        <div class="fit-card ins-table"><h3>Pieces by occasion</h3><table>
+          <thead><tr><th></th>${cats.map(([c]) => `<th>${c}</th>`).join("")}<th>Outfits</th></tr></thead>
+          <tbody>${OCCS.map(o => `<tr><th><i class="sw" style="background:${OCC_COLOR[o]}"></i>${cap(o)}</th>${cats.map(([, s], n) => { const v = cnt(o, s); return `<td><span class="cell" style="${tint(v / colMax[n])}">${v}</span></td>`; }).join("")}
+            <td class="out"><span class="ob"><i style="width:${V.occCount[o] / outMax * 100}%"></i></span>${V.occCount[o].toLocaleString()}</td></tr>`).join("")}</tbody></table>
+          <p class="fit-sub">Darker cells = more pieces in that column. Counts include every occasion a piece is tagged for.</p></div>
+      </section>
 
-      <h2 class="fit-h">Versatility <span>how many outfits each piece works in</span></h2>
-      <div class="fit-grid ins-two">
-        <div class="fit-card"><h3>Workhorses</h3><p class="fit-sub">Most outfits for their category</p>${top.map(insRow).join("")}</div>
-        <div class="fit-card"><h3>Least versatile</h3><p class="fit-sub">Fewest outfits for their category. Cut candidates, or pieces that need a partner.</p>${low.map(insRow).join("")}</div>
-      </div>
-      <div class="ins-cats">${[...SCORED].map(slot => { const xs = scored.filter(i => i.slot === slot).sort((a, b) => V.score[b.id] - V.score[a.id]); if (!xs.length) return "";
-        const max = V.score[xs[0].id] || 1;
-        return `<details class="fit-card"><summary><h3>${cap(SLOT_NOUN[slot])}<span class="muted">${xs.length}</span></h3></summary>${xs.map(i => `<a class="ins-bar" href="#closet" data-open="${i.id}"><span>${esc(shortName(i))}</span><i style="width:${Math.max(2, V.score[i.id] / max * 100)}%"></i><b>${V.score[i.id].toLocaleString()}</b></a>`).join("")}</details>`; }).join("")}</div>
-      <p class="fit-sub ins-foot">How it's counted: an outfit is a shirt, bottoms and shoes (or a suit, shirt and shoes) that passes the site's style checks with no warnings or style tips, for an occasion and season they share. Each outfit counts once per season it works in, divided by four, so a year-round outfit counts as 1 and a summer-only outfit as ¼. Sweaters, outerwear, jackets and ties score the outfits they can go over. Duck boots, swim shorts and accessories aren't scored.</p>`;
+      <section class="ins-sec">
+        <div class="ins-head"><span class="eyebrow">Versatility</span><h2 class="ins-lede">${V.total ? "Which pieces pull their weight." : "No complete outfits yet."}</h2></div>
+        ${V.total ? `${pool.length ? `<h3 class="ins-h3">Workhorses <span>most outfits for their category</span></h3>
+        <div class="ins-gallery">${top.map(i => insCard(i, "hi")).join("")}</div>
+        <h3 class="ins-h3">Least versatile <span>cut candidates, or pieces waiting on a partner</span></h3>
+        <div class="ins-gallery">${low.map(i => insCard(i, "lo")).join("")}</div>` : ""}
+        <h3 class="ins-h3">By category <span>ranked by outfits<span class="ref-note">; dashed line is the median</span></span></h3>
+        <div class="chips ins-chips" id="insChips"></div>
+        <div class="fit-card" id="insLineup"></div>` : `<p class="fit-sub">An outfit needs a shirt, bottoms and shoes tagged for the same occasion and season.</p>`}
+        <p class="fit-sub ins-foot">How it's counted: an outfit is a shirt, bottoms and shoes (or a suit, shirt and shoes) that passes the site's style checks with no warnings or style tips, for an occasion and season they share. Each outfit counts once per season it works in, divided by four, so a year-round outfit counts as 1 and a summer-only outfit as ¼. Sweaters, outerwear, jackets and ties score the outfits they can go over. Duck boots, swim shorts and accessories aren't scored.</p>
+      </section>`;
+    if (V.total) renderLineup();
   }, 20);
 }
 
@@ -1050,7 +1120,11 @@ function bind() {
   });
 
   $("#unitToggle").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; units = b.dataset.unit; try { localStorage.setItem(UNIT_KEY, units); } catch (x) {} renderFit(); });
-  $("#insBody").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
+  $("#insBody").addEventListener("click", e => {
+    const c = e.target.closest("[data-cat]"); if (c) { insCat = c.dataset.cat; insAll = false; renderLineup(); return; }
+    if (e.target.closest("[data-more]")) { insAll = !insAll; renderLineup(); return; }
+    const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); }
+  });
   $("#fitBody").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
   $("#occChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.outfitOcc = c.dataset.occ; renderOutfits(); } });
   $("#outfitGrid").addEventListener("click", e => {
@@ -1105,7 +1179,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     });
     if (changed) persist();
     bind(); route();
-    setTimeout(versatility, 1200);   // warm the Insights cache off the critical path
+    (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
   })
   .catch(() => { document.querySelector("main").innerHTML = `<p class="empty">Couldn't load wardrobe data.</p>`; });
