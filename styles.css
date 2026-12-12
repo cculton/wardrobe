@@ -203,3 +203,24 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 @media (max-width:640px){.conditions .seg{width:100%;display:flex}.conditions .seg button{flex:1;padding:6px 4px}}
 .btn.surprise.alt{background:transparent;color:var(--accent);border-color:var(--accent)}
 .btn.surprise.alt:hover{background:var(--accent-soft)}
+.toast.actionable{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast button{border:0;background:none;color:#cfe0c3;font-weight:600;cursor:pointer;padding:0;font-size:14px}
+
+.intro-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.intro-actions{display:flex;gap:8px;flex-wrap:wrap}
+.form-sheet{max-width:620px}
+.form-sheet form{padding:26px;position:relative}
+.form-sub{margin:4px 0 16px;color:var(--ink-2);font-size:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.f.full{grid-column:1/-1}
+.f input:not([type=checkbox]):not([type=file]),.f select{font:15px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink);border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;background:#fff;outline:none}
+.f input:focus,.f select:focus{border-color:var(--ink)}
+.f input[type=file]{font:14px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink-2)}
+fieldset.f{border:0;padding:0;margin:0;flex-direction:row;flex-wrap:wrap;gap:8px 16px}
+fieldset.f legend{width:100%;padding:0;margin-bottom:6px}
+.ck{display:flex;gap:6px;align-items:center;font:14px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+.ck input{accent-color:var(--ink);width:16px;height:16px}
+.form-err{color:var(--warn);font-size:14px;min-height:20px;margin:12px 0 4px}
+.tag.custom{background:#e5e9f2;color:#2d4370}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr}.form-sheet form{padding:20px}}

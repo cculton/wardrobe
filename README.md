@@ -7,6 +7,10 @@ Cobey's closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no 
 - **Conditions**: occasion, season (defaults to the current one), location, weather (clear/rain/snow) and temperature. Location auto-fills today's forecast (avg temp + conditions) and limits the slider to the range seen in that season there over the last 10 years (Open-Meteo, no key). Every piece has a `warmth` score; outfits outside the comfortable range for the temperature get flagged.
 - **Outfits**: saved in the browser (localStorage). *Copy link* moves an outfit between devices; Export/Import backs them all up.
 
+## Adding and removing pieces
+
+The item card has **Remove from wardrobe** (with undo, and a Removed list to restore), and the closet has **+ Add a piece**. Both save in the browser (localStorage). **Export my changes** downloads them as JSON so they can be folded into `data/wardrobe.json` permanently.
+
 ## Updating the inventory
 
 `data/wardrobe.json` is the source of truth. Each item:
