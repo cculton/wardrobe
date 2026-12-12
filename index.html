@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f2ec">
+<title>Wardrobe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="#closet">Wardrobe<span class="dot">.</span></a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#closet" data-tab="closet">Closet</a>
+      <a href="#build" data-tab="build">Build</a>
+      <a href="#outfits" data-tab="outfits">Outfits</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- CLOSET -->
+  <section id="view-closet" class="view" hidden>
+    <div class="intro">
+      <h1>The closet</h1>
+      <p class="stats" id="stats"></p>
+    </div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search brand, color, item…" autocomplete="off">
+      <div class="seg" id="useFilter" role="group" aria-label="Use case">
+        <button data-use="all" class="on">All</button>
+        <button data-use="casual">Casual</button>
+        <button data-use="work">Work</button>
+        <button data-use="dressy">Dressy</button>
+      </div>
+    </div>
+    <div class="chips" id="groupChips"></div>
+    <div id="closetGrid"></div>
+  </section>
+
+  <!-- BUILDER -->
+  <section id="view-build" class="view" hidden>
+    <div class="builder">
+      <div class="board">
+        <div class="board-head">
+          <input id="outfitName" class="name-input" placeholder="Untitled outfit" maxlength="60">
+          <div class="seg small" id="occasion" role="group" aria-label="Occasion">
+            <button data-occ="casual" class="on">Casual</button>
+            <button data-occ="work">Work</button>
+            <button data-occ="dressy">Dressy</button>
+          </div>
+        </div>
+        <div class="slots" id="slots"></div>
+        <div class="checks" id="checks"></div>
+        <div class="board-actions">
+          <button class="btn primary" id="saveOutfit">Save outfit</button>
+          <button class="btn" id="shareOutfit">Copy link</button>
+          <button class="btn ghost" id="clearOutfit">Clear</button>
+        </div>
+      </div>
+      <div class="scrim" id="sheetScrim"></div>
+      <aside class="picker">
+        <div class="picker-head">
+          <h2 id="pickerTitle">Pick a slot</h2>
+          <label class="toggle"><input type="checkbox" id="fitOccasion" checked> Fits occasion</label>
+          <button class="sheet-close" id="closePicker" aria-label="Close picker">Done</button>
+        </div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- OUTFITS -->
+  <section id="view-outfits" class="view" hidden>
+    <div class="intro">
+      <h1>Outfits</h1>
+      <p class="stats">Saved in this browser. Use <em>Copy link</em> to move one to another device.</p>
+    </div>
+    <div class="chips" id="occChips"></div>
+    <div class="outfit-grid" id="outfitGrid"></div>
+    <div class="data-actions">
+      <button class="btn ghost" id="exportOutfits">Export outfits</button>
+      <label class="btn ghost">Import outfits<input type="file" id="importOutfits" accept="application/json" hidden></label>
+    </div>
+  </section>
+</main>
+
+<dialog id="itemDialog" class="sheet"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

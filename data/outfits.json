@@ -1,0 +1,106 @@
+[
+ {
+  "id": "seed-office-polo",
+  "name": "Office polo",
+  "occ": "work",
+  "items": {
+   "top": "024",
+   "bottom": "050",
+   "shoes": "002",
+   "belt": "009",
+   "watch": "094"
+  }
+ },
+ {
+  "id": "seed-smart-layers",
+  "name": "Smart casual layers",
+  "occ": "work",
+  "items": {
+   "mid": "074",
+   "top": "029",
+   "bottom": "049",
+   "shoes": "007",
+   "belt": "012",
+   "watch": "096"
+  }
+ },
+ {
+  "id": "seed-conference",
+  "name": "Conference blazer",
+  "occ": "work",
+  "items": {
+   "jacket": "072",
+   "top": "028",
+   "bottom": "051",
+   "shoes": "002",
+   "belt": "009",
+   "watch": "094"
+  }
+ },
+ {
+  "id": "seed-weekend",
+  "name": "Weekend errands",
+  "occ": "casual",
+  "items": {
+   "top": "020",
+   "bottom": "043",
+   "shoes": "004"
+  }
+ },
+ {
+  "id": "seed-fall-walk",
+  "name": "Fall walk",
+  "occ": "casual",
+  "items": {
+   "outer": "057",
+   "top": "016",
+   "bottom": "048",
+   "shoes": "006",
+   "belt": "009"
+  }
+ },
+ {
+  "id": "seed-cold-day",
+  "name": "Cold-day casual",
+  "occ": "casual",
+  "items": {
+   "outer": "068",
+   "mid": "075",
+   "top": "028",
+   "bottom": "050",
+   "shoes": "005",
+   "belt": "009"
+  }
+ },
+ {
+  "id": "seed-wedding",
+  "name": "Wedding guest",
+  "occ": "dressy",
+  "items": {
+   "jacket": "078",
+   "top": "026",
+   "tie": "082",
+   "shoes": "001",
+   "belt": "010",
+   "socks": "100",
+   "watch": "096",
+   "extra": [
+    "097"
+   ]
+  }
+ },
+ {
+  "id": "seed-interview",
+  "name": "Interview",
+  "occ": "dressy",
+  "items": {
+   "jacket": "077",
+   "top": "027",
+   "tie": "083",
+   "shoes": "001",
+   "belt": "010",
+   "socks": "102",
+   "watch": "096"
+  }
+ }
+]
