@@ -189,7 +189,7 @@ Feeds the **Fit** page. The "Sizes that fit" table on that page is built live fr
 - Store lengths in **inches** (`"in": 31.5`, or a range `"in": [31, 32]`), weight in **pounds** (`"lb": 180`, `"approx": true` for "~"), height as total inches with `"format": "height"` (`"in": 74` shows 6′2″). Text-only values use `"value"`. The page converts to cm/kg itself; never store metric.
 - Each row has exactly one of `in`, `lb` or `value`, plus a `label`.
 - Sections: `body.rows`, `garments[]` (each `{title, rows}`, flat garment measurements of things that fit well), `feet` (scan sizes and `traits` with positions 0–3 across a 3-step scale: 0–1 first box, 1–2 middle, 2–3 last), `properCloth` (`sizes`, `estimated`), plus text lists `notes` and `fitRules`.
-- When the owner gives a new measurement, update the matching row (or add one), set `"updated"`, and validate. Keep older sources (like the 2018 Proper Cloth profile) as they are; they're dated on the page.
+- When the owner gives a new measurement, update the matching row (or add one), set `"updated"`, and validate. Keep each source's date accurate (`YYYY-MM` or `YYYY-MM-DD`); dates show on the page.
 
 ---
 
