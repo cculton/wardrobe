@@ -4,7 +4,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const GROUPS = ["Footwear","Shirts","Pants","Shorts","Sweaters","Outerwear","Tailoring","Belts","Ties","Accessories","Socks"];
+const GROUPS = ["Footwear","Shirts","Pants","Shorts","Sweaters","Outerwear","Tailoring","Belts","Ties","Accessories","Socks","Care"];
 const SWATCH = {brown:"#7a5234",tan:"#c9a77c",white:"#fbfbfa",black:"#1b1b1b",navy:"#1f2b45",gray:"#a3a29e",charcoal:"#45474a",
   olive:"#6b6b3e",green:"#3e5a43",burgundy:"#6e1f2c",salmon:"#e59a83",coral:"#e2725b",gold:"#c58c2e",lightblue:"#a9c4e0",blue:"#4d7ab3",silver:"#c4c4c4"};
 const SLOTS = [
@@ -38,7 +38,11 @@ const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"Californ
 
 let ITEMS = [], BY_ID = {}, outfits = [];
 let removed = new Set();
-const live = () => ITEMS.filter(i => !removed.has(i.id));
+// Care items (polish, brushes, lint rollers) show in the closet only; everything else (builder, Surprise me,
+// Insights, Fit) works from live(), which leaves them out.
+const isCare = i => i.slot === "care";
+const live = () => ITEMS.filter(i => !removed.has(i.id) && !isCare(i));
+const inCloset = () => ITEMS.filter(i => !removed.has(i.id));
 const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for the raw.githubusercontent image fallback
 // Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
 try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
@@ -82,7 +86,7 @@ function cardHTML(it, extra = "", badge = "") {
   return `<button class="card ${extra}" data-id="${it.id}">
     <div class="thumb">${img(it)}${badge ? `<span class="badge">${badge}</span>` : ""}</div>
     <div class="meta"><div class="brand">${esc(it.brand || it.sub)}</div><div class="nm">${esc(it.name)}</div>
-    <div class="cl">${sw(it)}${esc(it.color)}${it.size ? ` · ${esc(it.size)}` : ""}</div></div></button>`;
+    <div class="cl">${it.color ? `${sw(it)}${esc(it.color)}` : esc(it.note || it.sub)}${it.size ? ` · ${esc(it.size)}` : ""}</div></div></button>`;
 }
 
 /* ---------- routing ---------- */
@@ -124,7 +128,7 @@ const UNBRANDED = new Set(["", "unknown", "unbranded", "no brand"]);
 const brandKey = i => UNBRANDED.has((i.brand || "").trim().toLowerCase()) ? null : i.brand.trim();
 function sortItems(list, by = state.sort) {
   const cmp = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
-  const byColor = (a, b) => shade(a) - shade(b) || cmp(a.color, b.color);
+  const byColor = (a, b) => shade(a) - shade(b) || cmp(a.color || "", b.color || "");
   if (by === "color-light") return [...list].sort((a, b) => byColor(b, a) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name));
   if (by === "color") return [...list].sort((a, b) => byColor(a, b) || cmp(brandKey(a) || "~", brandKey(b) || "~") || cmp(a.name, b.name) || cmp(a.id, b.id));
   if (by === "versatile") { const V = versatility(), sc = i => unscored(i) ? -1 : V.score[i.id]; return [...list].sort((a, b) => sc(b) - sc(a) || cmp(a.name, b.name)); }
@@ -145,12 +149,13 @@ const vBadge = i => state.sort === "versatile" && !unscored(i) ? `${versatility(
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
   live().forEach(i => i.formality.forEach(f => counts[f]++));
-  $("#stats").textContent = `${live().length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy`;
+  const care = inCloset().filter(isCare).length;
+  $("#stats").textContent = `${live().length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy${care ? ` · ${care} care item${care > 1 ? "s" : ""}` : ""}`;
 
   const q = state.q.trim().toLowerCase();
-  const match = i => (state.use === "all" || i.formality.includes(state.use)) &&
+  const match = i => (state.use === "all" || (i.formality || []).includes(state.use)) &&
     (!q || [i.brand, i.name, i.color, i.sub, i.group].join(" ").toLowerCase().includes(q));
-  const pool = live().filter(match);
+  const pool = inCloset().filter(match);
 
   const chips = ["All", ...GROUPS];
   $("#groupChips").innerHTML = chips.map(g => {
@@ -182,16 +187,16 @@ function openItem(id) {
     <div class="sheet-info">
       <div><div class="meta" style="padding:0"><div class="brand">${esc(it.group)} · ${esc(it.sub)}</div></div>
       <h2>${esc(title(it))}</h2></div>
-      <dl class="kv"><dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>
+      <dl class="kv">${it.color ? `<dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>` : ""}
         ${it.hex ? `<dt>Hex</dt><dd><span class="hex-chip" style="background:${esc(it.hex)}"></span><code>${esc(it.hex)}</code> <span class="muted">est. from photo</span></dd>` : ""}
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
         ${SCORED.has(it.slot) ? `<dt>Works in</dt><dd>${versLine(it)}</dd>` : ""}
-        <dt>Saved</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any saved outfit yet"}</dd></dl>
-      <div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
+        ${isCare(it) ? "" : `<dt>Saved</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any saved outfit yet"}</dd>`}</dl>
+      ${isCare(it) ? "" : `<div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>`}
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
       <div class="sheet-actions">
-        <button class="btn primary" data-build="${it.id}">Build with this</button>
+        ${isCare(it) ? "" : `<button class="btn primary" data-build="${it.id}">Build with this</button>`}
         ${it.source ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener noreferrer nofollow">Photo source ↗</a>` : ""}
       </div>
     </div>
@@ -266,7 +271,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "27";
+const VERSION = "28";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);

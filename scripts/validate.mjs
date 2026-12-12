@@ -12,19 +12,23 @@ const errors = [], warnings = [];
 const err = (m) => errors.push(m), warn = (m) => warnings.push(m);
 
 // Keep these in sync with app.js (GROUPS, SWATCH, SLOTS) — see AGENTS.md.
-const GROUPS = ["Footwear","Shirts","Pants","Shorts","Sweaters","Outerwear","Tailoring","Belts","Ties","Accessories","Socks"];
+const GROUPS = ["Footwear","Shirts","Pants","Shorts","Sweaters","Outerwear","Tailoring","Belts","Ties","Accessories","Socks","Care"];
 const COLOR_FAMILIES = ["brown","tan","white","black","navy","gray","charcoal","olive","green","burgundy","salmon","coral","gold","lightblue","blue","silver"];
 const FORMALITY = ["casual","work","dressy"];
 const SEASONS = ["spring","summer","fall","winter"];
 const SLOT_GROUPS = {
   top: ["Shirts"], bottom: ["Pants","Shorts"], shoes: ["Footwear"], belt: ["Belts"],
   mid: ["Sweaters","Outerwear"], outer: ["Outerwear"], jacket: ["Tailoring"], suit: ["Tailoring"],
-  tie: ["Ties"], watch: ["Accessories"], extra: ["Accessories"], socks: ["Socks"],
+  tie: ["Ties"], watch: ["Accessories"], extra: ["Accessories"], socks: ["Socks"], care: ["Care"],
 };
 const KINDS = { top: ["tee","polo","dress","ocbd","casual-ls","ss"], bottom: ["chino","trouser","jogger","shorts"], shoes: ["dress","sneaker","boot"], mid: ["hoodie"] };
 const KIND_REQUIRED = ["top","bottom","shoes"];
 const ZERO_WARMTH = ["belt","tie","watch","extra","socks"];
 const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", color:"string", colorFamily:"string", size:"string", slot:"string", formality:"array", seasons:"array", warmth:"number" };
+// Care items (lint rollers, polish, brushes) aren't worn, so they skip the outfit fields.
+const CARE_REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", slot:"string" };
+const CARE_OPTIONAL = { color:"string", colorFamily:"string", size:"string" };
+const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof"];
 const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
   weatherproof:"array", removed:"true", added:"string", hex:"string" };
@@ -50,12 +54,16 @@ if (W.data) {
   (d.items || []).forEach((it, n) => {
     const where = `item #${n} (${it?.id ?? "no id"} ${it?.brand ?? ""} ${it?.name ?? ""})`.replace(/\s+/g, " ");
     if (typeOf(it) !== "object") return err(`${where}: not an object`);
-    for (const [k, t] of Object.entries(REQUIRED)) {
+    const care = it.slot === "care";
+    const req = care ? CARE_REQUIRED : REQUIRED;
+    for (const [k, t] of Object.entries(req)) {
       if (!(k in it)) err(`${where}: missing "${k}"`);
       else if (typeOf(it[k]) !== t) err(`${where}: "${k}" must be ${t}`);
     }
     for (const k of Object.keys(it)) {
-      if (k in REQUIRED) continue;
+      if (k in req) continue;
+      if (care && NOT_FOR_CARE.includes(k)) { err(`${where}: care items don't use "${k}"; remove it`); continue; }
+      if (care && k in CARE_OPTIONAL) { if (typeOf(it[k]) !== CARE_OPTIONAL[k]) err(`${where}: "${k}" must be ${CARE_OPTIONAL[k]}`); continue; }
       if (!(k in OPTIONAL)) err(`${where}: unknown field "${k}" (add it to AGENTS.md + validate.mjs + app.js first, or remove it)`);
       else if (!okType(it[k], OPTIONAL[k])) err(`${where}: "${k}" has the wrong type (${OPTIONAL[k] === "true" ? "only `true` or omit it" : OPTIONAL[k]})`);
     }

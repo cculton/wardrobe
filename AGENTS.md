@@ -47,7 +47,7 @@ Every item in `items` has these **required** fields:
 | Field | Type | Rules |
 |---|---|---|
 | `id` | string | 3+ digits, e.g. `"103"` (added by AI/manual edits), or `"c"` + base36, e.g. `"cmxk2o6xo"` (added from the site). Unique. Never changes. |
-| `group` | string | Closet section. One of `Footwear, Shirts, Pants, Shorts, Sweaters, Outerwear, Tailoring, Belts, Ties, Accessories, Socks` |
+| `group` | string | Closet section. One of `Footwear, Shirts, Pants, Shorts, Sweaters, Outerwear, Tailoring, Belts, Ties, Accessories, Socks, Care` |
 | `sub` | string | Subsection label shown in the item details. Reuse an existing one (see table below) |
 | `brand` | string | `""` if unknown |
 | `name` | string | Model/style without brand or color: `"770 chino"`, not `"J.Crew navy 770 chino"` |
@@ -86,6 +86,15 @@ Every item in `items` has these **required** fields:
 
 Any other field fails validation. To add a new field, update this file, `OPTIONAL` in `scripts/validate.mjs`, and the code in `app.js` that reads it, all in the same commit.
 
+### Care items
+
+Care items (`group: "Care"`, `slot: "care"`) are things that look after the clothes, not things you wear. They show in the closet only: the builder, Surprise me, Insights and the Fit page leave them out (`live()` in `app.js` skips them; `inCloset()` includes them).
+
+- Required: `id, group, sub, brand, name, slot, photo`.
+- Optional: `color`, `colorFamily` (e.g. a polish color), `size` (e.g. `"8 fl oz"`), `note`, `source`, `hex`, `added`, `removed`.
+- Not allowed: `formality, seasons, warmth` and every outfit flag (`kind`, `leather`, `pattern`…). The validator rejects them.
+- Photos can be square crops of the owner's own photos when no product shot exists.
+
 ### Group → slot → sub → kind → typical warmth
 
 | What it is | group | slot | sub (reuse these) | kind | warmth |
@@ -119,6 +128,7 @@ Any other field fails validation. To add a new field, update this file, `OPTIONA
 | Pocket square | Accessories | extra | Pocket Squares | (none) | 0, `square: true` |
 | Sunglasses | Accessories | extra | Sunglasses | (none) | 0 |
 | Socks | Socks | socks | Socks | (none) | 0 |
+| Care item (polish, brushes, lint rollers, leather cleaner) | Care | care | Fabric care, Leather care, Shoe Polish, Brushes & Kits | (none) | (none; see below) |
 
 The warmth scale is additive: an outfit's warmth is the sum of its pieces, compared against a comfort band for the chosen temperature. Rough anchors: tee 1, chinos 2, merino sweater 3, puffer 6, overcoat 7, down parka 10.
 
