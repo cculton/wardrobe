@@ -2507,6 +2507,31 @@
    "added": "2026-12-12",
    "severeOnly": true,
    "note": "Severe weather only"
+  },
+  {
+   "id": "106",
+   "group": "Ties",
+   "sub": "Ties",
+   "brand": "Zimni",
+   "name": "Paisley tie",
+   "color": "Blue / taupe",
+   "colorFamily": "blue",
+   "size": "",
+   "slot": "tie",
+   "formality": [
+    "work",
+    "dressy"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "pattern": true,
+   "photo": "images/106.webp",
+   "added": "2026-12-12"
   }
  ]
 }
