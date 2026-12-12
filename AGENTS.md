@@ -112,7 +112,7 @@ Any other field fails validation. To add a new field, update this file, `OPTIONA
 | Dress shoes | Footwear | shoes | Dress / Smart Casual | dress | 0 |
 | Sneakers | Footwear | shoes | Casual Sneakers | sneaker | 0 |
 | Boots | Footwear | shoes | Boots | boot | 0.5 (suede 0.3) |
-| Belt | Belts | belt | Leather, Suede or Casual | (none) | 0 |
+| Belt | Belts | belt | Leather or Casual (suede belts go in Casual, with `suede: true`) | (none) | 0 |
 | Tie | Ties | tie | Solid or Patterned (patterned ties also get `pattern: true`) | (none) | 0 |
 | Watch | Accessories | watch | Watches | (none) | 0 |
 | Pocket square | Accessories | extra | Pocket Squares | (none) | 0, `square: true` |
