@@ -360,7 +360,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "14";
+const VERSION = "15";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -479,7 +479,7 @@ function checks(b = state.build) {
     if (shoes?.suede) warn(`${shortName(shoes)} and ${wx} don't mix. The Captain boots handle it.`);
     if (wx === "snow" && shoes?.kind === "sneaker") warn("Sneakers in snow means wet socks. Wear the Captain boots.");
     if (shoes?.leatherSole) tip(`Leather soles get slick in the ${wx}. Wear boots there and change shoes at the venue if you can.`);
-    else if (wx === "snow" && shoes?.kind === "dress") tip("Dress shoes in snow: wear boots there and change shoes at the venue if you can.");
+    else if (wx === "snow" && shoes?.kind === "dress" && !proof(shoes, "snow")) tip("Dress shoes in snow: wear boots there and change shoes at the venue if you can.");
     if (proof(shoes, wx)) good(`${shoes.color} ${shoes.name} are built for ${wx}.`);
     if (wx === "snow" && occ !== "casual" && outer?.id === "070") good("The wool overcoat handles light snow. Brush it off when you get inside.");
     else if (!proof(outer, wx)) {
@@ -558,7 +558,11 @@ function generate(occ, kept, T = 65, season = null, wx = "clear") {
     let shoes = pool("shoes");
     if (wx !== "clear") shoes = shoes.filter(s => !s.suede);
     if (bottom?.kind === "shorts") shoes = shoes.filter(s => s.kind === "sneaker");
-    else if (suit || occ === "dressy") shoes = shoes.filter(s => s.kind === "dress");
+    else if (suit || occ === "dressy") {
+      shoes = shoes.filter(s => s.kind === "dress");
+      const ready = shoes.filter(s => proof(s, wx));
+      if (wx !== "clear" && ready.length) shoes = ready;
+    }
     else if (jacket) shoes = shoes.filter(s => s.kind !== "sneaker" || s.id === "004");
     else if (wx === "snow") shoes = shoes.filter(s => proof(s, "snow"));
     else if (wx === "rain" && chance(.6)) shoes = shoes.filter(s => proof(s, "rain"));

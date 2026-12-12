@@ -55,6 +55,11 @@
     "summer",
     "fall",
     "winter"
+   ],
+   "note": "Dainite rubber sole",
+   "weatherproof": [
+    "rain",
+    "snow"
    ]
   },
   {
