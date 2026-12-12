@@ -201,6 +201,7 @@ Only when asked. Then:
 
 - **Bump the cache version** whenever `app.js` or `styles.css` changes: `const VERSION = "N"` in `app.js` **and** both `?v=N` in `index.html` (the validator checks they match). Otherwise browsers keep the old script against the new page.
 - `GROUPS` and `SWATCH` in `app.js` must match `GROUPS` and `COLOR_FAMILIES` in `scripts/validate.mjs` (the validator checks this).
+- **Keep the site hidden from search engines.** Every HTML page keeps the `robots`/`googlebot`/`bingbot` noindex meta tags and `<meta name="referrer" content="no-referrer">`; external links use `rel="noopener noreferrer nofollow"`. Don't add a sitemap, analytics, social/Open Graph tags, or links to the site from public pages.
 - No build tools, frameworks or npm dependencies. Keep it plain files that GitHub Pages serves directly.
 - Test locally before pushing: `python3 -m http.server 8000`, open `http://localhost:8000`, check the closet, build an outfit, hit both Surprise buttons, and look for console errors.
 

@@ -147,7 +147,7 @@ function openItem(id) {
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
       <div class="sheet-actions">
         <button class="btn primary" data-build="${it.id}">Build with this</button>
-        ${it.source ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener">Photo source ↗</a>` : ""}
+        ${it.source ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener noreferrer nofollow">Photo source ↗</a>` : ""}
       </div>
     </div>
   </div>`;
@@ -221,7 +221,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "18";
+const VERSION = "19";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
