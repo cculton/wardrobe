@@ -3127,6 +3127,120 @@
    "added": "2026-12-12",
    "note": "Lightweight",
    "hex": "#4a4a4c"
+  },
+  {
+   "id": "126",
+   "group": "Care",
+   "sub": "Fabric care",
+   "brand": "",
+   "name": "Electric lint remover",
+   "slot": "care",
+   "photo": "images/126.webp",
+   "added": "2026-12-12",
+   "note": "Model Q20"
+  },
+  {
+   "id": "127",
+   "group": "Care",
+   "sub": "Fabric care",
+   "brand": "",
+   "name": "Lint rollers (×2)",
+   "slot": "care",
+   "photo": "images/127.webp",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "128",
+   "group": "Care",
+   "sub": "Leather care",
+   "brand": "Lexol",
+   "name": "Leather Deep Cleaner",
+   "slot": "care",
+   "photo": "images/128.webp",
+   "added": "2026-12-12",
+   "size": "8 fl oz",
+   "note": "Original formula"
+  },
+  {
+   "id": "129",
+   "group": "Care",
+   "sub": "Leather care",
+   "brand": "Venetian",
+   "name": "Shoe Cream",
+   "slot": "care",
+   "photo": "images/129.webp",
+   "added": "2026-12-12",
+   "color": "Neutral"
+  },
+  {
+   "id": "130",
+   "group": "Care",
+   "sub": "Leather care",
+   "brand": "Andar",
+   "name": "Leather Cream",
+   "slot": "care",
+   "photo": "images/130.webp",
+   "added": "2026-12-12",
+   "size": "1 oz",
+   "note": "All natural"
+  },
+  {
+   "id": "131",
+   "group": "Care",
+   "sub": "Brushes & Kits",
+   "brand": "",
+   "name": "Horsehair brush",
+   "slot": "care",
+   "photo": "images/131.webp",
+   "added": "2026-12-12",
+   "note": "Red wood handle"
+  },
+  {
+   "id": "132",
+   "group": "Care",
+   "sub": "Shoe Polish",
+   "brand": "Kiwi",
+   "name": "Shoe polish",
+   "slot": "care",
+   "photo": "images/132.webp",
+   "added": "2026-12-12",
+   "color": "Brown",
+   "colorFamily": "brown"
+  },
+  {
+   "id": "133",
+   "group": "Care",
+   "sub": "Shoe Polish",
+   "brand": "",
+   "name": "Shoe polish",
+   "slot": "care",
+   "photo": "images/133.webp",
+   "added": "2026-12-12",
+   "color": "Black",
+   "colorFamily": "black"
+  },
+  {
+   "id": "134",
+   "group": "Care",
+   "sub": "Shoe Polish",
+   "brand": "Kiwi",
+   "name": "Shoe polish",
+   "slot": "care",
+   "photo": "images/134.webp",
+   "added": "2026-12-12",
+   "color": "Cordovan",
+   "colorFamily": "burgundy"
+  },
+  {
+   "id": "135",
+   "group": "Care",
+   "sub": "Brushes & Kits",
+   "brand": "",
+   "name": "Shoe shine kit",
+   "slot": "care",
+   "photo": "images/135.webp",
+   "added": "2026-12-12",
+   "note": "Case, dauber brush, cloth"
   }
  ]
 }
