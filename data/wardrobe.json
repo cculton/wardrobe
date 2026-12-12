@@ -2101,9 +2101,9 @@
    "group": "Ties",
    "sub": "Ties",
    "brand": "Charles Tyrwhitt",
-   "name": "Geometric texture tie",
-   "color": "Light blue",
-   "colorFamily": "lightblue",
+   "name": "Geometric tie",
+   "color": "Ivory / navy",
+   "colorFamily": "white",
    "size": "",
    "slot": "tie",
    "formality": [
@@ -2112,7 +2112,6 @@
    ],
    "pattern": true,
    "photo": "images/089.webp",
-   "source": "https://www.ebay.com/itm/800940932254",
    "warmth": 0,
    "seasons": [
     "spring",
