@@ -19,7 +19,6 @@
    "tone": 3,
    "kind": "dress",
    "photo": "images/001.webp",
-   "source": "https://www.ebay.com/itm/405997616489",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -48,7 +47,6 @@
    "tone": 2,
    "kind": "dress",
    "photo": "images/002.webp",
-   "source": "https://www.ebay.com/itm/116840083550",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -317,7 +315,6 @@
    "tone": 1,
    "suede": true,
    "photo": "images/012.webp",
-   "source": "https://www.ebay.com/itm/389015427954",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -1491,7 +1488,6 @@
    ],
    "kind": "hoodie",
    "photo": "images/063.webp",
-   "source": "https://www.ebay.com/itm/135200190552",
    "warmth": 4,
    "seasons": [
     "spring",
@@ -1514,7 +1510,6 @@
    ],
    "kind": "hoodie",
    "photo": "images/064.webp",
-   "source": "https://www.ebay.com/itm/840136280260",
    "warmth": 3.5,
    "seasons": [
     "spring",
@@ -1583,7 +1578,6 @@
     "casual"
    ],
    "photo": "images/067.webp",
-   "source": "https://www.ebay.com/itm/840046964301",
    "warmth": 1.5,
    "seasons": [
     "spring",
@@ -1805,7 +1799,6 @@
    ],
    "pattern": true,
    "photo": "images/076.webp",
-   "source": "https://www.ebay.com/itm/336285080305",
    "warmth": 2.5,
    "seasons": [
     "spring",
@@ -1904,7 +1897,6 @@
    "pattern": true,
    "note": "Tailored",
    "photo": "images/080.webp",
-   "source": "https://www.ebay.com/itm/840162987860",
    "warmth": 4,
    "seasons": [
     "spring",
