@@ -209,7 +209,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "8";
+const VERSION = "10";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -222,7 +222,7 @@ const clampT = (t, season) => { const [lo, hi] = seasonRange(season); return Mat
 function comfort(T, occ = "casual") {
   let ideal = T <= 75 ? 3 + (75 - T) * 0.25 : Math.max(1, 3 - (T - 75) * 0.08);
   // dressed-up days are mostly indoors: tailoring + an overcoat covers short trips in real cold
-  const indoor = occ === "casual" ? 0 : Math.max(0, 45 - T) * 0.22;
+  const indoor = occ === "casual" ? 0 : Math.min(5, Math.max(0, 58 - T) * 0.2);
   ideal -= indoor * 0.6;
   return {ideal, lo: Math.max(0, ideal - (2.5 + indoor * 0.4 + Math.max(0, T - 60) * 0.1)), hi: ideal + 2.5 + indoor * 0.4};
 }
@@ -282,6 +282,10 @@ function checks(b = state.build) {
     if (shoes?.kind === "boot") tip("Boots dress a suit down. The Cliftons are the cleaner choice.");
   }
   if (jacket && bottom?.kind === "shorts") warn("Tailored jacket with shorts: switch to chinos or trousers.");
+  if (jacket && bottom?.kind === "jogger") warn("Tailored jacket with joggers: switch to chinos or trousers.");
+  if (jacket && I.mid?.kind === "hoodie") tip("A hoodie under a tailored jacket fights the structure. A merino sweater layers cleaner.");
+  if (jacket && I.outer && I.outer.id !== "070") tip(`A ${suit ? "suit" : "sport coat"} belongs under the overcoat, not a ${shortName(I.outer).toLowerCase()}.`);
+  if (belt && bottom?.kind === "jogger") tip("Joggers don't take a belt.");
   if (shoes?.kind === "dress" && bottom?.kind === "shorts") warn("Dress shoes with shorts: switch to sneakers.");
   if (jacket?.id === "072" && bottom?.colorFamily === "navy") tip("A navy blazer with navy pants looks like a mismatched suit. Try gray, charcoal, olive or tobacco.");
   if (occ === "dressy" && !jacket && top) tip("Dressy events usually call for a jacket.");
@@ -338,7 +342,7 @@ function checks(b = state.build) {
   if (hasCore(I) && b.temp != null) {
     const T = b.temp, W = warmthOf(b), c = comfort(T, occ);
     if (W < c.lo) {
-      const fix = !I.mid && T < 68 && !isWarm(bottom) ? "add a sweater" : !I.outer && T < 65 ? "add outerwear" : isWarm(bottom) ? "swap the shorts for pants" : isWarm(top) ? "swap to long sleeves" : I.outer ? "go with a heavier coat" : "add a layer";
+      const fix = (suit || occ === "dressy") && !I.outer ? "add the overcoat" : (suit || occ === "dressy") ? "layer a merino crewneck under the jacket, or wear a heavier suit" : !I.mid && T < 68 && !isWarm(bottom) ? "add a sweater" : !I.outer && T < 65 ? "add outerwear" : isWarm(bottom) ? "swap the shorts for pants" : isWarm(top) ? "swap to long sleeves" : I.outer ? "go with a heavier coat" : "add a layer";
       (c.lo - W > 2.5 ? warn : tip)(`Too cold for ${T}°F: ${fix}.`);
     } else if (W > c.hi) {
       const layers = [I.outer, I.mid, !suit && I.jacket].filter(Boolean).sort((a, z) => (z.warmth || 0) - (a.warmth || 0));
@@ -440,7 +444,7 @@ function generate(occ, kept, T = 65, season = null, wx = "clear") {
   if (!has("mid")) {
     delete it.mid;
     const midP = T < 45 ? .9 : T < 60 ? .7 : T < 68 ? .3 : 0;
-    if (!suit && occ !== "dressy" && !isWarm(get("top")) && !isWarm(bottom) && chance(midP)) {
+    if (!suit && (occ !== "dressy" || T < 50) && !isWarm(get("top")) && !isWarm(bottom) && chance(midP)) {
       let mids = pool("mid");
       if (jacket) mids = mids.filter(m => m.kind !== "hoodie");
       it.mid = rnd(mids)?.id; if (!it.mid) delete it.mid;
@@ -456,13 +460,13 @@ function generate(occ, kept, T = 65, season = null, wx = "clear") {
       outs = outs.filter(o => cur + o.warmth <= hiW + 1);
       outs.sort((a, z) => Math.abs(a.warmth - need) - Math.abs(z.warmth - need));
       if (outs.length) it.outer = rnd(outs.slice(0, 2)).id;
-    } else if (T < 65 && need > 1) {
+    } else if ((T < 65 && need > 1) || wx === "snow") {
       let outs = ITEMS.filter(i => i.slot === "outer" && (fits(i) || (i.id === "070" && (!season || i.seasons.includes(season)))));
       if (jacket) outs = outs.filter(o => o.id === "070");
       if (isWarm(get("top")) || isWarm(bottom)) outs = outs.filter(o => !COLD_OUTER.has(o.id) && o.id !== "062");
       outs = outs.filter(o => o.id !== "067" || chance(.15));
       const cur = warmthOf({items: it}), hiW = comfort(T, occ).hi;
-      outs = outs.filter(o => cur + o.warmth <= hiW + .5);
+      outs = outs.filter(o => cur + o.warmth <= hiW);
       outs.sort((a, z) => Math.abs(a.warmth - need) - Math.abs(z.warmth - need));
       const close = outs.filter(o => Math.abs(o.warmth - need) <= Math.abs((outs[0]?.warmth ?? 0) - need) + 1.5);
       if (close.length) it.outer = rnd(close).id;
@@ -536,7 +540,7 @@ function surprise(anything = false) {
     try { items = generate(b.occ, kept, b.temp, b.season, b.weather); } catch (e) { continue; }
     const cand = {occ: b.occ, temp: b.temp, season: b.season, weather: b.weather, items};
     const res = checks(cand);
-    const score = res.filter(r => r[0] === "warn").length * 100 + res.filter(r => r[0] === "tip").length * 8 + colorPenalty(cand) + Math.abs(warmthOf(cand) - c.ideal) * 1.5 + Math.random() * 2;
+    const score = res.filter(r => r[0] === "warn").length * 100 + res.filter(r => r[0] === "tip").length * 8 + colorPenalty(cand) + Math.abs(warmthOf(cand) - c.ideal) * 3 + Math.random() * 2;
     if (JSON.stringify(items) === lastKey) continue;
     if (score < bestScore - 4) { bestScore = score; best = [items]; }
     else if (score < bestScore + 4) best.push(items);
@@ -584,7 +588,7 @@ async function loadWeather(loc) {
     await loadClimate(loc);
     if (!state.tempTouched) state.build.temp = clampT(state.wx.avg);
   } catch (e) {
-    state.wx = {error: true, name: loc.q || loc.name};
+    state.wx = {error: e.message === "not found" ? "notfound" : "network", name: loc.q || loc.name};
   }
   if (!$("#view-build").hidden) renderBuilder(); else renderWx();
 }
@@ -617,7 +621,8 @@ function renderWx() {
   if (document.activeElement !== inp) inp.value = w?.name || getLoc().name || getLoc().q;
   if (!w) { el.textContent = ""; return; }
   if (w.loading) { el.textContent = `Getting today's weather for ${w.name}…`; return; }
-  if (w.error) { el.textContent = `Couldn't find weather for "${w.name}". Try "City, ST".`; return; }
+  if (w.error === "notfound") { el.textContent = `Couldn't find "${w.name}". Try "City, ST".`; return; }
+  if (w.error) { el.textContent = `Weather isn't available right now. Set the temperature yourself.`; return; }
   const t = state.build.temp, sea = state.build.season, c = state.climate?.[sea];
   const today = sea === seasonNow() ? `Today in ${esc(w.name)}: ${w.cond}, high ${w.hi}°, low ${w.lo}°, avg ${w.avg}°F` +
     (t !== clampT(w.avg) ? ` · <button type="button" id="useAvg">Use ${clampT(w.avg)}°F</button>` : "") : "";
@@ -802,7 +807,8 @@ function bind() {
       const data = JSON.parse(await f.text());
       if (!Array.isArray(data)) throw 0;
       const ids = new Set(outfits.map(o => o.id));
-      const add = data.filter(o => o && o.items && !ids.has(o.id));
+      const add = data.filter(o => o && typeof o === "object" && o.items && typeof o.items === "object" && !Array.isArray(o.items) && !ids.has(o.id))
+        .map(o => ({...o, id: String(o.id || `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`), name: String(o.name || "Untitled outfit"), occ: LEVEL[o.occ] !== undefined ? o.occ : "casual"}));
       outfits = [...add, ...outfits]; persist(); renderOutfits(); toast(`Imported ${add.length} outfit${add.length === 1 ? "" : "s"}`);
     } catch (err) { toast("That file isn't an outfits export"); }
     e.target.value = "";
@@ -814,6 +820,17 @@ Promise.all([fetch(`data/wardrobe.json?v=${VERSION}`).then(r => r.json()), fetch
   .then(([w, seed]) => {
     ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i);
     outfits = loadOutfits(seed);
+    const bySeed = Object.fromEntries(seed.map(o => [o.id, o]));
+    let changed = false;
+    outfits = outfits.map(o => {
+      const sd = bySeed[o.id];
+      if (!sd) return o;
+      const add = {};
+      for (const k of ["temp", "season", "weather"]) if (o[k] == null && sd[k] != null) add[k] = sd[k];
+      if (Object.keys(add).length) { changed = true; return {...o, ...add}; }
+      return o;
+    });
+    if (changed) persist();
     bind(); route();
     loadWeather({...getLoc()});
   })
