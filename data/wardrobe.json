@@ -1441,7 +1441,7 @@
    "formality": [
     "casual"
    ],
-   "photo": "images/061.webp",
+   "photo": "images/061.jpg",
    "source": "https://www.jcrew.com/plp/mens/features/wallace-and-barnes",
    "warmth": 3.5,
    "seasons": [
@@ -1534,7 +1534,7 @@
    ],
    "kind": "hoodie",
    "accent": true,
-   "photo": "images/065.webp",
+   "photo": "images/065.jpg",
    "source": "https://www.lulufanatics.com/item/68170/lululemon-city-sweat-pullover-hoodie-gold-spice",
    "warmth": 3.5,
    "seasons": [
@@ -1658,7 +1658,7 @@
     "dressy"
    ],
    "note": "90% wool / 10% cashmere",
-   "photo": "images/070.webp",
+   "photo": "images/070.jpg",
    "warmth": 7,
    "seasons": [
     "spring",
@@ -1680,7 +1680,7 @@
     "casual"
    ],
    "note": "Below-20° use",
-   "photo": "images/071.webp",
+   "photo": "images/071.jpg",
    "source": "https://www.uniqlo.com/us/en/products/E459679-000/00?colorDisplayCode=09&sizeDisplayCode=001",
    "warmth": 10,
    "seasons": [
@@ -2353,7 +2353,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "100",
@@ -2378,7 +2379,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "101",
@@ -2403,7 +2405,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "102",
@@ -2428,7 +2431,8 @@
     "summer",
     "fall",
     "winter"
-   ]
+   ],
+   "removed": true
   },
   {
    "id": "103",
