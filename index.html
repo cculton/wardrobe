@@ -60,6 +60,15 @@
             </div>
           </div>
           <div class="cond">
+            <span class="cond-lab">Season</span>
+            <div class="seg small" id="season" role="group" aria-label="Season">
+              <button data-season="spring">Spring</button>
+              <button data-season="summer">Summer</button>
+              <button data-season="fall">Fall</button>
+              <button data-season="winter">Winter</button>
+            </div>
+          </div>
+          <div class="cond">
             <span class="cond-lab">Location</span>
             <form class="loc" id="locForm" autocomplete="off">
               <input id="locInput" placeholder="City, ST" aria-label="Location">
@@ -89,7 +98,7 @@
       <aside class="picker">
         <div class="picker-head">
           <h2 id="pickerTitle">Pick a slot</h2>
-          <label class="toggle"><input type="checkbox" id="fitOccasion" checked> Fits occasion</label>
+          <label class="toggle"><input type="checkbox" id="fitOccasion" checked> Fits occasion &amp; season</label>
           <button class="sheet-close" id="closePicker" aria-label="Close picker">Done</button>
         </div>
         <div class="picker-grid" id="pickerGrid"></div>

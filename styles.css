@@ -199,3 +199,4 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .meter-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:5px}
 .ocard .temp{font-weight:600;color:var(--ink-2)}
 @media (max-width:640px){.conditions{grid-template-columns:1fr;gap:6px}.wx{grid-column:1;margin-top:0}.cond-lab{margin-top:6px}}
+.tag.season{background:#efe7d6;color:#6a5321}

@@ -23,6 +23,15 @@ const SLOTS = [
 const FLOW = ["top","bottom","shoes","belt"];
 const LEVEL = {casual:0, work:1, dressy:2};
 const LS_KEY = "wardrobe.outfits.v1";
+const SEASONS = ["spring","summer","fall","winter"];
+const seasonNow = (d = new Date()) => ["winter","winter","spring","spring","spring","summer","summer","summer","fall","fall","fall","winter"][d.getMonth()];
+const cap = w => w[0].toUpperCase() + w.slice(1);
+const PALETTE = {
+  fall:   {fit: ["brown","tan","olive","burgundy","green","gold","charcoal","navy","white","lightblue","gray","blue"], anti: ["salmon","coral"], feel: "earthy"},
+  winter: {fit: ["charcoal","navy","black","gray","burgundy","green","brown","white","olive","tan"], anti: ["salmon","coral"], feel: "dark and rich"},
+  spring: {fit: ["lightblue","white","tan","gray","salmon","coral","navy","olive","green","blue","brown"], anti: [], feel: "light and fresh"},
+  summer: {fit: ["white","lightblue","navy","tan","salmon","coral","gray","blue","olive","green"], anti: [], feel: "light and airy"},
+};
 const LOC_KEY = "wardrobe.location.v1";
 const DEFAULT_LOC = {q: "Raleigh, NC"};
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia"};
@@ -30,7 +39,7 @@ const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"Californ
 let ITEMS = [], BY_ID = {}, outfits = [];
 const state = {
   group: "All", use: "all", q: "",
-  build: {name:"", occ:"casual", temp:65, items:{}, editingId:null},
+  build: {name:"", occ:"casual", temp:65, season: seasonNow(), items:{}, editingId:null},
   tempTouched: false, wx: null,
   active: "top", outfitOcc: "all",
 };
@@ -119,7 +128,7 @@ function openItem(id) {
       <dl class="kv"><dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
         <dt>Outfits</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any outfit yet"}</dd></dl>
-      <div class="tags">${it.formality.map(f => `<span class="tag">${f[0].toUpperCase() + f.slice(1)}</span>`).join("")}</div>
+      <div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
       ${it.photoStatus === "needs review" ? `<div class="note"><b>Photo to verify:</b> ${esc(it.photoNote)}</div>` : ""}
       ${it.photoStatus === "missing" ? `<div class="note">No reference photo found yet.</div>` : ""}
@@ -158,6 +167,7 @@ function renderBuilder() {
   const b = state.build;
   $("#outfitName").value = b.name;
   $$("#occasion button").forEach(x => x.classList.toggle("on", x.dataset.occ === b.occ));
+  $$("#season button").forEach(x => x.classList.toggle("on", x.dataset.season === b.season));
   $("#tempRange").value = b.temp; $("#tempOut").textContent = `${b.temp}°F`;
   renderWx();
   $("#saveOutfit").textContent = b.editingId ? "Update outfit" : "Save outfit";
@@ -187,10 +197,11 @@ function renderPicker() {
   $("#pickerTitle").textContent = s ? s.label : "Pick a slot";
   if (!s) { $("#pickerGrid").innerHTML = ""; return; }
   const fit = $("#fitOccasion").checked, occ = state.build.occ;
-  const list = ITEMS.filter(i => s.accept.includes(i.slot) && (!fit || i.formality.includes(occ)));
+  const sea = state.build.season;
+  const list = ITEMS.filter(i => s.accept.includes(i.slot) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea)))));
   const cur = [state.build.items[s.key]].flat();
   $("#pickerGrid").innerHTML = list.length ? list.map(i => cardHTML(i, cur.includes(i.id) ? "sel" : "")).join("")
-    : `<p class="picker-hint">Nothing in this slot fits a ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
+    : `<p class="picker-hint">Nothing in this slot fits a ${sea} ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
 }
 
 /* ---------- temperature ---------- */
@@ -274,6 +285,25 @@ function checks(b = state.build) {
   if (top && bottom && top.colorFamily === bottom.colorFamily && !["white"].includes(top.colorFamily) && !suit)
     tip(`${top.color} top with ${bottom.color.toLowerCase()} pants is very tonal. That can work, but more contrast usually reads cleaner.`);
 
+  // season vibe
+  const season = b.season;
+  if (season) {
+    const off = all.filter(i => i.seasons && !i.seasons.includes(season));
+    const hard = off.filter(i => (season === "summer" && (i.warmth || 0) >= 5) || (season === "winter" && (isWarm(i) || ["034","035","040","079"].includes(i.id))));
+    for (const i of off) (hard.includes(i) ? warn : tip)(`<b>${esc(shortName(i))}</b> is a ${i.seasons.map(cap).join("/")} piece, not ${season}.`);
+    const clothes = [I.outer, I.jacket, I.mid, top, bottom].filter(Boolean);
+    if (clothes.length >= 2) {
+      const P = PALETTE[season];
+      const antis = clothes.filter(i => P.anti.includes(i.colorFamily));
+      if (antis.length) tip(`${antis.map(a => a.color).join(", ")} reads spring/summer. For ${season}, go deeper: burgundy, olive, brown or navy.`);
+      const dark = clothes.filter(i => ["black","charcoal","brown"].includes(i.colorFamily)).length;
+      if (season === "summer" && dark >= 2 && dark === clothes.length) tip("All dark colors read heavy for summer. Swap one piece for white, light blue or tan.");
+      if (season === "spring" && dark === clothes.length && clothes.length >= 2) tip("All dark colors read wintry. Lighten one piece for spring.");
+      if (season === "winter" && clothes.every(i => ["white","lightblue","tan","salmon","coral"].includes(i.colorFamily))) tip("All light colors read summery. Anchor it with charcoal, navy or a darker layer.");
+      const fit = clothes.filter(i => P.fit.includes(i.colorFamily)).length / clothes.length;
+      if (!off.length && !antis.length && fit >= .75 && !out.some(([l]) => l !== "good")) good(`Feels like ${season}: ${P.feel}.`);
+    }
+  }
   // temperature
   if (hasCore(I) && b.temp != null) {
     const T = b.temp, W = warmthOf(b), c = comfort(T, occ);
@@ -305,8 +335,8 @@ const COLD_OUTER = new Set(["068","069","070","071"]);
 const isWarm = i => i && (i.kind === "ss" || i.kind === "shorts");
 const NEUTRAL = new Set(["navy","gray","charcoal","white","black","tan","olive","brown","lightblue","blue","silver"]);
 
-function generate(occ, kept, T = 65) {
-  const fits = i => i.formality.includes(occ);
+function generate(occ, kept, T = 65, season = null) {
+  const fits = i => i.formality.includes(occ) && (!season || !i.seasons || i.seasons.includes(season));
   const pool = slot => ITEMS.filter(i => i.slot === slot && fits(i));
   const it = {...kept};
   const get = k => BY_ID[it[k]];
@@ -388,10 +418,12 @@ function generate(occ, kept, T = 65) {
     delete it.outer;
     const need = comfort(T, occ).ideal - warmthOf({items: it});
     if (T < 65 && need > 1) {
-      let outs = ITEMS.filter(i => i.slot === "outer" && (fits(i) || i.id === "070"));
+      let outs = ITEMS.filter(i => i.slot === "outer" && (fits(i) || (i.id === "070" && (!season || i.seasons.includes(season)))));
       if (jacket) outs = outs.filter(o => o.id === "070");
       if (isWarm(get("top")) || isWarm(bottom)) outs = outs.filter(o => !COLD_OUTER.has(o.id) && o.id !== "062");
       outs = outs.filter(o => o.id !== "067" || chance(.15));
+      const cur = warmthOf({items: it}), hiW = comfort(T, occ).hi;
+      outs = outs.filter(o => cur + o.warmth <= hiW + .5);
       outs.sort((a, z) => Math.abs(a.warmth - need) - Math.abs(z.warmth - need));
       const close = outs.filter(o => Math.abs(o.warmth - need) <= Math.abs((outs[0]?.warmth ?? 0) - need) + 1.5);
       if (close.length) it.outer = rnd(close).id;
@@ -452,8 +484,8 @@ function surprise() {
   const c = comfort(b.temp, b.occ);
   for (let n = 0; n < 260; n++) {
     let items;
-    try { items = generate(b.occ, kept, b.temp); } catch (e) { continue; }
-    const cand = {occ: b.occ, temp: b.temp, items};
+    try { items = generate(b.occ, kept, b.temp, b.season); } catch (e) { continue; }
+    const cand = {occ: b.occ, temp: b.temp, season: b.season, items};
     const res = checks(cand);
     const score = res.filter(r => r[0] === "warn").length * 100 + res.filter(r => r[0] === "tip").length * 8 + colorPenalty(cand) + Math.abs(warmthOf(cand) - c.ideal) * 1.5 + Math.random() * 2;
     if (JSON.stringify(items) === lastKey) continue;
@@ -463,7 +495,7 @@ function surprise() {
   if (!best.length) return toast("Couldn't find a combo. Try removing a piece.");
   const items = rnd(best);
   const keptKeys = Object.keys(kept);
-  state.build = {name: "", occ: b.occ, temp: b.temp, items, editingId: null, auto: Object.keys(items).filter(k => !keptKeys.includes(k))};
+  state.build = {name: "", occ: b.occ, temp: b.temp, season: b.season, items, editingId: null, auto: Object.keys(items).filter(k => !keptKeys.includes(k))};
   state.active = "top";
   renderBuilder();
   const keptNames = keptKeys.map(k => [kept[k]].flat().map(id => shortName(BY_ID[id]))).flat();
@@ -523,6 +555,7 @@ function toQuery(o) {
   if (o.name) p.set("n", o.name);
   p.set("o", o.occ);
   if (o.temp != null) p.set("t", o.temp);
+  if (o.season) p.set("s", o.season);
   p.set("i", Object.entries(o.items).map(([k, v]) => `${k}.${[v].flat().join("-")}`).join(","));
   return p.toString();
 }
@@ -536,12 +569,12 @@ function loadFromQuery(p) {
   });
   const t = parseInt(p.get("t"), 10);
   if (!isNaN(t)) state.tempTouched = true;
-  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", temp: isNaN(t) ? state.build.temp : clampT(t), items, editingId: null, auto: Object.keys(items)};
+  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", temp: isNaN(t) ? state.build.temp : clampT(t), season: SEASONS.includes(p.get("s")) ? p.get("s") : state.build.season, items, editingId: null, auto: Object.keys(items)};
   state.active = nextEmpty(items) || "top";
 }
 function editOutfit(o, copy = false) {
   if (o.temp != null) state.tempTouched = true;
-  state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, temp: o.temp ?? state.build.temp, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id, auto: Object.keys(o.items)};
+  state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, temp: o.temp ?? state.build.temp, season: o.season || state.build.season, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id, auto: Object.keys(o.items)};
   state.active = nextEmpty(o.items) || "top";
   location.hash = "#build";
 }
@@ -567,7 +600,7 @@ function renderOutfits() {
     while (pics.length < 3 || (pics.length > 3 && pics.length < 6)) pics.push(null);
     return `<article class="ocard" data-oid="${o.id}">
       <div class="collage">${pics.map(p => `<div>${p ? img(p) : ""}</div>`).join("")}</div>
-      <div class="ocard-body"><div class="meta" style="padding:0"><div class="brand">${esc(o.occ)}${o.temp != null ? ` · ${o.temp}°F` : ""}</div></div>
+      <div class="ocard-body"><div class="meta" style="padding:0"><div class="brand">${esc(o.occ)}${o.season ? ` · ${o.season}` : ""}${o.temp != null ? ` · ${o.temp}°F` : ""}</div></div>
         <h3>${esc(o.name || "Untitled outfit")}</h3>
         <div class="list">${pieces.map(p => esc(shortName(p))).join(" · ")}</div>
         <div class="ocard-actions">
@@ -617,6 +650,7 @@ function bind() {
   $("#closePicker").addEventListener("click", () => sheet(false));
   $("#sheetScrim").addEventListener("click", () => sheet(false));
   $("#fitOccasion").addEventListener("change", renderPicker);
+  $("#season").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.build.season = b.dataset.season; renderBuilder(); } });
   $("#occasion").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.build.occ = b.dataset.occ; renderBuilder(); } });
   $("#outfitName").addEventListener("input", e => state.build.name = e.target.value);
   $("#surprise").addEventListener("click", surprise);
@@ -638,12 +672,12 @@ function bind() {
       p => { state.tempTouched = false; loadWeather({q: "My location", name: "your location", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3)}); },
       () => toast("Location permission was denied"), {timeout: 10000, maximumAge: 600000});
   });
-  $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, temp: state.build.temp, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
+  $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, temp: state.build.temp, season: state.build.season, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
   $("#shareOutfit").addEventListener("click", () => copyLink(state.build));
   $("#saveOutfit").addEventListener("click", () => {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");
-    const rec = {id: b.editingId || `o${Date.now().toString(36)}`, name: b.name.trim() || "Untitled outfit", occ: b.occ, temp: b.temp, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
+    const rec = {id: b.editingId || `o${Date.now().toString(36)}`, name: b.name.trim() || "Untitled outfit", occ: b.occ, temp: b.temp, season: b.season, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
     const i = outfits.findIndex(o => o.id === rec.id);
     if (i >= 0) outfits[i] = rec; else outfits.unshift(rec);
     b.editingId = rec.id; persist(); renderBuilder(); toast(i >= 0 ? "Outfit updated" : "Outfit saved");
