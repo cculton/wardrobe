@@ -90,7 +90,8 @@ Any other field fails validation. To add a new field, update this file, `OPTIONA
 
 | What it is | group | slot | sub (reuse these) | kind | warmth |
 |---|---|---|---|---|---|
-| T-shirt | Shirts | top | T-Shirts | tee | 1 |
+| T-shirt | Shirts | top | Short-Sleeve Tees | tee | 1 |
+| Long-sleeve tee | Shirts | top | Long-Sleeve Tees | tee | 1.3 |
 | Polo | Shirts | top | Polos | polo | 1 |
 | Dress shirt | Shirts | top | Dress Shirts | dress | 1.5 |
 | Oxford button-down | Shirts | top | Long-Sleeve Casual | ocbd | 1.6 |

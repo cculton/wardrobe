@@ -132,9 +132,10 @@ function sortItems(list, by = state.sort) {
   });
   return list;
 }
-// Subgroups follow the order each sub first appears in the inventory.
+// Subgroups: known subsections in this order, any others after them in inventory order.
+const SUB_ORDER = ["Short-Sleeve Tees", "Long-Sleeve Tees", "Polos", "Short-Sleeve Casual", "Long-Sleeve Casual", "Dress Shirts"];
 function subgroups(list) {
-  const order = []; ITEMS.forEach(i => { if (!order.includes(i.sub)) order.push(i.sub); });
+  const order = [...SUB_ORDER]; ITEMS.forEach(i => { if (!order.includes(i.sub)) order.push(i.sub); });
   const map = new Map(); list.forEach(i => { if (!map.has(i.sub)) map.set(i.sub, []); map.get(i.sub).push(i); });
   return [...map.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
 }
@@ -261,7 +262,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "24";
+const VERSION = "25";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);

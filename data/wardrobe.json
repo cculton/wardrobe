@@ -359,7 +359,7 @@
   {
    "id": "014",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Uniqlo",
    "name": "Supima cotton tee",
    "color": "Red / maroon",
@@ -385,7 +385,7 @@
   {
    "id": "015",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Uniqlo",
    "name": "Supima cotton tee",
    "color": "Dark green",
@@ -410,7 +410,7 @@
   {
    "id": "016",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Uniqlo",
    "name": "Supima cotton tee",
    "color": "Gray",
@@ -435,7 +435,7 @@
   {
    "id": "017",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Crew tee",
    "color": "White",
@@ -460,7 +460,7 @@
   {
    "id": "018",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Crew tee",
    "color": "Black",
@@ -485,7 +485,7 @@
   {
    "id": "019",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Crew tee",
    "color": "Navy",
@@ -510,7 +510,7 @@
   {
    "id": "020",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Crew tee",
    "color": "Faded olive",
@@ -535,7 +535,7 @@
   {
    "id": "021",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Crew tee",
    "color": "Charcoal",
@@ -2538,14 +2538,14 @@
   },
   {
    "id": "103",
-   "group": "Shirts",
-   "sub": "T-Shirts",
+   "group": "Sweaters",
+   "sub": "Crewnecks",
    "brand": "J.Crew",
    "name": "Long-sleeve macropiqué cotton T-shirt",
    "color": "Navy",
    "colorFamily": "navy",
    "size": "M",
-   "slot": "top",
+   "slot": "mid",
    "formality": [
     "casual",
     "work"
@@ -2555,8 +2555,7 @@
     "fall",
     "winter"
    ],
-   "warmth": 2,
-   "kind": "tee",
+   "warmth": 2.5,
    "photo": "images/103.jpg",
    "added": "2026-12-12",
    "hex": "#25252e"
@@ -2745,7 +2744,7 @@
   {
    "id": "111",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Long-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Long-sleeve crew tee",
    "color": "Light heathered blue-gray",
@@ -2770,7 +2769,7 @@
   {
    "id": "112",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Long-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Long-sleeve crew tee",
    "color": "Espresso brown",
@@ -2795,7 +2794,7 @@
   {
    "id": "113",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Long-Sleeve Tees",
    "brand": "Fresh Clean Threads",
    "name": "Long-sleeve crew tee",
    "color": "Black",
@@ -2820,7 +2819,7 @@
   {
    "id": "114",
    "group": "Shirts",
-   "sub": "T-Shirts",
+   "sub": "Short-Sleeve Tees",
    "brand": "Tailored Athlete",
    "name": "Crew tee",
    "color": "Dark sage green",
