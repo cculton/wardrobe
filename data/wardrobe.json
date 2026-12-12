@@ -2480,6 +2480,35 @@
    "kind": "chino",
    "photo": "images/104.webp",
    "added": "2026-12-12"
+  },
+  {
+   "id": "105",
+   "group": "Footwear",
+   "sub": "Boots",
+   "brand": "",
+   "name": "Duck boots",
+   "color": "Tan leather, black rubber",
+   "colorFamily": "tan",
+   "size": "",
+   "slot": "shoes",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0.5,
+   "kind": "boot",
+   "leather": "brown",
+   "tone": 1,
+   "weatherproof": [
+    "rain",
+    "snow"
+   ],
+   "photo": "images/105.webp",
+   "added": "2026-12-12"
   }
  ]
 }
