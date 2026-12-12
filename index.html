@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <header class="masthead">
@@ -28,7 +28,7 @@
   <!-- CLOSET -->
   <section id="view-closet" class="view" hidden>
     <div class="intro intro-row">
-      <div><h1>The closet</h1><p class="stats" id="stats"></p></div>
+      <div><h1>The closet</h1><p class="stats" id="stats"></p><p class="sync" id="syncStatus"></p></div>
       <div class="intro-actions">
         <button class="btn ghost" id="exportChanges" hidden>Export my changes</button>
         <button class="btn primary" id="addPiece">+ Add a piece</button>
@@ -135,11 +135,29 @@
 </main>
 
 <dialog id="itemDialog" class="sheet"></dialog>
+<dialog id="ghDialog" class="sheet form-sheet">
+  <form id="ghForm" novalidate autocomplete="off">
+    <button type="button" class="close-x" data-close aria-label="Close">×</button>
+    <h2>Connect GitHub</h2>
+    <p class="form-sub">Lets this browser save added and removed pieces straight to your site, so every device sees them.</p>
+    <ol class="steps">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+      <li>Name it "Wardrobe site" and choose an expiration.</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>cculton/wardrobe</b>.</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+      <li>Generate it, copy it, and paste it below.</li>
+    </ol>
+    <label class="f full">Token <input id="ghToken" type="password" placeholder="github_pat_…" spellcheck="false"></label>
+    <p class="form-sub small">The token is stored only in this browser and can only touch the wardrobe repo. Do this once on each device you add pieces from.</p>
+    <p class="form-err" id="ghErr"></p>
+    <div class="sheet-actions"><button type="submit" class="btn primary">Connect</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="addDialog" class="sheet form-sheet">
   <form id="addForm" method="dialog" novalidate>
     <button type="button" class="close-x" data-close aria-label="Close">×</button>
     <h2>Add a piece</h2>
-    <p class="form-sub">Saved in this browser right away.</p>
+    <p class="form-sub">Fill in what you know. Category sets the rest.</p>
     <div class="form-grid">
       <label class="f full">Category
         <select name="cat" required></select>
@@ -184,6 +202,6 @@
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

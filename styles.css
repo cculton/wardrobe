@@ -224,3 +224,13 @@ fieldset.f legend{width:100%;padding:0;margin-bottom:6px}
 .form-err{color:var(--warn);font-size:14px;min-height:20px;margin:12px 0 4px}
 .tag.custom{background:#e5e9f2;color:#2d4370}
 @media (max-width:640px){.form-grid{grid-template-columns:1fr}.form-sheet form{padding:20px}}
+
+.sync{margin:6px 0 0;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sync button{border:0;background:none;padding:0;color:var(--accent);font-weight:600;cursor:pointer;font-size:13px;text-decoration:underline}
+.sync .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--ink-3)}
+.sync .dot.on{background:#4f8a3c}.sync .dot.busy{background:#c58c2e;animation:pulse 1s infinite}.sync .dot.err{background:var(--warn)}
+@keyframes pulse{50%{opacity:.3}}
+.steps{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.7}
+.steps a{color:var(--accent);font-weight:600}
+.form-sub.small{font-size:12.5px;margin:8px 0 0}
+.btn:disabled{opacity:.6;cursor:default}

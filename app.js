@@ -37,9 +37,11 @@ const DEFAULT_LOC = {q: "Raleigh, NC"};
 const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia"};
 
 let ITEMS = [], BY_ID = {}, outfits = [];
-const REMOVED_KEY = "wardrobe.removed.v1";
-let removed = new Set();
-try { removed = new Set(JSON.parse(localStorage.getItem(REMOVED_KEY)) || []); } catch (e) {}
+const REMOVED_KEY = "wardrobe.removed.v1";   // legacy: list of ids removed on this device only
+const PENDING_RM_KEY = "wardrobe.pendingRemoved.v1"; // id -> true/false changes not yet saved to GitHub
+let removed = new Set(), pendingRm = {};
+try { pendingRm = JSON.parse(localStorage.getItem(PENDING_RM_KEY)) || {}; } catch (e) {}
+try { (JSON.parse(localStorage.getItem(REMOVED_KEY)) || []).forEach(id => { if (!(id in pendingRm)) pendingRm[id] = true; }); localStorage.removeItem(REMOVED_KEY); } catch (e) {}
 const live = () => ITEMS.filter(i => !removed.has(i.id));
 const CUSTOM_KEY = "wardrobe.custom.v1";
 let custom = [];
@@ -86,7 +88,97 @@ async function shrinkPhoto(file) {
     return out;
   } finally { URL.revokeObjectURL(url); }
 }
-function saveRemoved() { try { localStorage.setItem(REMOVED_KEY, JSON.stringify([...removed])); } catch (e) { toast("Couldn't save in this browser"); } }
+function savePending() { try { localStorage.setItem(PENDING_RM_KEY, JSON.stringify(pendingRm)); } catch (e) { toast("Couldn't save in this browser"); } }
+const pendingCount = () => custom.length + Object.keys(pendingRm).length;
+
+/* ---------- GitHub sync ---------- */
+const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};
+const GH_KEY = "wardrobe.gh.v1";
+let ghToken = null;
+try { ghToken = localStorage.getItem(GH_KEY) || null; } catch (e) {}
+async function ghApi(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path ? "/" + path : ""}`, {
+    ...opts, cache: "no-store",
+    headers: {Authorization: `Bearer ${ghToken}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? {"Content-Type": "application/json"} : {})},
+  });
+  if (!r.ok) { const e = new Error(`GitHub ${r.status}`); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const b64bytes = bytes => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const b64utf8 = str => b64bytes(new TextEncoder().encode(str));
+const utf8b64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function ghGetJSON(path) { const f = await ghApi(`contents/${path}?ref=${GH.branch}`); return {sha: f.sha, data: JSON.parse(utf8b64(f.content))}; }
+async function ghPut(path, b64, message, sha) {
+  const body = sha => JSON.stringify({message, content: b64, branch: GH.branch, ...(sha ? {sha} : {})});
+  try { return await ghApi(`contents/${path}`, {method: "PUT", body: body(sha)}); }
+  catch (e) {
+    if (e.status !== 422 || sha) throw e;            // file already exists: overwrite it
+    const cur = await ghApi(`contents/${path}?ref=${GH.branch}`);
+    return ghApi(`contents/${path}`, {method: "PUT", body: body(cur.sha)});
+  }
+}
+async function updateWardrobe(mutate, message) {
+  for (let a = 0; ; a++) {
+    const {sha, data} = await ghGetJSON("data/wardrobe.json");
+    mutate(data); data.updated = new Date().toISOString().slice(0, 10);
+    try { return await ghPut("data/wardrobe.json", b64utf8(JSON.stringify(data, null, 1) + "\n"), message, sha); }
+    catch (e) { if (![409, 422].includes(e.status) || a >= 2) throw e; }
+  }
+}
+async function syncAdd(it) {
+  const rec = {...it}; delete rec.custom;
+  if (it.photo?.startsWith("data:")) {
+    const [meta, b64] = it.photo.split(",");
+    const path = `images/${it.id}.${meta.includes("webp") ? "webp" : meta.includes("png") ? "png" : "jpg"}`;
+    await ghPut(path, b64, `Add photo: ${title(it)}`);
+    rec.photo = path;
+  }
+  rec.added = new Date().toISOString().slice(0, 10);
+  await updateWardrobe(d => { if (!d.items.some(x => x.id === rec.id)) d.items.push(rec); }, `Add ${title(it)}`);
+}
+async function syncRemoved(id, val) {
+  await updateWardrobe(d => { const x = d.items.find(i => i.id === id); if (x) { if (val) x.removed = true; else delete x.removed; } },
+    `${val ? "Remove" : "Restore"} ${BY_ID[id] ? title(BY_ID[id]) : id}`);
+}
+function ghFailed(e) {
+  if (e?.status === 401) return "GitHub rejected the token (expired or revoked). Reconnect to keep syncing.";
+  if (e?.status === 403 || e?.status === 404) return "The token can't write to the wardrobe repo. Check its permissions.";
+  return "Couldn't reach GitHub.";
+}
+async function setRemoved(id, val) {
+  if (val) removed.add(id); else removed.delete(id);
+  const bi = state.build.items;
+  if (val) for (const k of Object.keys(bi)) { if (Array.isArray(bi[k])) { bi[k] = bi[k].filter(x => x !== id); if (!bi[k].length) delete bi[k]; } else if (bi[k] === id) delete bi[k]; }
+  renderCloset();
+  const local = custom.find(c => c.id === id);
+  if (ghToken && !local) {
+    setSync("saving");
+    try { await syncRemoved(id, val); delete pendingRm[id]; savePending(); setSync("saved"); return true; }
+    catch (e) { pendingRm[id] = val; savePending(); setSync("error", ghFailed(e)); return false; }
+  }
+  if (local) { if (val) { custom = custom.filter(c => c.id !== id); saveCustom(); local._trashed = true; } else if (local._trashed) { delete local._trashed; custom.push(local); saveCustom(); } }
+  else { pendingRm[id] = val; savePending(); }
+  setSync();
+  return null;
+}
+async function pushPending() {
+  let n = 0;
+  for (const it of [...custom]) { await syncAdd(it); custom = custom.filter(c => c.id !== it.id); saveCustom(); n++; }
+  for (const [id, val] of Object.entries(pendingRm)) { await syncRemoved(id, val); delete pendingRm[id]; savePending(); n++; }
+  return n;
+}
+let syncState = {s: "idle"};
+function setSync(s = "idle", msg = "") { syncState = {s, msg}; renderSync(); }
+function renderSync() {
+  const el = $("#syncStatus"); if (!el) return;
+  const p = pendingCount();
+  const {s, msg} = syncState;
+  if (!ghToken) el.innerHTML = `<span class="dot off"></span>Changes save on this device only${p ? ` (${p} unsynced)` : ""} · <button type="button" data-gh="connect">Connect GitHub</button> to update the site`;
+  else if (s === "saving") el.innerHTML = `<span class="dot busy"></span>Saving to your site…`;
+  else if (s === "error") el.innerHTML = `<span class="dot err"></span>${esc(msg)}${p ? ` ${p} change${p > 1 ? "s" : ""} waiting.` : ""} <button type="button" data-gh="retry">Retry</button> · <button type="button" data-gh="connect">Reconnect</button>`;
+  else el.innerHTML = `<span class="dot on"></span>Saving to your site${s === "saved" ? ": saved. Other devices update in about a minute" : ""}${p ? ` · ${p} unsynced <button type="button" data-gh="retry">Sync now</button>` : ""} · <button type="button" data-gh="disconnect">Disconnect</button>`;
+  $("#exportChanges").hidden = !p;
+}
 const state = {
   group: "All", use: "all", q: "",
   build: {name:"", occ:"casual", temp:65, season: seasonNow(), weather: "clear", items:{}, editingId:null},
@@ -112,7 +204,7 @@ const shortName = it => it.slot === "watch" ? `${it.brand} ${it.name.replace(/ \
   : it.slot === "socks" ? `${it.color} socks`
   : (() => { const c = it.color.split(/[,/]/)[0].trim(); return it.name.toLowerCase().includes(c.toLowerCase()) ? it.name : `${c} ${it.name}`; })();
 function img(it, cls = "") {
-  return it.photo ? `<img src="${esc(it.photo)}" alt="${esc(title(it))}" loading="lazy" class="${cls}">`
+  return it.photo ? `<img src="${esc(it.photo)}" alt="${esc(title(it))}" loading="lazy" class="${cls}"${it.photo.startsWith("images/") ? ` onerror="if(!this.dataset.r){this.dataset.r=1;this.src='https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/'+this.getAttribute('src')}"` : ""}>`
                   : `<div class="ph">No photo yet</div>`;
 }
 function toast(msg, action, fn) {
@@ -148,7 +240,7 @@ function route() {
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
   live().forEach(i => i.formality.forEach(f => counts[f]++));
-  $("#exportChanges").hidden = !custom.length && !removed.size;
+  renderSync();
   $("#stats").textContent = `${live().length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy`;
 
   const q = state.q.trim().toLowerCase();
@@ -268,7 +360,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "13";
+const VERSION = "14";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -798,13 +890,50 @@ function bind() {
     const file = form.photo.files[0];
     it.photo = null;
     if (file) { try { it.photo = await shrinkPhoto(file); } catch (x) { return err.textContent = "Couldn't read that photo. Try a JPG or PNG."; } }
-    custom.push(it);
-    if (!saveCustom()) { custom.pop(); return err.textContent = "Browser storage is full. Try a smaller photo or none."; }
+    if (ghToken) {
+      const btn = $("[type=submit]", form); btn.disabled = true; btn.textContent = "Saving…"; setSync("saving");
+      try { await syncAdd(it); setSync("saved"); }
+      catch (x) {
+        custom.push(it);
+        if (!saveCustom()) { custom.pop(); btn.disabled = false; btn.textContent = "Add to wardrobe"; setSync("error", ghFailed(x)); return err.textContent = `${ghFailed(x)} And browser storage is full, so it couldn't be saved locally either.`; }
+        setSync("error", ghFailed(x));
+      }
+      btn.disabled = false; btn.textContent = "Add to wardrobe";
+    } else {
+      custom.push(it);
+      if (!saveCustom()) { custom.pop(); return err.textContent = "Browser storage is full. Try a smaller photo or none."; }
+    }
     ITEMS.push(it); BY_ID[it.id] = it;
-    addDlg.close(); state.group = "All"; renderCloset(); toast(`Added ${shortName(it)}`);
+    addDlg.close(); state.group = "All"; renderCloset(); renderSync(); toast(`Added ${shortName(it)}`);
+  });
+  const ghDlg = $("#ghDialog");
+  $("#syncStatus").addEventListener("click", async e => {
+    const a = e.target.closest("[data-gh]")?.dataset.gh; if (!a) return;
+    if (a === "connect") { $("#ghToken").value = ""; $("#ghErr").textContent = ""; ghDlg.showModal(); }
+    if (a === "disconnect") { ghToken = null; try { localStorage.removeItem(GH_KEY); } catch (x) {} setSync(); toast("Disconnected. Changes will stay on this device."); }
+    if (a === "retry") { setSync("saving"); try { const n = await pushPending(); setSync("saved"); toast(n ? `Synced ${n} change${n > 1 ? "s" : ""}` : "All synced"); } catch (x) { setSync("error", ghFailed(x)); } }
+  });
+  ghDlg.addEventListener("click", e => { if (e.target === ghDlg || e.target.closest("[data-close]")) ghDlg.close(); });
+  $("#ghForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const tok = $("#ghToken").value.trim(), err = $("#ghErr"), btn = $("[type=submit]", e.target);
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) return err.textContent = "That doesn't look like a GitHub token. It should start with github_pat_.";
+    const prev = ghToken; ghToken = tok; btn.disabled = true; btn.textContent = "Checking…";
+    try {
+      const repo = await ghApi("");
+      if (repo.permissions && !repo.permissions.push) throw Object.assign(new Error("no push"), {status: 403});
+      await ghApi(`contents/data/wardrobe.json?ref=${GH.branch}`);
+      try { localStorage.setItem(GH_KEY, tok); } catch (x) {}
+      ghDlg.close(); setSync("saving");
+      const n = await pushPending().catch(x => { setSync("error", ghFailed(x)); return -1; });
+      if (n >= 0) { setSync("saved"); toast(n ? `Connected. Synced ${n} change${n > 1 ? "s" : ""} to your site.` : "Connected. Changes now update your site."); }
+    } catch (x) {
+      ghToken = prev; err.textContent = x.status === 401 ? "GitHub didn't accept that token." : x.status === 403 || x.status === 404 ? "That token can't write to cculton/wardrobe. Give it Contents: Read and write on that repo." : "Couldn't reach GitHub. Try again.";
+    }
+    btn.disabled = false; btn.textContent = "Connect";
   });
   $("#exportChanges").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), added: custom, removed: [...removed].map(id => ({id, name: BY_ID[id] ? title(BY_ID[id]) : id}))}, null, 1)], {type: "application/json"});
+    const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), added: custom, removed: Object.entries(pendingRm).filter(([, v]) => v).map(([id]) => ({id, name: BY_ID[id] ? title(BY_ID[id]) : id})), restored: Object.entries(pendingRm).filter(([, v]) => !v).map(([id]) => id)}, null, 1)], {type: "application/json"});
     const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(blob), download: "wardrobe-changes.json"});
     a.click(); URL.revokeObjectURL(a.href);
   });
@@ -817,15 +946,13 @@ function bind() {
     const rm = e.target.closest("[data-remove]");
     if (rm) {
       if (!rm.dataset.armed) { rm.dataset.armed = 1; rm.textContent = "Confirm remove"; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.armed; rm.textContent = "Remove from wardrobe"; } }, 3000); return; }
-      const id = rm.dataset.remove; removed.add(id); saveRemoved();
-      const bi = state.build.items;
-      for (const k of Object.keys(bi)) { if (Array.isArray(bi[k])) { bi[k] = bi[k].filter(x => x !== id); if (!bi[k].length) delete bi[k]; } else if (bi[k] === id) delete bi[k]; }
-      dlg.close(); renderCloset();
-      toast(`Removed ${shortName(BY_ID[id])}`, "Undo", () => { removed.delete(id); saveRemoved(); renderCloset(); });
+      const id = rm.dataset.remove; dlg.close();
+      toast(`Removed ${shortName(BY_ID[id])}`, "Undo", () => setRemoved(id, false));
+      setRemoved(id, true);
       return;
     }
     const rs = e.target.closest("[data-restore]");
-    if (rs) { removed.delete(rs.dataset.restore); saveRemoved(); dlg.close(); renderCloset(); toast(`Restored ${shortName(BY_ID[rs.dataset.restore])}`); return; }
+    if (rs) { const id = rs.dataset.restore; dlg.close(); toast(`Restored ${shortName(BY_ID[id])}`); setRemoved(id, false); return; }
     const bb = e.target.closest("[data-build]");
     if (bb) {
       const it = BY_ID[bb.dataset.build];
@@ -933,9 +1060,21 @@ function bind() {
 }
 
 /* ---------- boot ---------- */
-Promise.all([fetch(`data/wardrobe.json?v=${VERSION}`).then(r => r.json()), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => [])])
+async function loadWardrobe() {
+  if (ghToken) {
+    try { return (await ghGetJSON("data/wardrobe.json")).data; }
+    catch (e) { syncState = {s: "error", msg: ghFailed(e)}; }
+  }
+  return fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
+}
+Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => [])])
   .then(([w, seed]) => {
-    ITEMS = [...w.items, ...custom.filter(c => c && c.id && c.slot)]; ITEMS.forEach(i => BY_ID[i.id] = i);
+    const known = new Set(w.items.map(i => i.id));
+    custom = custom.filter(c => c && c.id && c.slot && !known.has(c.id));
+    ITEMS = [...w.items, ...custom]; ITEMS.forEach(i => BY_ID[i.id] = i);
+    removed = new Set(w.items.filter(i => i.removed).map(i => i.id));
+    for (const [id, val] of Object.entries(pendingRm)) { if (!BY_ID[id] || !!val === removed.has(id)) { delete pendingRm[id]; continue; } if (val) removed.add(id); else removed.delete(id); }
+    savePending();
     outfits = loadOutfits(seed);
     const bySeed = Object.fromEntries(seed.map(o => [o.id, o]));
     let changed = false;
