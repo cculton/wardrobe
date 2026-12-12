@@ -2442,6 +2442,30 @@
     "fall",
     "winter"
    ]
+  },
+  {
+   "id": "103",
+   "group": "Shirts",
+   "sub": "T-Shirts",
+   "brand": "J.Crew",
+   "name": "Long-sleeve macropiqué cotton T-shirt",
+   "color": "Navy",
+   "colorFamily": "navy",
+   "size": "M",
+   "slot": "top",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 2,
+   "kind": "tee",
+   "photo": "images/103.webp",
+   "added": "2026-12-12"
   }
  ]
 }
