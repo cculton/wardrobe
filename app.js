@@ -69,9 +69,8 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 function usedIn(id) { return outfits.filter(o => Object.values(o.items).flat().includes(id)).length; }
 function itemsOf(o) { const r = {}; for (const [k, v] of Object.entries(o.items)) r[k] = Array.isArray(v) ? v.map(i => BY_ID[i]).filter(Boolean) : BY_ID[v]; return r; }
 function cardHTML(it, extra = "") {
-  const flag = it.photoStatus === "needs review" ? `<span class="flag" title="${esc(it.photoNote || "")}">Verify photo</span>` : "";
   return `<button class="card ${extra}" data-id="${it.id}">
-    <div class="thumb">${img(it)}${flag}</div>
+    <div class="thumb">${img(it)}</div>
     <div class="meta"><div class="brand">${esc(it.brand || it.sub)}</div><div class="nm">${esc(it.name)}</div>
     <div class="cl">${sw(it)}${esc(it.color)}${it.size ? ` · ${esc(it.size)}` : ""}</div></div></button>`;
 }
@@ -131,8 +130,7 @@ function openItem(id) {
         <dt>Outfits</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any outfit yet"}</dd></dl>
       <div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
-      ${it.photoStatus === "needs review" ? `<div class="note"><b>Photo to verify:</b> ${esc(it.photoNote)}</div>` : ""}
-      ${it.photoStatus === "missing" ? `<div class="note">No reference photo found yet.</div>` : ""}
+      ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
       <div class="sheet-actions">
         <button class="btn primary" data-build="${it.id}">Build with this</button>
         ${it.source ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener">Photo source ↗</a>` : ""}
@@ -209,7 +207,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "10";
+const VERSION = "11";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
