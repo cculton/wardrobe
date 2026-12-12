@@ -1561,12 +1561,13 @@
    ],
    "kind": "hoodie",
    "logo": true,
-   "photo": null,
+   "photo": "images/066.webp",
    "warmth": 3.5,
    "seasons": [
     "fall",
     "winter"
-   ]
+   ],
+   "source": "https://www.kohls.com/product/prd-7279476/mens-nike-black-carolina-panthers-club-logo-pullover-hoodie.jsp"
   },
   {
    "id": "067",
@@ -1634,7 +1635,7 @@
     "casual"
    ],
    "photo": "images/069.webp",
-   "source": "https://www.ebay.com/itm/860193246330",
+   "source": "https://www.macys.com/shop/product/tommy-hilfiger-mens-hooded-soft-shell-jacket?ID=4890494",
    "warmth": 5,
    "seasons": [
     "spring",
