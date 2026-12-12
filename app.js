@@ -209,7 +209,7 @@ function renderPicker() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "7";
+const VERSION = "8";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -513,7 +513,17 @@ function colorPenalty(b) {
   return p;
 }
 
-function surprise() {
+function randomConditions() {
+  const b = state.build;
+  b.occ = rnd(["casual","casual","work","dressy"]);
+  b.season = rnd(SEASONS);
+  const [lo, hi] = seasonRange(b.season);
+  b.temp = clampT(lo + Math.random() * (hi - lo), b.season);
+  b.weather = b.temp <= 36 && chance(.35) ? "snow" : chance(.25) ? "rain" : "clear";
+  state.tempTouched = state.weatherTouched = true;
+}
+function surprise(anything = false) {
+  if (anything) { randomConditions(); state.build.items = {}; state.build.auto = []; }
   const b = state.build;
   const auto = new Set(b.auto || []);
   const kept = {};
@@ -538,7 +548,7 @@ function surprise() {
   state.active = "top";
   renderBuilder();
   const keptNames = keptKeys.map(k => [kept[k]].flat().map(id => shortName(BY_ID[id]))).flat();
-  toast(keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
+  toast(anything ? `${cap(b.season)} · ${b.temp}°F · ${b.weather} · ${b.occ}` : keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
 }
 
 /* ---------- weather ---------- */
@@ -736,7 +746,8 @@ function bind() {
   });
   $("#occasion").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.build.occ = b.dataset.occ; renderBuilder(); } });
   $("#outfitName").addEventListener("input", e => state.build.name = e.target.value);
-  $("#surprise").addEventListener("click", surprise);
+  $("#surprise").addEventListener("click", () => surprise(false));
+  $("#surpriseAll").addEventListener("click", () => surprise(true));
   $("#tempRange").addEventListener("input", e => {
     state.build.temp = clampT(+e.target.value); state.tempTouched = true;
     $("#tempOut").textContent = `${state.build.temp}°F`; renderWx(); renderChecks();
