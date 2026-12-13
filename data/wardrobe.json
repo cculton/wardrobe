@@ -381,7 +381,16 @@
     "winter"
    ],
    "hex": "#782534",
-   "fabric": "100% Supima cotton"
+   "fabric": "100% Supima cotton",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.uniqlo.com/ca/en/products/E455365-000/00",
+    "text": "Machine wash cold, Do not dry clean, Do not tumble dry.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "none",
+    "dryClean": "no"
+   }
   },
   {
    "id": "015",
@@ -407,7 +416,16 @@
     "winter"
    ],
    "hex": "#2b4039",
-   "fabric": "100% Supima cotton"
+   "fabric": "100% Supima cotton",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.uniqlo.com/ca/en/products/E455365-000/00",
+    "text": "Machine wash cold, Do not dry clean, Do not tumble dry.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "none",
+    "dryClean": "no"
+   }
   },
   {
    "id": "016",
@@ -433,7 +451,16 @@
     "winter"
    ],
    "hex": "#3d3d3f",
-   "fabric": "100% Supima cotton"
+   "fabric": "100% Supima cotton",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.uniqlo.com/ca/en/products/E455365-000/00",
+    "text": "Machine wash cold, Do not dry clean, Do not tumble dry.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "none",
+    "dryClean": "no"
+   }
   },
   {
    "id": "017",
@@ -459,7 +486,21 @@
     "winter"
    ],
    "hex": "#e3e2e7",
-   "fabric": "60% cotton / 40% polyester (StratuSoft)"
+   "fabric": "60% cotton / 40% polyester (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/white-crew-neck",
+    "text": "Machine wash cold with like colors. Do not bleach. Tumble Dry on Low. Iron on Low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "018",
@@ -485,7 +526,21 @@
     "winter"
    ],
    "hex": "#1f1f1f",
-   "fabric": "60% cotton / 40% polyester (StratuSoft)"
+   "fabric": "60% cotton / 40% polyester (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/white-crew-neck",
+    "text": "Machine wash cold with like colors. Do not bleach. Tumble Dry on Low. Iron on Low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "019",
@@ -511,7 +566,21 @@
     "winter"
    ],
    "hex": "#3a4762",
-   "fabric": "60% cotton / 40% polyester (StratuSoft)"
+   "fabric": "60% cotton / 40% polyester (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/white-crew-neck",
+    "text": "Machine wash cold with like colors. Do not bleach. Tumble Dry on Low. Iron on Low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "020",
@@ -537,7 +606,21 @@
     "winter"
    ],
    "hex": "#74807e",
-   "fabric": "60% cotton / 40% polyester (StratuSoft)"
+   "fabric": "60% cotton / 40% polyester (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/white-crew-neck",
+    "text": "Machine wash cold with like colors. Do not bleach. Tumble Dry on Low. Iron on Low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "021",
@@ -563,7 +646,21 @@
     "winter"
    ],
    "hex": "#454345",
-   "fabric": "60% cotton / 40% polyester (StratuSoft)"
+   "fabric": "60% cotton / 40% polyester (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/white-crew-neck",
+    "text": "Machine wash cold with like colors. Do not bleach. Tumble Dry on Low. Iron on Low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "022",
@@ -892,7 +989,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#557491"
+   "hex": "#557491",
+   "fabric": "Cotton poplin (Secret Wash)"
   },
   {
    "id": "034",
@@ -1131,7 +1229,17 @@
     "summer"
    ],
    "hex": "#7a797c",
-   "fabric": "89% polyester / 11% spandex"
+   "fabric": "89% polyester / 11% spandex",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.academy.com/p/chubbies-mens-dawn-patrols-everywear-shorts-6-in",
+    "text": "Machine wash cold; tumble dry low",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "note": "From Chubbies' Everywear listing at Academy"
+   }
   },
   {
    "id": "042",
@@ -1155,7 +1263,17 @@
     "summer"
    ],
    "hex": "#91968d",
-   "fabric": "89% polyester / 11% spandex"
+   "fabric": "89% polyester / 11% spandex",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.academy.com/p/chubbies-mens-dawn-patrols-everywear-shorts-6-in",
+    "text": "Machine wash cold; tumble dry low",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "note": "From Chubbies' Everywear listing at Academy"
+   }
   },
   {
    "id": "043",
@@ -1178,7 +1296,17 @@
     "summer"
    ],
    "hex": "#27334b",
-   "fabric": "89% polyester / 11% spandex"
+   "fabric": "89% polyester / 11% spandex",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.academy.com/p/chubbies-mens-dawn-patrols-everywear-shorts-6-in",
+    "text": "Machine wash cold; tumble dry low",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "note": "From Chubbies' Everywear listing at Academy"
+   }
   },
   {
    "id": "044",
@@ -1201,7 +1329,17 @@
     "summer"
    ],
    "hex": "#211e24",
-   "fabric": "89% polyester / 11% spandex"
+   "fabric": "89% polyester / 11% spandex",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.academy.com/p/chubbies-mens-dawn-patrols-everywear-shorts-6-in",
+    "text": "Machine wash cold; tumble dry low",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "note": "From Chubbies' Everywear listing at Academy"
+   }
   },
   {
    "id": "045",
@@ -1636,7 +1774,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#272729"
+   "hex": "#272729",
+   "fabric": "Wool shell, polyester lining (per resale listing)"
   },
   {
    "id": "059",
@@ -1659,7 +1798,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#454851"
+   "hex": "#454851",
+   "fabric": "Wool shell (per resale listing)"
   },
   {
    "id": "060",
@@ -1681,7 +1821,8 @@
     "spring",
     "fall"
    ],
-   "hex": "#8b6949"
+   "hex": "#8b6949",
+   "fabric": "Polyester shell, lining and insulation; corduroy collar (per resale listing)"
   },
   {
    "id": "061",
@@ -1704,7 +1845,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#7d461f"
+   "hex": "#7d461f",
+   "fabric": "100% cotton canvas"
   },
   {
    "id": "062",
@@ -1843,7 +1985,16 @@
     "winter"
    ],
    "source": "https://www.kohls.com/product/prd-7279476/mens-nike-black-carolina-panthers-club-logo-pullover-hoodie.jsp",
-   "hex": "#1b1b1c"
+   "hex": "#1b1b1c",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.kohls.com/product/prd-7279476/mens-nike-black-carolina-panthers-club-logo-pullover-hoodie.jsp",
+    "text": "Machine wash, tumble dry low.",
+    "wash": "machine",
+    "dry": "tumble",
+    "heat": "low"
+   },
+   "fabric": "82% cotton / 18% polyester"
   },
   {
    "id": "067",
@@ -1896,7 +2047,8 @@
     "rain",
     "snow"
    ],
-   "hex": "#3f3f45"
+   "hex": "#3f3f45",
+   "fabric": "Nylon shell (per resale listing)"
   },
   {
    "id": "069",
@@ -1948,7 +2100,13 @@
     "winter"
    ],
    "hex": "#7f6350",
-   "fabric": "90% wool / 10% cashmere"
+   "fabric": "90% wool / 10% cashmere",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.menswearhouse.com/p/kavon-topcoat-tmw-72n4-03",
+    "text": "Dry Clean Only",
+    "wash": "dry-clean"
+   }
   },
   {
    "id": "071",
@@ -1974,7 +2132,16 @@
     "rain",
     "snow"
    ],
-   "hex": "#2a2a2a"
+   "hex": "#2a2a2a",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.uniqlo.com/us/en/products/E459679-000/00",
+    "text": "Hand wash cold. Do not dry clean.",
+    "wash": "hand",
+    "temp": "cold",
+    "dryClean": "no"
+   },
+   "fabric": "Shell 84% polyester / 16% cotton; fill down (min. 90% down) and polyester; nylon/polyester lining"
   },
   {
    "id": "072",
@@ -2023,7 +2190,21 @@
     "winter"
    ],
    "hex": "#2e211a",
-   "fabric": "100% Australian merino wool, 2-ply fine gauge"
+   "fabric": "100% Australian merino wool, 2-ply fine gauge",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.spierandmackay.com/product/product-detail/dark-brown-easy-merino-quarter-zip-sweater",
+    "text": "Turn inside-out, machine wash cold on delicate/gentle cycle, lay flat to dry.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "flat",
+    "dryClean": "ok",
+    "flags": [
+     "inside-out"
+    ],
+    "note": "Spier & Mackay adds that wool knitwear can also be professionally dry-cleaned"
+   }
   },
   {
    "id": "074",
@@ -2048,7 +2229,21 @@
     "winter"
    ],
    "hex": "#cdb3a6",
-   "fabric": "100% Australian merino wool, 2-ply fine gauge"
+   "fabric": "100% Australian merino wool, 2-ply fine gauge",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.spierandmackay.com/product/product-detail/oatmeal-easy-merino-quarter-zip-sweater",
+    "text": "Turn inside-out, machine wash cold on delicate/gentle cycle, lay flat to dry.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "flat",
+    "dryClean": "ok",
+    "flags": [
+     "inside-out"
+    ],
+    "note": "Spier & Mackay adds that wool knitwear can also be professionally dry-cleaned"
+   }
   },
   {
    "id": "075",
@@ -2254,7 +2449,13 @@
     "winter"
    ],
    "hex": "#67343b",
-   "fabric": "100% silk"
+   "fabric": "100% silk",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.charlestyrwhitt.com/us/silk-textured-tie---navy/TIC2111NAV.html",
+    "text": "Dry clean only",
+    "wash": "dry-clean"
+   }
   },
   {
    "id": "083",
@@ -2280,7 +2481,13 @@
     "winter"
    ],
    "hex": "#353b54",
-   "fabric": "100% silk"
+   "fabric": "100% silk",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.charlestyrwhitt.com/us/silk-textured-tie---navy/TIC2111NAV.html",
+    "text": "Dry clean only",
+    "wash": "dry-clean"
+   }
   },
   {
    "id": "084",
@@ -2306,7 +2513,13 @@
     "winter"
    ],
    "hex": "#2d2d2d",
-   "fabric": "100% silk"
+   "fabric": "100% silk",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.charlestyrwhitt.com/us/silk-textured-tie---navy/TIC2111NAV.html",
+    "text": "Dry clean only",
+    "wash": "dry-clean"
+   }
   },
   {
    "id": "085",
@@ -3012,7 +3225,16 @@
    "photo": "images/111.webp",
    "added": "2026-12-12",
    "hex": "#afb9c9",
-   "fabric": "Cotton-poly blend (StratuSoft)"
+   "fabric": "Cotton-poly blend (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/black-long-sleeve-crew-neck-2",
+    "text": "Machine wash cold, tumble dry low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low"
+   }
   },
   {
    "id": "112",
@@ -3038,7 +3260,16 @@
    "photo": "images/112.webp",
    "added": "2026-12-12",
    "hex": "#281a13",
-   "fabric": "Cotton-poly blend (StratuSoft)"
+   "fabric": "Cotton-poly blend (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/black-long-sleeve-crew-neck-2",
+    "text": "Machine wash cold, tumble dry low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low"
+   }
   },
   {
    "id": "113",
@@ -3064,7 +3295,16 @@
    "photo": "images/113.webp",
    "added": "2026-12-12",
    "hex": "#161616",
-   "fabric": "Cotton-poly blend (StratuSoft)"
+   "fabric": "Cotton-poly blend (StratuSoft)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://freshcleantees.com/products/black-long-sleeve-crew-neck-2",
+    "text": "Machine wash cold, tumble dry low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low"
+   }
   },
   {
    "id": "114",
@@ -3088,7 +3328,21 @@
    "photo": "images/114.webp",
    "added": "2026-12-12",
    "note": "Muscle-fit model; fits like a regular T-shirt",
-   "hex": "#58644c"
+   "hex": "#58644c",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://tailored-athlete-usa-vognbve9qrk.gorgias.help/en-US/care-guide-5302598",
+    "text": "Machine wash cold 30°C on a gentle cycle. Wash inside out. Tumble dry on low.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "tumble",
+    "heat": "low",
+    "flags": [
+     "inside-out"
+    ],
+    "note": "Tailored Athlete's general T-shirt care guide"
+   }
   },
   {
    "id": "115",
