@@ -297,7 +297,7 @@ function mockupPrompt(b = state.build) {
     ...lines,
     "",
     `Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`,
-    `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Each item has a unique ID in brackets: use these IDs to refer to items exactly (for example, when asked to change one piece). If you can open the reference photos, match each garment to its photo. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
+    `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Each item has a unique ID in brackets: use these IDs to refer to items exactly (for example, when asked to change one piece). Before generating, get every reference photo (720×720 product images) and give them to the image generator as references, matching each garment to its photo. If a terminal download or web-fetch tool fails, open each link in a browser and download it from there. Only fall back to the written descriptions if no method works, and say so. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
   ].join("\n");
 }
 function renderMockup() {
@@ -312,7 +312,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "30";
+const VERSION = "31";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
