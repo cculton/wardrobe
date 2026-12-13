@@ -819,7 +819,23 @@
     "fall",
     "winter"
    ],
-   "hex": "#f2f1f3"
+   "hex": "#f2f1f3",
+   "care": {
+    "source": "label",
+    "text": "Machine wash cold, gentle cycle with like colors. Turn garment inside out while washing. Do not bleach. Flat or line dry. Warm iron.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "line",
+    "bleach": "none",
+    "iron": "medium",
+    "flags": [
+     "like-colors",
+     "inside-out"
+    ],
+    "note": "Label allows flat or line dry"
+   },
+   "fabric": "100% premium cotton"
   },
   {
    "id": "027",
@@ -846,7 +862,23 @@
     "fall",
     "winter"
    ],
-   "hex": "#c5d3ef"
+   "hex": "#c5d3ef",
+   "care": {
+    "source": "label",
+    "text": "Machine wash cold, gentle cycle with like colors. Turn garment inside out while washing. Do not bleach. Flat or line dry. Warm iron.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "line",
+    "bleach": "none",
+    "iron": "medium",
+    "flags": [
+     "like-colors",
+     "inside-out"
+    ],
+    "note": "Label allows flat or line dry"
+   },
+   "fabric": "100% premium cotton"
   },
   {
    "id": "028",
@@ -856,7 +888,7 @@
    "name": "Oxford cloth button-down",
    "color": "White",
    "colorFamily": "white",
-   "size": "M",
+   "size": "L",
    "slot": "top",
    "formality": [
     "casual",
@@ -936,7 +968,22 @@
     "winter"
    ],
    "hex": "#8d5b35",
-   "fabric": "100% cotton corduroy (fine 19-wale)"
+   "fabric": "100% premium cotton corduroy (fine 19-wale)",
+   "care": {
+    "source": "label",
+    "text": "Machine wash cold, gentle cycle with like colors. Turn garment inside out while washing. Do not bleach. Flat or line dry. Warm iron.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "line",
+    "bleach": "none",
+    "iron": "medium",
+    "flags": [
+     "like-colors",
+     "inside-out"
+    ],
+    "note": "Label allows flat or line dry"
+   }
   },
   {
    "id": "031",
@@ -963,7 +1010,21 @@
     "fall",
     "winter"
    ],
-   "hex": "#646d7c"
+   "hex": "#646d7c",
+   "care": {
+    "source": "label",
+    "text": "Machine wash cold with like colors. Non-chlorine bleach only. Tumble dry low. Iron on lowest setting.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "non-chlorine",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   },
+   "fabric": "100% cotton chambray"
   },
   {
    "id": "032",
@@ -990,7 +1051,20 @@
     "fall"
    ],
    "hex": "#557491",
-   "fabric": "Cotton poplin (Secret Wash)"
+   "fabric": "100% cotton poplin (Secret Wash)",
+   "care": {
+    "source": "label",
+    "text": "Machine wash cold with like colors. Non-chlorine bleach. Tumble dry low. Iron on lowest setting.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "non-chlorine",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "034",
@@ -1563,7 +1637,7 @@
     "winter"
    ],
    "hex": "#48474c",
-   "fabric": "92% wool / 8% cashmere flannel, Di Fabio (Italy), 350 g/m"
+   "fabric": "100% wool flannel (per label; listed online as 92% wool / 8% cashmere)"
   },
   {
    "id": "052",
@@ -1670,7 +1744,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#1e1e1e"
+   "hex": "#1e1e1e",
+   "fabric": "95% cotton / 5% spandex"
   },
   {
    "id": "055",
@@ -1694,7 +1769,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#18191f"
+   "hex": "#18191f",
+   "fabric": "95% cotton / 5% spandex"
   },
   {
    "id": "056",
@@ -1920,7 +1996,21 @@
     "fall",
     "winter"
    ],
-   "hex": "#a7a8a5"
+   "hex": "#a7a8a5",
+   "care": {
+    "source": "label",
+    "text": "Machine wash cold with like colors. Non-chlorine bleach only. Tumble dry low. Iron on lowest setting.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "non-chlorine",
+    "iron": "low",
+    "flags": [
+     "like-colors"
+    ]
+   },
+   "fabric": "100% cotton"
   },
   {
    "id": "065",
@@ -3199,7 +3289,21 @@
    "collared": true,
    "photo": "images/110.webp",
    "added": "2026-12-12",
-   "hex": "#2a2d37"
+   "hex": "#2a2d37",
+   "care": {
+    "source": "label",
+    "text": "Machine wash warm. Wash and dry with like colors. Only non-chlorine bleach when needed. Tumble dry low. Warm iron.",
+    "wash": "machine",
+    "temp": "warm",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "non-chlorine",
+    "iron": "medium",
+    "flags": [
+     "like-colors"
+    ]
+   },
+   "fabric": "98% cotton / 2% elastane"
   },
   {
    "id": "111",
@@ -3342,7 +3446,8 @@
      "inside-out"
     ],
     "note": "Tailored Athlete's general T-shirt care guide"
-   }
+   },
+   "fabric": "93% cotton / 7% elastane"
   },
   {
    "id": "115",
