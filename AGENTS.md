@@ -2,6 +2,8 @@
 
 This repo is the owner's personal wardrobe site: a closet inventory, an outfit builder with style checks, and saved outfits. It is a **static site** (plain HTML/CSS/JS, no build step, no dependencies) served by **GitHub Pages from the root of `main`**. Every push to `main` goes live in about a minute, so a broken commit breaks the live site.
 
+**Advising on outfits, purchases, fit or care?** Read [BRIEF.md](BRIEF.md) first: it holds the owner's style rules, workflows and answer format. This file covers editing the repo.
+
 Most requests will be "add this piece", "remove that piece" or "fix this item". Follow this file exactly.
 
 ---
@@ -29,6 +31,7 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 
 | Path | What it is |
 |---|---|
+| `BRIEF.md` | Shared AI brief: the owner's style profile, ground rules, workflows and answer format. Read before advising |
 | `data/wardrobe.json` | Inventory: `{ "updated": "YYYY-MM-DD", "items": [ ... ] }` |
 | `data/measurements.json` | Body, garment, foot-scan and Proper Cloth measurements shown on the **Fit** page |
 | `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |

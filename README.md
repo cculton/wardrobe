@@ -1,6 +1,6 @@
 # Wardrobe
 
-> **AI tools and contributors:** read [AGENTS.md](AGENTS.md) before editing. It covers the data schema and the exact steps for adding, removing and editing pieces. Run `node scripts/validate.mjs` before every commit.
+> **AI tools and contributors:** read [BRIEF.md](BRIEF.md) before advising and [AGENTS.md](AGENTS.md) before editing. It covers the data schema and the exact steps for adding, removing and editing pieces. Run `node scripts/validate.mjs` before every commit.
 
 A personal closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no build step), hosted on GitHub Pages.
 
