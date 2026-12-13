@@ -4042,8 +4042,8 @@
    "sub": "Short-Sleeve Tees",
    "brand": "Jordan",
    "name": "UNC Carolina tee",
-   "color": "Black",
-   "colorFamily": "black",
+   "color": "Charcoal gray",
+   "colorFamily": "charcoal",
    "size": "",
    "slot": "top",
    "formality": [
@@ -4060,7 +4060,7 @@
    "logo": true,
    "photo": "images/142.webp",
    "added": "2026-12-13",
-   "hex": "#272322"
+   "hex": "#4d4c4f"
   },
   {
    "id": "143",
