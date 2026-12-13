@@ -255,6 +255,7 @@ function renderBuilder() {
   }).join("");
 
   renderChecks();
+  renderMockup();
   renderPicker();
 }
 
@@ -270,8 +271,47 @@ function renderPicker() {
     : `<p class="picker-hint">Nothing in this slot fits a ${sea} ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
 }
 
+/* ---------- AI mockup prompt ---------- */
+const PROMPT_ORDER = ["outer","jacket","mid","top","tie","bottom","belt","shoes","socks","watch","extra"];
+function piece(it) {
+  const bits = [it.color, it.brand, it.name].filter(Boolean).join(" ");
+  const fl = [it.suede && !/suede/i.test(it.name) && "suede", it.pattern && "patterned", it.metal && "metal bracelet"].filter(Boolean);
+  return `${bits}${fl.length ? ` (${fl.join(", ")})` : ""}${it.hex ? `, main color ${it.hex}` : ""}`;
+}
+function mockupPrompt(b = state.build) {
+  const lines = [];
+  PROMPT_ORDER.forEach(k => {
+    const label = SLOTS.find(s => s.key === k).label;
+    [b.items[k]].flat().filter(Boolean).map(id => BY_ID[id]).filter(Boolean).forEach(it => {
+      const lab = it.slot === "suit" ? "Suit (jacket and matching trousers)" : it.sub === "Pocket Squares" ? "Pocket square" : it.sub === "Sunglasses" ? "Sunglasses" : label;
+      lines.push(`- ${lab}: ${piece(it)}`);
+    });
+  });
+  if (!lines.length) return "";
+  const wx = b.weather && b.weather !== "clear" ? `, ${b.weather}` : "";
+  const setting = {casual: "a relaxed weekend setting", work: "a modern office setting", dressy: "an elegant evening or event setting"}[b.occ] || "a neutral setting";
+  return [
+    `Create a photorealistic, full-body fashion mockup of a tall, lean man in his early 30s (6'2", about 180 lb) wearing exactly this outfit${b.name ? ` ("${b.name}")` : ""}, layers listed from the outside in:`,
+    "",
+    ...lines,
+    "",
+    `Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`,
+    `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
+  ].join("\n");
+}
+function renderMockup() {
+  const p = mockupPrompt();
+  $("#mockupText").value = p || "Add some pieces to get a prompt.";
+  $("#copyMockup").disabled = !p;
+}
+async function copyMockup() {
+  const p = mockupPrompt(); if (!p) return toast("Add some pieces first");
+  try { await navigator.clipboard.writeText(p); toast("Prompt copied"); }
+  catch (e) { const t = $("#mockupText"); t.focus(); t.select(); toast("Press Ctrl/Cmd+C to copy"); }
+}
+
 /* ---------- temperature ---------- */
-const VERSION = "28";
+const VERSION = "29";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1115,6 +1155,7 @@ function bind() {
   });
   $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, temp: state.build.temp, season: state.build.season, weather: state.build.weather, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
   $("#shareOutfit").addEventListener("click", () => copyLink(state.build));
+  $("#copyMockup").addEventListener("click", copyMockup);
   $("#saveOutfit").addEventListener("click", () => {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");
