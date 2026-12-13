@@ -51,7 +51,7 @@ const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for t
 // Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
 try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const state = {
-  group: "All", use: "all", q: "", subgroups: (() => { try { return localStorage.getItem("wardrobe.subgroups.v1") === "1"; } catch (e) { return false; } })(), sort: (() => { try { return localStorage.getItem("wardrobe.sort.v1") || "default"; } catch (e) { return "default"; } })(),
+  group: "All", use: "all", q: "", subgroups: (() => { try { return localStorage.getItem("wardrobe.subgroups.v2") !== "0"; } catch (e) { return true; } })(), sort: (() => { try { return localStorage.getItem("wardrobe.sort.v2") || "color-light"; } catch (e) { return "color-light"; } })(),
   build: {name:"", occ:"casual", temp:65, season: seasonNow(), weather: "clear", items:{}, editingId:null},
   weatherTouched: false,
   tempTouched: false, wx: null,
@@ -202,10 +202,7 @@ function openItem(id) {
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
       ${careBlock(it)}
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
-      <div class="sheet-actions">
-        ${isCare(it) ? "" : `<button class="btn primary" data-build="${it.id}">Build with this</button>`}
-        ${it.source ? `<a class="btn ghost" href="${esc(it.source)}" target="_blank" rel="noopener noreferrer nofollow">Photo source ↗</a>` : ""}
-      </div>
+      ${isCare(it) ? "" : `<div class="sheet-actions"><button class="btn primary" data-build="${it.id}">Build with this</button></div>`}
     </div>
   </div>`;
   d.showModal();
@@ -444,7 +441,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "44";
+const VERSION = "45";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1212,8 +1209,8 @@ function bind() {
   $("#search").addEventListener("input", e => { state.q = e.target.value; renderCloset(); });
   $("#sortBy").value = state.sort;
   $("#subToggle").checked = state.subgroups;
-  $("#subToggle").addEventListener("change", e => { state.subgroups = e.target.checked; try { localStorage.setItem("wardrobe.subgroups.v1", state.subgroups ? "1" : "0"); } catch (x) {} renderCloset(); });
-  $("#sortBy").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem("wardrobe.sort.v1", state.sort); } catch (x) {} renderCloset(); });
+  $("#subToggle").addEventListener("change", e => { state.subgroups = e.target.checked; try { localStorage.setItem("wardrobe.subgroups.v2", state.subgroups ? "1" : "0"); } catch (x) {} renderCloset(); });
+  $("#sortBy").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem("wardrobe.sort.v2", state.sort); } catch (x) {} renderCloset(); });
   $("#useFilter").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     state.use = b.dataset.use; $$("#useFilter button").forEach(x => x.classList.toggle("on", x === b)); renderCloset();
