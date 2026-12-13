@@ -200,7 +200,7 @@
   {
    "id": "008",
    "group": "Belts",
-   "sub": "Leather",
+   "sub": "Casual",
    "brand": "Johnston & Murphy",
    "name": "Leather belt",
    "color": "Light brown",
@@ -227,7 +227,7 @@
   {
    "id": "009",
    "group": "Belts",
-   "sub": "Leather",
+   "sub": "Dress",
    "brand": "Johnston & Murphy",
    "name": "Leather belt",
    "color": "Mid-brown",
@@ -255,7 +255,7 @@
   {
    "id": "010",
    "group": "Belts",
-   "sub": "Leather",
+   "sub": "Dress",
    "brand": "Johnston & Murphy",
    "name": "Leather belt",
    "color": "Dark brown",
@@ -283,7 +283,7 @@
   {
    "id": "011",
    "group": "Belts",
-   "sub": "Leather",
+   "sub": "Dress",
    "brand": "Goodfellow",
    "name": "Leather belt",
    "color": "Black",
