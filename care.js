@@ -30,7 +30,7 @@ const FLAGS = {
   "remove-promptly": "Remove promptly",
 };
 const CARE_KEYS = ["source", "url", "text", "wash", "temp", "cycle", "dry", "heat", "bleach", "iron", "dryClean", "flags", "note"];
-const SOURCE_LABEL = {label: "Garment label", manufacturer: "Maker's listing", unverified: "Not verified"};
+const SOURCE_LABEL = {label: "Garment label", manufacturer: "Maker's listing", unverified: "Not verified", fabric: "Based on fabric"};
 const WORDS = {
   wash: {machine: "Machine wash", hand: "Hand wash", "dry-clean": "Dry clean only", "no-wash": "Do not wash"},
   temp: {cold: "cold", warm: "warm", hot: "hot"},
@@ -125,9 +125,64 @@ function lintLane(it) {
 const stretchy = it => /elastane|spandex|lycra|elastomultiester/i.test(it.fabric || "");
 const isWoolish = it => /wool|merino|cashmere/i.test(it.fabric || "");
 
+
+/* ---------- care from fabric ---------- */
+// When the label or maker gives nothing (or only part), care is worked out from the fabric using standard
+// laundering practice. Conservative on purpose: when fibers disagree, the most delicate one sets the rule.
+// Uses item.fabric first, then fabric words in the item's name ("linen", "corduroy", "cotton hoodie"…).
+// Returns {wash, temp, cycle, dry, heat, flags, basis} or null when there's no fabric signal.
+function fromFabric(it) {
+  const f = (it.fabric || "").toLowerCase(), nm = `${it.name} ${it.sub}`.toLowerCase().replace(/button-down/g, "bd"), all = `${f} ${nm}`;
+  const r = (basis, c) => ({...c, basis});
+  const machine = (basis, temp, cycle, dry, heat, flags) => r(basis, {wash: "machine", temp, cycle, dry, ...(dry === "tumble" ? {heat} : {}), ...(flags && flags.length ? {flags} : {})});
+  const fiber = /silk/.test(all) ? "silk" : /cashmere/.test(all) ? "wool-cashmere" : /merino/.test(all) ? "merino" : /wool/.test(all) ? "wool" : /linen/.test(all) ? "linen" : /cotton/.test(all) ? "cotton" : "";
+  if (it.group === "Tailoring") return r(`Tailored ${fiber ? fiber + " " : ""}jacket: canvas, lining and shoulders don't survive a washer`, {wash: "dry-clean"});
+  if (it.group === "Ties") return fiber ? r(`${cap(fiber)} tie: interlining and shape need a cleaner`, {wash: "dry-clean"}) : null;
+  if (/silk/.test(all)) return r("Silk", {wash: "dry-clean"});
+  if (/cashmere|wool|merino/.test(all)) {
+    if (it.slot === "outer" || it.kind === "trouser" || /flannel|overcoat|coat/.test(all)) return r(`${cap(fiber)} ${it.slot === "outer" ? "coat" : "trousers"}: dry clean to keep shape and finish`, {wash: "dry-clean"});
+    return r(`${cap(fiber)} knit: cold hand wash (or wool cycle), never tumble`, {wash: "hand", temp: "cold", dry: "flat", flags: ["reshape"]});
+  }
+  if (/\bdown\b/.test(all)) return machine("Down fill: tumble low so it lofts back", "cold", "gentle", "tumble", "low", ["close-zips"]);
+  if (/primaloft|insulat|puffer|quilted/.test(all)) return machine("Synthetic insulation", "cold", "gentle", "tumble", "low", ["close-zips"]);
+  if (it.sub === "Swim" || /swim|two-in-one/.test(nm)) return machine("Quick-dry polyester/elastane: heat breaks down elastane", "cold", "normal", "line", null, []);
+  if (/linen/.test(all)) return it.square ? r("Linen pocket square", {wash: "hand", temp: "cold", dry: "line"}) : machine("Linen: cold, gentle, air dry to avoid shrinking and creasing", "cold", "gentle", "line", null, []);
+  if (/rayon|bamboo|viscose|modal/.test(all)) return machine("Rayon/bamboo: weak when wet, shrinks with heat", "cold", "gentle", "line", null, []);
+  if (SYNTH.test(f.replace(/^shell\s*/, ""))) return machine("Synthetic performance blend: cold, low heat, no softener", "cold", "normal", "tumble", "low", ["like-colors", "no-softener"]);
+  if (/lyocell|tencel/.test(all)) return machine("Lyocell blend: cold and gentle", "cold", "gentle", "line", null, []);
+  if (/terry|fleece|sweatshirt|hoodie|doubleweave/.test(all) && /cotton|terry|fleece|doubleweave/.test(all)) return machine("Cotton fleece / terry: cold, inside out, low heat", "cold", "normal", "tumble", "low", ["inside-out", "like-colors"]);
+  if (/canvas|duck/.test(all) || (it.slot === "outer" && /cotton|twill|corduroy|field jacket|harrington/.test(all))) return machine("Cotton jacket: cold, hang dry so shell and lining don't shrink unevenly", "cold", "normal", "line", null, ["close-zips", "inside-out"]);
+  if (/cotton|supima|oxford|chambray|corduroy|twill|piqu|poplin|denim|stratusoft/.test(all)) {
+    const stretch = /elastane|spandex/.test(f), cord = /corduroy/.test(all);
+    return machine(`${stretch ? "Stretch cotton" : cord ? "Cotton corduroy" : "Cotton"}: cold, tumble low to limit shrinking${stretch ? " and protect the stretch" : ""}`, "cold", "normal", "tumble", "low", [...(cord || stretch ? ["inside-out"] : []), "like-colors"]);
+  }
+  return null;
+}
+
+// Care the page actually uses: label/maker fields win; fabric fills only what they leave out.
+// If the label names a different wash method, nothing is borrowed from fabric.
+function effective(it, label) {
+  const inf = fromFabric(it);
+  if (label && !missing(label).length) return {...label, inferred: []};
+  if (!inf) return label ? {...label, inferred: []} : null;
+  if (!label || !label.wash) {
+    const base = {...inf, source: label ? label.source : "fabric", inferred: Object.keys(inf).filter(k => k !== "basis")};
+    if (label) for (const k of Object.keys(label)) if (label[k] !== undefined) base[k] = label[k];
+    if (!label) base.source = "fabric";
+    return base;
+  }
+  if (label.wash !== inf.wash) return {...label, inferred: []};
+  const out = {...label, inferred: [], basis: inf.basis};
+  for (const k of ["temp", "cycle", "dry", "heat"]) if (out[k] === undefined && inf[k] !== undefined && !(k === "heat" && (out.dry || inf.dry) !== "tumble")) { out[k] = inf[k]; out.inferred.push(k); }
+  if (out.dry !== "tumble") delete out.heat;
+  if (inf.flags) { const add = inf.flags.filter(x => !(out.flags || []).includes(x)); if (add.length) { out.flags = [...(out.flags || []), ...add]; out.inferred.push("flags"); } }
+  return out;
+}
+
 /* ---------- loads ---------- */
 // careOf(it) returns the item's label care (with any local edits already applied by the caller).
-function plan(items, careOf) {
+function plan(items, labelOf) {
+  const careOf = it => effective(it, labelOf(it));
   const sections = {}, exceptions = {alone: [], pull: [], check: []};
   const add = (sec, load, it) => {
     sections[sec] = sections[sec] || new Map();
@@ -138,8 +193,7 @@ function plan(items, careOf) {
     const c = careOf(it), sec = sectionOf(c);
     if (sec === "unknown" || sec === "pro") {
       add(sec, {key: sec, title: SECTION_TITLE(sec)}, it);
-      if (sec === "unknown" && c && c.wash) exceptions.check.push(it);       // partly captured: finish the label
-      else if (c && c.source === "unverified") exceptions.check.push(it);
+      if (c && c.source === "unverified") exceptions.check.push(it);
       continue;
     }
     const color = colorLane(it), lint = lintLane(it);
@@ -164,6 +218,7 @@ function plan(items, careOf) {
     if (l.dry !== "tumble" && l.shareWith.some(o => o.dry === "tumble")) l.items.forEach(it => exceptions.pull.push(it));
   }
   for (const l of loads) l.tips = tips(l.items, careOf, l);
+  for (const l of loads) l.fromFabric = l.items.filter(i => (careOf(i) || {}).inferred?.length).length;
   const ordered = SECTION_ORDER.filter(s => sections[s]).map(s => ({id: s, title: SECTION_TITLE(s), loads: [...sections[s].values()]}));
   return {sections: ordered, exceptions, loads};
 }
@@ -208,8 +263,8 @@ function profile(items, careOf) {
 }
 // Compare a candidate purchase with the routine. Returns plain sentences.
 function compare(candidate, items, careOf) {
-  const c = candidate.care, before = profile(items, careOf).count;
-  if (!c || missing(c).length) return {verdict: "unknown", lines: [`No verified care instructions in the listing${c && c.wash ? ` (missing ${missing(c).join(" and ")})` : ""}; check the label before treating it as easy care.`]};
+  const label = candidate.care, c = effective(candidate, label), before = profile(items, careOf).count;
+  if (!c || missing(c).length) return {verdict: "unknown", lines: ["No care instructions in the listing and no fabric to go on; check the label before treating it as easy care."]};
   const sec = sectionOf(c), title = SECTION_TITLE(sec), lines = [];
   const n = before[sec] || 0;
   if (sec === "cold-tumble") lines.push(`Fits your main routine: cold wash + tumble dry (${n} items already).`);
@@ -218,10 +273,11 @@ function compare(candidate, items, careOf) {
   else if (sec === "delicate") lines.push(`Would add a delicate / hand-wash item (${n} now).`);
   else lines.push(`Lands in "${title}" (${n} items now).`);
   if ((c.flags || []).includes("wash-separately")) lines.push("Label says wash separately: one more solo load until it stops bleeding.");
-  if (c.source === "unverified") lines.push("Care wasn't verified from a label or the maker.");
+  if (!label || missing(label).length) lines.push(`No verified care instructions in the listing; this is based on its fabric (${c.basis}).`);
+  else if (c.source === "unverified") lines.push("Care wasn't verified from a label or the maker.");
   return {verdict: sec, title, lines};
 }
 
 root.WardrobeCare = {ENUM, FLAGS, CARE_KEYS, SOURCE_LABEL, WORDS, LAUNDRY_GROUPS, isLaundry, validate, summary, details, missing,
-  sectionOf, SECTION_TITLE, plan, guess, profile, compare, colorLane, lintLane};
+  sectionOf, SECTION_TITLE, plan, guess, fromFabric, effective, profile, compare, colorLane, lintLane};
 })(typeof window !== "undefined" ? window : globalThis);

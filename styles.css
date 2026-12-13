@@ -480,3 +480,6 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
   .care-form{padding:18px}
   .cf-flags{grid-template-columns:1fr}
 }
+.src-fabric{color:#7a5a12;border-color:#e6d6a8;background:#fbf6e6!important}
+.care-part.fab{border-top:1px dashed var(--line);padding-top:8px}
+.lnote.small{font-size:12.5px;margin:0 0 8px;color:var(--tip)}
