@@ -380,7 +380,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#782534"
+   "hex": "#782534",
+   "fabric": "100% Supima cotton"
   },
   {
    "id": "015",
@@ -405,7 +406,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#2b4039"
+   "hex": "#2b4039",
+   "fabric": "100% Supima cotton"
   },
   {
    "id": "016",
@@ -430,7 +432,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#3d3d3f"
+   "hex": "#3d3d3f",
+   "fabric": "100% Supima cotton"
   },
   {
    "id": "017",
@@ -455,7 +458,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#e3e2e7"
+   "hex": "#e3e2e7",
+   "fabric": "60% cotton / 40% polyester (StratuSoft)"
   },
   {
    "id": "018",
@@ -480,7 +484,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#1f1f1f"
+   "hex": "#1f1f1f",
+   "fabric": "60% cotton / 40% polyester (StratuSoft)"
   },
   {
    "id": "019",
@@ -505,7 +510,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#3a4762"
+   "hex": "#3a4762",
+   "fabric": "60% cotton / 40% polyester (StratuSoft)"
   },
   {
    "id": "020",
@@ -530,7 +536,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#74807e"
+   "hex": "#74807e",
+   "fabric": "60% cotton / 40% polyester (StratuSoft)"
   },
   {
    "id": "021",
@@ -555,7 +562,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#454345"
+   "hex": "#454345",
+   "fabric": "60% cotton / 40% polyester (StratuSoft)"
   },
   {
    "id": "022",
@@ -581,7 +589,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#e7586e"
+   "hex": "#e7586e",
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
   },
   {
    "id": "023",
@@ -605,7 +614,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#5f6253"
+   "hex": "#5f6253",
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
   },
   {
    "id": "024",
@@ -630,7 +640,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#2e374f"
+   "hex": "#2e374f",
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
   },
   {
    "id": "025",
@@ -655,7 +666,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#232222"
+   "hex": "#232222",
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
   },
   {
    "id": "026",
@@ -737,7 +749,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#e4e4e1"
+   "hex": "#e4e4e1",
+   "fabric": "100% organic cotton oxford"
   },
   {
    "id": "029",
@@ -790,7 +803,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#8d5b35"
+   "hex": "#8d5b35",
+   "fabric": "100% cotton corduroy (fine 19-wale)"
   },
   {
    "id": "031",
@@ -866,7 +880,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#d6d4d5"
+   "hex": "#d6d4d5",
+   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)"
   },
   {
    "id": "035",
@@ -959,7 +974,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#282630"
+   "hex": "#282630",
+   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)"
   },
   {
    "id": "039",
@@ -983,7 +999,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#201c1c"
+   "hex": "#201c1c",
+   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)"
   },
   {
    "id": "040",
@@ -1006,7 +1023,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#292423"
+   "hex": "#292423",
+   "fabric": "100% Irish linen (Baird McNutt)"
   },
   {
    "id": "041",
@@ -1029,7 +1047,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#7a797c"
+   "hex": "#7a797c",
+   "fabric": "89% polyester / 11% spandex"
   },
   {
    "id": "042",
@@ -1052,7 +1071,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#91968d"
+   "hex": "#91968d",
+   "fabric": "89% polyester / 11% spandex"
   },
   {
    "id": "043",
@@ -1074,7 +1094,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#27334b"
+   "hex": "#27334b",
+   "fabric": "89% polyester / 11% spandex"
   },
   {
    "id": "044",
@@ -1096,7 +1117,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#211e24"
+   "hex": "#211e24",
+   "fabric": "89% polyester / 11% spandex"
   },
   {
    "id": "045",
@@ -1119,7 +1141,8 @@
     "summer"
    ],
    "note": "2-in-1 swim short",
-   "hex": "#728aa9"
+   "hex": "#728aa9",
+   "fabric": "Shell 90% polyester / 10% elastane; liner 88% polyester / 12% elastane"
   },
   {
    "id": "046",
@@ -1143,7 +1166,8 @@
     "summer"
    ],
    "note": "2-in-1 swim short",
-   "hex": "#292f44"
+   "hex": "#292f44",
+   "fabric": "Shell 90% polyester / 10% elastane; liner 88% polyester / 12% elastane"
   },
   {
    "id": "047",
@@ -1169,7 +1193,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#262733"
+   "hex": "#262733",
+   "fabric": "97% cotton / 3% elastane stretch twill"
   },
   {
    "id": "048",
@@ -1195,7 +1220,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#5d4d37"
+   "hex": "#5d4d37",
+   "fabric": "97% cotton / 3% elastane stretch twill"
   },
   {
    "id": "049",
@@ -1221,7 +1247,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#383738"
+   "hex": "#383738",
+   "fabric": "97% cotton / 3% elastane stretch twill"
   },
   {
    "id": "050",
@@ -1245,7 +1272,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#a56d41"
+   "hex": "#a56d41",
+   "fabric": "97% cotton / 3% elastane stretch twill"
   },
   {
    "id": "051",
@@ -1271,7 +1299,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#48474c"
+   "hex": "#48474c",
+   "fabric": "92% wool / 8% cashmere flannel, Di Fabio (Italy), 350 g/m"
   },
   {
    "id": "052",
@@ -1322,7 +1351,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#363638"
+   "hex": "#363638",
+   "fabric": "53% elastomultiester / 47% recycled polyester (Warpstreme)"
   },
   {
    "id": "054",
@@ -1419,7 +1449,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#2a2d40"
+   "hex": "#2a2d40",
+   "fabric": "100% cotton twill, 10 oz; fully lined"
   },
   {
    "id": "058",
@@ -1536,7 +1567,8 @@
    "weatherproof": [
     "snow"
    ],
-   "hex": "#475151"
+   "hex": "#475151",
+   "fabric": "PrimaLoft synthetic insulation"
   },
   {
    "id": "063",
@@ -1607,7 +1639,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#a76b03"
+   "hex": "#a76b03",
+   "fabric": "52% polyester / 42% cotton / 6% Lycra elastane French terry"
   },
   {
    "id": "066",
@@ -1728,7 +1761,6 @@
     "work",
     "dressy"
    ],
-   "note": "90% wool / 10% cashmere",
    "photo": "images/070.webp",
    "warmth": 7,
    "seasons": [
@@ -1736,7 +1768,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#7f6350"
+   "hex": "#7f6350",
+   "fabric": "90% wool / 10% cashmere"
   },
   {
    "id": "071",
@@ -1786,7 +1819,8 @@
     "summer",
     "fall"
    ],
-   "hex": "#33333f"
+   "hex": "#33333f",
+   "fabric": "BrooksCool wool-blend tropical with stretch"
   },
   {
    "id": "073",
@@ -1809,7 +1843,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#2e211a"
+   "hex": "#2e211a",
+   "fabric": "100% Australian merino wool, 2-ply fine gauge"
   },
   {
    "id": "074",
@@ -1833,7 +1868,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#cdb3a6"
+   "hex": "#cdb3a6",
+   "fabric": "100% Australian merino wool, 2-ply fine gauge"
   },
   {
    "id": "075",
@@ -1909,7 +1945,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#3a3a3b"
+   "hex": "#3a3a3b",
+   "fabric": "100% high-twist wool, Reda (Italy), 300 g/m"
   },
   {
    "id": "078",
@@ -1935,7 +1972,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#2d2d35"
+   "hex": "#2d2d35",
+   "fabric": "100% high-twist wool, Reda (Italy), 300 g/m"
   },
   {
    "id": "079",
@@ -1960,7 +1998,8 @@
     "spring",
     "summer"
    ],
-   "hex": "#d6c5b1"
+   "hex": "#d6c5b1",
+   "fabric": "70% cotton / 30% linen, Leomaster (Italy), 280 g/m"
   },
   {
    "id": "080",
@@ -2009,7 +2048,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#2d2324"
+   "hex": "#2d2324",
+   "fabric": "100% wool"
   },
   {
    "id": "082",
@@ -2034,7 +2074,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#67343b"
+   "hex": "#67343b",
+   "fabric": "100% silk"
   },
   {
    "id": "083",
@@ -2059,7 +2100,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#353b54"
+   "hex": "#353b54",
+   "fabric": "100% silk"
   },
   {
    "id": "084",
@@ -2084,7 +2126,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#2d2d2d"
+   "hex": "#2d2d2d",
+   "fabric": "100% silk"
   },
   {
    "id": "085",
@@ -2109,7 +2152,8 @@
     "fall",
     "winter"
    ],
-   "hex": "#24362a"
+   "hex": "#24362a",
+   "fabric": "100% silk grenadine, woven in Lake Como"
   },
   {
    "id": "086",
@@ -2586,7 +2630,8 @@
    "kind": "chino",
    "photo": "images/104.webp",
    "added": "2026-12-12",
-   "hex": "#1a2632"
+   "hex": "#1a2632",
+   "fabric": "53% elastomultiester / 47% recycled polyester (Warpstreme)"
   },
   {
    "id": "105",
@@ -3020,7 +3065,7 @@
    "photo": "images/121.png",
    "added": "2026-12-12",
    "hex": "#d2c7b5",
-   "note": "Bamboo rayon"
+   "fabric": "Bamboo rayon"
   },
   {
    "id": "122",
@@ -3047,7 +3092,7 @@
    "photo": "images/122.png",
    "added": "2026-12-12",
    "hex": "#8f8f8f",
-   "note": "Bamboo rayon"
+   "fabric": "Bamboo rayon"
   },
   {
    "id": "123",
