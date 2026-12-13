@@ -1790,7 +1790,7 @@
   {
    "id": "073",
    "group": "Sweaters",
-   "sub": "Quarter-Zips",
+   "sub": "Wool Quarterzips",
    "brand": "Spier & Mackay",
    "name": "Merino quarter-zip",
    "color": "Dark brown",
@@ -1813,7 +1813,7 @@
   {
    "id": "074",
    "group": "Sweaters",
-   "sub": "Quarter-Zips",
+   "sub": "Wool Quarterzips",
    "brand": "Spier & Mackay",
    "name": "Merino quarter-zip",
    "color": "Oatmeal",
@@ -2428,7 +2428,7 @@
     "spring",
     "fall"
    ],
-   "hex": "#313123"
+   "hex": "#2c2c1e"
   },
   {
    "id": "099",
@@ -2693,7 +2693,7 @@
   {
    "id": "109",
    "group": "Sweaters",
-   "sub": "Quarter-Zips",
+   "sub": "Sporty",
    "brand": "Jordan",
    "name": "UNC quarter-zip",
    "color": "Charcoal gray / Carolina blue",
@@ -3262,6 +3262,17 @@
    "photo": "images/136.png",
    "added": "2026-12-12",
    "hex": "#cf8f70"
+  },
+  {
+   "id": "137",
+   "group": "Care",
+   "sub": "Fabric care",
+   "brand": "",
+   "name": "Garment bag",
+   "slot": "care",
+   "photo": "images/137.png",
+   "added": "2026-12-12",
+   "hex": "#eeeeee"
   }
  ]
 }
