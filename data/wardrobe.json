@@ -3562,7 +3562,14 @@
    "photo": "images/118.png",
    "added": "2026-12-12",
    "note": "No-show, for running",
-   "hex": "#2e2e30"
+   "hex": "#2e2e30",
+   "fabric": "98% polyester / 2% spandex",
+   "care": {
+    "source": "unverified",
+    "text": "Machine Wash",
+    "wash": "machine",
+    "note": "From the product listing; no temperature or drying given"
+   }
   },
   {
    "id": "119",
@@ -3587,7 +3594,8 @@
    "photo": "images/119.png",
    "added": "2026-12-12",
    "note": "Cushioned",
-   "hex": "#eeeeee"
+   "hex": "#eeeeee",
+   "fabric": "88.3% combed cotton / 10.5% polyester / 1.2% spandex"
   },
   {
    "id": "120",
@@ -3612,7 +3620,8 @@
    "photo": "images/120.png",
    "added": "2026-12-12",
    "note": "Cushioned",
-   "hex": "#121312"
+   "hex": "#121312",
+   "fabric": "88.3% combed cotton / 10.5% polyester / 1.2% spandex"
   },
   {
    "id": "121",
@@ -3639,7 +3648,7 @@
    "photo": "images/121.png",
    "added": "2026-12-12",
    "hex": "#d2c7b5",
-   "fabric": "Bamboo rayon"
+   "fabric": "80% bamboo rayon / 16.5% nylon / 3.5% spandex"
   },
   {
    "id": "122",
@@ -3666,7 +3675,7 @@
    "photo": "images/122.png",
    "added": "2026-12-12",
    "hex": "#8f8f8f",
-   "fabric": "Bamboo rayon"
+   "fabric": "80% bamboo rayon / 16.5% nylon / 3.5% spandex"
   },
   {
    "id": "123",
@@ -3693,7 +3702,8 @@
    "photo": "images/123.png",
    "added": "2026-12-12",
    "note": "Lightweight",
-   "hex": "#141312"
+   "hex": "#141312",
+   "fabric": "97% polyester / 3% spandex"
   },
   {
    "id": "124",
@@ -3720,7 +3730,8 @@
    "photo": "images/124.png",
    "added": "2026-12-12",
    "note": "Lightweight",
-   "hex": "#161a25"
+   "hex": "#161a25",
+   "fabric": "97% polyester / 3% spandex"
   },
   {
    "id": "125",
@@ -3747,7 +3758,8 @@
    "photo": "images/125.png",
    "added": "2026-12-12",
    "note": "Lightweight",
-   "hex": "#2e2d2c"
+   "hex": "#2e2d2c",
+   "fabric": "97% polyester / 3% spandex"
   },
   {
    "id": "126",
