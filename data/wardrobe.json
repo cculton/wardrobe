@@ -3251,6 +3251,17 @@
    "added": "2026-12-12",
    "note": "Case, dauber brush, cloth",
    "hex": "#130f0c"
+  },
+  {
+   "id": "136",
+   "group": "Care",
+   "sub": "Brushes & Kits",
+   "brand": "",
+   "name": "Cedar shoe trees",
+   "slot": "care",
+   "photo": "images/136.png",
+   "added": "2026-12-12",
+   "hex": "#cf8f70"
   }
  ]
 }
