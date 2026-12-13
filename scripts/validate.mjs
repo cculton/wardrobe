@@ -30,8 +30,8 @@ const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", na
 // Care items (lint rollers, polish, brushes) aren't worn, so they skip the outfit fields.
 const CARE_REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", slot:"string" };
 const CARE_OPTIONAL = { color:"string", colorFamily:"string", size:"string" };
-const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care","careMine"];
-const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", care:"object", careMine:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
+const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care"];
+const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", care:"object", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
   weatherproof:"array", removed:"true", added:"string", hex:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
@@ -133,7 +133,6 @@ if (W.data) {
     else if (!it.removed) warn(`${where}: no photo`);
     if (it.source !== undefined && !/^https?:\/\//.test(it.source)) err(`${where}: source must be a URL`);
     if (it.care !== undefined) { CARE.validate(it.care, where, err); if (!CARE.LAUNDRY_GROUPS.includes(it.group) && !it.square) err(`${where}: care only applies to washable groups (${CARE.LAUNDRY_GROUPS.join(", ")}, pocket squares)`); }
-    if (it.careMine !== undefined && !it.careMine.trim()) err(`${where}: careMine is empty; omit it`);
   });
   // orphan images
   const used = new Set((d.items || []).map(i => i.photo).filter(Boolean));

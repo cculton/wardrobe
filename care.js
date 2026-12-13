@@ -3,8 +3,7 @@
 
    Two layers, never mixed:
    - Label rules come from item.care (what the garment label or the maker says). Only these decide loads.
-   - Best practice (color lanes, lint, softener, inside-out…) only ever makes loads stricter or adds tips.
-   item.careMine ("what works for me") is shown but never changes a load. */
+   - Where the label is silent, care comes from the fabric (fromFabric / effective). */
 (function (root) {
 "use strict";
 
@@ -30,7 +29,7 @@ const FLAGS = {
   "remove-promptly": "Remove promptly",
 };
 const CARE_KEYS = ["source", "url", "text", "wash", "temp", "cycle", "dry", "heat", "bleach", "iron", "dryClean", "flags", "note"];
-const SOURCE_LABEL = {label: "Garment label", manufacturer: "Maker's listing", unverified: "Not verified", fabric: "Based on fabric"};
+const SOURCE_LABEL = {label: "Label", manufacturer: "Maker", unverified: "Not verified", fabric: "Fabric", typical: "Typical"};
 const WORDS = {
   wash: {machine: "Machine wash", hand: "Hand wash", "dry-clean": "Dry clean only", "no-wash": "Do not wash"},
   temp: {cold: "cold", warm: "warm", hot: "hot"},
@@ -159,16 +158,29 @@ function fromFabric(it) {
   return null;
 }
 
+
+// Last resort when there's no label and no fabric: typical care for that kind of item.
+function typical(it) {
+  const nm = `${it.name} ${it.sub}`.toLowerCase(), m = (basis, temp, cycle, dry, heat, flags) => ({wash: "machine", temp, cycle, dry, ...(dry === "tumble" ? {heat} : {}), ...(flags ? {flags} : {}), basis});
+  if (it.group === "Ties" || it.group === "Tailoring") return {wash: "dry-clean", basis: "Typical for ties and tailoring"};
+  if (it.square) return {wash: "hand", temp: "cold", dry: "line", basis: "Typical for pocket squares"};
+  if (it.slot === "outer") return m("Typical for jackets", "cold", "gentle", "line", null, ["close-zips"]);
+  if (it.kind === "hoodie" || /jogger|sweat/.test(nm)) return m("Typical for sweats", "cold", "normal", "tumble", "low", ["inside-out"]);
+  if (it.slot === "mid") return m("Typical for knits", "cold", "gentle", "flat", null);
+  return m(`Typical for ${it.group.toLowerCase()}`, "cold", "normal", "tumble", "low");
+}
+
 // Care the page actually uses: label/maker fields win; fabric fills only what they leave out.
 // If the label names a different wash method, nothing is borrowed from fabric.
 function effective(it, label) {
-  const inf = fromFabric(it);
+  let inf = fromFabric(it), kind = "fabric";
+  if (!inf) { inf = typical(it); kind = "typical"; }
   if (label && !missing(label).length) return {...label, inferred: []};
   if (!inf) return label ? {...label, inferred: []} : null;
   if (!label || !label.wash) {
-    const base = {...inf, source: label ? label.source : "fabric", inferred: Object.keys(inf).filter(k => k !== "basis")};
+    const base = {...inf, source: label ? label.source : kind, inferred: Object.keys(inf).filter(k => k !== "basis")};
     if (label) for (const k of Object.keys(label)) if (label[k] !== undefined) base[k] = label[k];
-    if (!label) base.source = "fabric";
+    if (!label) base.source = kind;
     return base;
   }
   if (label.wash !== inf.wash) return {...label, inferred: []};
@@ -279,5 +291,5 @@ function compare(candidate, items, careOf) {
 }
 
 root.WardrobeCare = {ENUM, FLAGS, CARE_KEYS, SOURCE_LABEL, WORDS, LAUNDRY_GROUPS, isLaundry, validate, summary, details, missing,
-  sectionOf, SECTION_TITLE, plan, guess, fromFabric, effective, profile, compare, colorLane, lintLane};
+  sectionOf, SECTION_TITLE, plan, guess, fromFabric, typical, effective, profile, compare, colorLane, lintLane};
 })(typeof window !== "undefined" ? window : globalThis);

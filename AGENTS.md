@@ -83,7 +83,6 @@ Every item in `items` has these **required** fields:
 | `note` | any | Short fact shown on the item (`"Tailored waist"`) |
 | `fabric` | any wearable | Fiber content from the maker's published specs, shown as "Fabric" in item details (`"97% cotton / 3% elastane"`, mill and weight optional). Only add it when a public source confirms it; don't guess. The Laundry page uses it to place items that have no label care |
 | `care` | washable items (Shirts, Pants, Shorts, Sweaters, Outerwear, Tailoring, Ties, Socks, pocket squares) | What the garment label or the maker says about washing. Object; see "Laundry & care" below |
-| `careMine` | same | The owner's own experience ("tumbled on low once, fine"). Shown as "What works for me"; never changes a load |
 | `source` | any | URL where the photo came from |
 | `hex` | any with a photo | Main color estimated from the photo, `"#3e2921"` (lowercase). Drives the color sort; see below |
 | `added` | any | `YYYY-MM-DD` the item was added (the site sets this) |
@@ -97,7 +96,7 @@ Care items (`group: "Care"`, `slot: "care"`) are things that look after the clot
 
 - Required: `id, group, sub, brand, name, slot, photo`.
 - Optional: `color`, `colorFamily` (e.g. a polish color), `size` (e.g. `"8 fl oz"`), `note`, `source`, `hex`, `added`, `removed`.
-- Not allowed: `formality, seasons, warmth`, `care`/`careMine` and every outfit flag (`kind`, `leather`, `pattern`…). The validator rejects them.
+- Not allowed: `formality, seasons, warmth`, `care` and every outfit flag (`kind`, `leather`, `pattern`…). The validator rejects them.
 - Photos can be square crops of the owner's own photos when no product shot exists.
 
 ### Group → slot → sub → kind → typical warmth
@@ -207,7 +206,7 @@ The site used to let the owner add and remove pieces itself; that was removed in
 
 ## Laundry & care
 
-The **Laundry** page answers "what can I wash together, and what do I pull out before drying?" Everything comes from `care.js`.
+The **Laundry** page is simple buckets: wash cold / warm / hot / hand wash / dry clean only, each split by drying (dry low, dry medium, hang dry, lay flat). Care comes from `care.js`.
 
 **`care` object** (only include what's actually known; blanks are fine):
 
@@ -229,10 +228,8 @@ The **Laundry** page answers "what can I wash together, and what do I pull out b
 
 Rules:
 - **Store only what the label or maker says in `care`.** Don't write fabric-based guesses into `care`; leave unknown keys out.
-- **Fabric fills the gaps at runtime.** `care.js` (`fromFabric`, `effective`) works out wash, temperature, cycle and drying from `fabric` (or fabric words in the name) using standard laundering practice, conservatively (the most delicate fiber sets the rule; tailoring, silk and wool coats/trousers go to the cleaner; wool knits are hand wash, lay flat). Label/maker fields always win; fabric only fills keys they leave out, and nothing is borrowed if the label names a different wash method. The page marks these "Based on fabric". Items with neither label nor fabric stay in "Care unknown" and out of loads. So adding an accurate `fabric` is the fastest way to place an item.
-- **Label vs experience.** What the owner has tried goes in `careMine`, never in `care`. Don't loosen `care` (e.g. hang → tumble) because of a note; only the label or the maker can change it.
-- **Best practice only makes loads stricter.** `care.js` splits loads by color lane (whites / lights / darks) and keeps lint shedders (sweats, fleece, terry) apart from the rest, then adds tips (no softener on stretch or performance fabric, inside-out for darks, close zips, wool flat). It never moves an item into a riskier load.
-- **Edits from the site.** The page lets the owner edit care on his phone. Those edits stay in that browser until he taps *Copy for Claude* and pastes the result. To apply: for each entry set the item's `care` (or delete it when `care` is null) and `careMine` (delete when ""), then validate and commit `Update care for <items>`.
+- **Fabric fills the gaps at runtime.** `care.js` (`fromFabric`, `effective`) works out wash, temperature, cycle and drying from `fabric` (or fabric words in the name) using standard laundering practice, conservatively (the most delicate fiber sets the rule; tailoring, silk and wool coats/trousers go to the cleaner; wool knits are hand wash, lay flat). Label/maker fields always win; fabric only fills keys they leave out, and nothing is borrowed if the label names a different wash method. The page marks these "Based on fabric". Items with neither get typical care for their type (`typical`: ties and tailoring dry clean, jackets hang dry, knits lay flat, sweats inside out, everything else cold + dry low), marked "Typical". The owner won't read tags, so don't ask him to; improve care by adding a published `fabric` or maker care instead.
+- **Edits from the site.** The page lets the owner edit care on his phone. Those edits stay in that browser until he taps *Copy for Claude* and pastes the result. To apply: for each entry set the item's `care` (or delete it when `care` is null), then validate and commit `Update care for <items>`.
 
 **Shopping agents:** run `node scripts/care_profile.mjs` for the routine and `--candidate '<json>'` for a purchase. Without code, use the same logic: the routine is mostly what's in "Cold wash + tumble dry". Say plainly what a purchase adds ("This would add a hang-dry item", "dry clean only"). Treat care as a tradeoff unless the owner has made it a requirement (e.g. "must be dryer-safe"). If the listing has no verified care instructions, say so, then judge it from the fabric the same way `care.js` does and label that as fabric-based. While most items still have no `care`, say the routine is only partly known.
 
