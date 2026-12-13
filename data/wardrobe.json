@@ -222,7 +222,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#86472e"
+   "hex": "#bb5e18"
   },
   {
    "id": "009",
@@ -250,7 +250,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#604137"
+   "hex": "#933625"
   },
   {
    "id": "010",
@@ -278,7 +278,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#453837"
+   "hex": "#3f271f"
   },
   {
    "id": "011",
@@ -306,7 +306,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#36383b"
+   "hex": "#232323"
   },
   {
    "id": "012",
@@ -331,7 +331,7 @@
     "spring",
     "fall"
    ],
-   "hex": "#8b6a33"
+   "hex": "#a49376"
   },
   {
    "id": "013",
@@ -354,7 +354,7 @@
     "spring",
     "summer"
    ],
-   "hex": "#bca390"
+   "hex": "#988269"
   },
   {
    "id": "014",
@@ -1603,7 +1603,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#a56d41",
+   "hex": "#8c7656",
    "fabric": "97% cotton / 3% elastane stretch twill",
    "care": {
     "source": "manufacturer",
@@ -4009,6 +4009,136 @@
    "added": "2026-12-13",
    "note": "Exact model and fiber percentages unknown",
    "hex": "#a09a91"
+  },
+  {
+   "id": "141",
+   "group": "Shirts",
+   "sub": "Polos",
+   "brand": "Nike",
+   "name": "UNC polo",
+   "color": "Carolina blue",
+   "colorFamily": "lightblue",
+   "size": "",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1,
+   "kind": "polo",
+   "logo": true,
+   "photo": "images/141.webp",
+   "added": "2026-12-13",
+   "hex": "#82a4c8"
+  },
+  {
+   "id": "142",
+   "group": "Shirts",
+   "sub": "Short-Sleeve Tees",
+   "brand": "Jordan",
+   "name": "UNC Carolina tee",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1,
+   "kind": "tee",
+   "logo": true,
+   "photo": "images/142.webp",
+   "added": "2026-12-13",
+   "hex": "#272322"
+  },
+  {
+   "id": "143",
+   "group": "Shirts",
+   "sub": "Short-Sleeve Tees",
+   "brand": "Nike",
+   "name": "UNC Carolina tee",
+   "color": "Heather gray",
+   "colorFamily": "gray",
+   "size": "",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1,
+   "kind": "tee",
+   "logo": true,
+   "photo": "images/143.webp",
+   "added": "2026-12-13",
+   "hex": "#a29d9b"
+  },
+  {
+   "id": "144",
+   "group": "Shirts",
+   "sub": "Short-Sleeve Tees",
+   "brand": "Nike",
+   "name": "Carolina Panthers Dri-FIT tee",
+   "color": "Panthers blue",
+   "colorFamily": "blue",
+   "size": "",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1,
+   "kind": "tee",
+   "logo": true,
+   "photo": "images/144.webp",
+   "added": "2026-12-13",
+   "hex": "#027db9"
+  },
+  {
+   "id": "145",
+   "group": "Shirts",
+   "sub": "Short-Sleeve Tees",
+   "brand": "Nike",
+   "name": "UNC HEELS tee",
+   "color": "Carolina blue",
+   "colorFamily": "lightblue",
+   "size": "",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1,
+   "kind": "tee",
+   "logo": true,
+   "photo": "images/145.webp",
+   "added": "2026-12-13",
+   "hex": "#98afce"
   }
  ]
 }
