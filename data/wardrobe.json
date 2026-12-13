@@ -1507,7 +1507,8 @@
    "warmth": 3.5,
    "seasons": [
     "spring",
-    "fall"
+    "fall",
+    "winter"
    ],
    "hex": "#7d461f"
   },
