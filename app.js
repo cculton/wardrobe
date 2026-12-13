@@ -39,7 +39,7 @@ const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"Californ
 let ITEMS = [], BY_ID = {}, outfits = [];
 let removed = new Set();
 const MODE_KEY = "wardrobe.mode.v1";
-let openMode = (() => { try { return localStorage.getItem(MODE_KEY) === "open"; } catch (e) { return false; } })();
+let openMode = (() => { try { return localStorage.getItem(MODE_KEY) !== "guided"; } catch (e) { return true; } })();
 // Open mode: no occasion/season/weather/temperature. Full wardrobe in the picker, style-only checks.
 const checkView = (b = state.build) => openMode ? {...b, occ: null, season: null, weather: null, temp: null, open: true} : b;
 // Care items (polish, brushes, lint rollers) show in the closet only; everything else (builder, Surprise me,
@@ -320,7 +320,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "32";
+const VERSION = "33";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
