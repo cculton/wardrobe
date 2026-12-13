@@ -81,6 +81,7 @@ Every item in `items` has these **required** fields:
 | `logo` | any | Graphic/logo piece (casual only) |
 | `weatherproof` | outer, shoes | Array of `"rain"` and/or `"snow"` |
 | `note` | any | Short fact shown on the item (`"Tailored waist"`) |
+| `separates` | suits | The jacket also works on its own as a sport coat. The builder then offers a virtual jacket-only item (id = suit id + `j`, e.g. `079j`) in the Jacket slot; it isn't listed twice in the closet and share links can use it |
 | `fabric` | any wearable | Fiber content from the maker's published specs, shown as "Fabric" in item details (`"97% cotton / 3% elastane"`, mill and weight optional). Only add it when a public source confirms it; don't guess. The Laundry page uses it to place items that have no label care |
 | `care` | washable items (Shirts, Pants, Shorts, Sweaters, Outerwear, Tailoring, Ties, Socks, pocket squares) | What the garment label or the maker says about washing. Object; see "Laundry & care" below |
 | `source` | any | URL where the photo came from |

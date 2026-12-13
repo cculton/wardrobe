@@ -30,8 +30,8 @@ const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", na
 // Care items (lint rollers, polish, brushes) aren't worn, so they skip the outfit fields.
 const CARE_REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", slot:"string" };
 const CARE_OPTIONAL = { color:"string", colorFamily:"string", size:"string" };
-const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care"];
-const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", care:"object", collared:"true", pattern:"true", accent:"true", logo:"true",
+const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care","separates"];
+const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", care:"object", separates:"true", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
   weatherproof:"array", removed:"true", added:"string", hex:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
@@ -117,6 +117,7 @@ if (W.data) {
     if (it.braided && it.slot !== "belt") err(`${where}: braided only applies to belts`);
     if (it.severeOnly && it.slot !== "shoes") err(`${where}: severeOnly only applies to shoes`);
     if (it.leatherSole && it.slot !== "shoes") err(`${where}: leatherSole only applies to shoes`);
+    if (it.separates && it.slot !== "suit") err(`${where}: separates only applies to suits`);
     if (it.square && it.slot !== "extra") err(`${where}: square only applies to extras (pocket squares)`);
     if (Array.isArray(it.weatherproof)) {
       if (!it.weatherproof.length) err(`${where}: weatherproof is empty; omit it instead`);

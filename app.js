@@ -46,7 +46,7 @@ const checkView = (b = state.build) => openMode ? {...b, occ: null, season: null
 // Insights, Fit) works from live(), which leaves them out.
 const isCare = i => i.slot === "care";
 const live = () => ITEMS.filter(i => !removed.has(i.id) && !isCare(i));
-const inCloset = () => ITEMS.filter(i => !removed.has(i.id));
+const inCloset = () => ITEMS.filter(i => !removed.has(i.id) && !i.virtual);   // virtual items (suit jackets worn alone) stay out of the closet
 const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for the raw.githubusercontent image fallback
 // Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
 try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
@@ -429,7 +429,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "42";
+const VERSION = "43";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -509,6 +509,7 @@ function checks(b = state.build) {
   if (belt && bottom?.kind === "jogger") tip("Joggers don't take a belt.");
   if (shoes?.kind === "dress" && bottom?.kind === "shorts") warn("Dress shoes with shorts: switch to sneakers.");
   if (jacket?.id === "072" && bottom?.colorFamily === "navy") tip("A navy blazer with navy pants looks like a mismatched suit. Try gray, charcoal, olive or tobacco.");
+  if (jacket?.parent && bottom && bottom.colorFamily === jacket.colorFamily) tip(`A ${jacket.color.toLowerCase()} suit jacket with ${jacket.color.toLowerCase()} pants looks like a mismatched suit. Wear the full suit, or pick contrasting trousers.`);
   if (occ === "dressy" && !jacket && top) tip("Dressy events usually call for a jacket.");
   if (extras.some(e => e.square) && !jacket) warn("A pocket square needs a jacket.");
   if (socks?.colorFamily === "white" && shoes && shoes.kind !== "sneaker") warn("Wear white athletic socks only with sneakers. Match socks to your pants instead.");
@@ -1361,6 +1362,13 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     MEAS = meas;
     ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i);
     removed = new Set(ITEMS.filter(i => i.removed).map(i => i.id));
+    // Suits marked "separates" also offer their jacket on its own, as a sport coat, in the builder.
+    // The jacket is a virtual item (id = suit id + "j"): not in wardrobe.json and not shown twice in the closet.
+    ITEMS.filter(i => i.slot === "suit" && i.separates && !i.removed).forEach(st => {
+      const j = {...st, id: `${st.id}j`, slot: "jacket", sub: "Sport Coats", name: `${st.name} jacket`, virtual: true, parent: st.id,
+        warmth: Math.max(1.5, (st.warmth || 2) - 1), note: "The suit's jacket worn on its own as a sport coat"};
+      delete j.separates; ITEMS.push(j); BY_ID[j.id] = j;
+    });
     outfits = loadOutfits(seed);
     const bySeed = Object.fromEntries(seed.map(o => [o.id, o]));
     let changed = false;
