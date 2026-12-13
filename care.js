@@ -183,11 +183,11 @@ function effective(it, label) {
     if (!label) base.source = kind;
     return base;
   }
-  if (label.wash !== inf.wash) return {...label, inferred: []};
+  const sameWash = label.wash === inf.wash;
   const out = {...label, inferred: [], basis: inf.basis};
-  for (const k of ["temp", "cycle", "dry", "heat"]) if (out[k] === undefined && inf[k] !== undefined && !(k === "heat" && (out.dry || inf.dry) !== "tumble")) { out[k] = inf[k]; out.inferred.push(k); }
+  for (const k of (sameWash ? ["temp", "cycle", "dry", "heat"] : ["dry", "heat"])) if (out[k] === undefined && inf[k] !== undefined && !(k === "heat" && (out.dry || inf.dry) !== "tumble")) { out[k] = inf[k]; out.inferred.push(k); }
   if (out.dry !== "tumble") delete out.heat;
-  if (inf.flags) { const add = inf.flags.filter(x => !(out.flags || []).includes(x)); if (add.length) { out.flags = [...(out.flags || []), ...add]; out.inferred.push("flags"); } }
+  if (sameWash && inf.flags) { const add = inf.flags.filter(x => !(out.flags || []).includes(x)); if (add.length) { out.flags = [...(out.flags || []), ...add]; out.inferred.push("flags"); } }
   return out;
 }
 
