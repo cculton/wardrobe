@@ -3941,6 +3941,45 @@
     "note": "The listing gives no temperature or drying instructions"
    },
    "added": "2026-12-12"
+  },
+  {
+   "id": "139",
+   "group": "Shirts",
+   "sub": "Short-Sleeve Tees",
+   "brand": "Tailored Athlete",
+   "name": "Textured jersey tee",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "XL",
+   "slot": "top",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 1.2,
+   "kind": "tee",
+   "photo": null,
+   "note": "Heavier textured jersey",
+   "fabric": "48% polyester / 23% cotton / 20% modal / 9% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://tailored-athlete-usa-vognbve9qrk.gorgias.help/en-US/care-guide-5302598",
+    "text": "Machine wash cold 30°C on a gentle cycle. Wash inside out. Tumble dry on low.",
+    "wash": "machine",
+    "temp": "cold",
+    "cycle": "gentle",
+    "dry": "tumble",
+    "heat": "low",
+    "flags": [
+     "inside-out"
+    ],
+    "note": "Tailored Athlete's general T-shirt care guide"
+   },
+   "added": "2026-12-12"
   }
  ]
 }
