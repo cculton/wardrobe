@@ -1745,7 +1745,13 @@
     "winter"
    ],
    "hex": "#1e1e1e",
-   "fabric": "95% cotton / 5% spandex"
+   "fabric": "95% cotton / 5% spandex",
+   "care": {
+    "source": "label",
+    "text": "Machine wash",
+    "wash": "machine",
+    "note": "Label gives no temperature or drying instructions"
+   }
   },
   {
    "id": "055",
@@ -1770,7 +1776,13 @@
     "winter"
    ],
    "hex": "#18191f",
-   "fabric": "95% cotton / 5% spandex"
+   "fabric": "95% cotton / 5% spandex",
+   "care": {
+    "source": "label",
+    "text": "Machine wash",
+    "wash": "machine",
+    "note": "Label gives no temperature or drying instructions"
+   }
   },
   {
    "id": "056",
