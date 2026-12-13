@@ -590,7 +590,14 @@
     "fall"
    ],
    "hex": "#e7586e",
-   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/CG194",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "023",
@@ -615,7 +622,14 @@
     "fall"
    ],
    "hex": "#5f6253",
-   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/CG194",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "024",
@@ -641,7 +655,14 @@
     "fall"
    ],
    "hex": "#2e374f",
-   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/CG194",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "025",
@@ -667,7 +688,14 @@
     "fall"
    ],
    "hex": "#232222",
-   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane"
+   "fabric": "42% recycled polyester / 27% Tencel lyocell / 24% cotton / 7% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/CG194",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "026",
@@ -750,7 +778,14 @@
     "winter"
    ],
    "hex": "#e4e4e1",
-   "fabric": "100% organic cotton oxford"
+   "fabric": "100% organic cotton oxford",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://jcrew.com/p/mens/categories/clothing/shirts/broken-in-oxford/broken-in-garment-dyed-organic-cotton-oxford-shirt/BE994",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "029",
@@ -881,7 +916,23 @@
     "summer"
    ],
    "hex": "#d6d4d5",
-   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)"
+   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
+    "text": "Machine Wash Cold. Do Not Bleach. Tumble Dry Low. Do Not Iron. Do Not Dry Clean. Wash With Like Colors.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ],
+    "note": "Wording combined from lululemon's Airing Easy listings; confirm against the label"
+   }
   },
   {
    "id": "035",
@@ -975,7 +1026,23 @@
     "summer"
    ],
    "hex": "#282630",
-   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)"
+   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
+    "text": "Machine Wash Cold. Do Not Bleach. Tumble Dry Low. Do Not Iron. Do Not Dry Clean. Wash With Like Colors.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ],
+    "note": "Wording combined from lululemon's Airing Easy listings; confirm against the label"
+   }
   },
   {
    "id": "039",
@@ -1000,7 +1067,23 @@
     "fall"
    ],
    "hex": "#201c1c",
-   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)"
+   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
+    "text": "Machine Wash Cold. Do Not Bleach. Tumble Dry Low. Do Not Iron. Do Not Dry Clean. Wash With Like Colors.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ],
+    "note": "Wording combined from lululemon's Airing Easy listings; confirm against the label"
+   }
   },
   {
    "id": "040",
@@ -1142,7 +1225,14 @@
    ],
    "note": "2-in-1 swim short",
    "hex": "#728aa9",
-   "fabric": "Shell 90% polyester / 10% elastane; liner 88% polyester / 12% elastane"
+   "fabric": "Shell 90% polyester / 10% elastane; liner 88% polyester / 12% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://factory.jcrew.com/p/mens/categories/clothing/swim/6-inch-trunks/6quot-two-in-one-quick-drying-short/CR869",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "046",
@@ -1167,7 +1257,14 @@
    ],
    "note": "2-in-1 swim short",
    "hex": "#292f44",
-   "fabric": "Shell 90% polyester / 10% elastane; liner 88% polyester / 12% elastane"
+   "fabric": "Shell 90% polyester / 10% elastane; liner 88% polyester / 12% elastane",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://factory.jcrew.com/p/mens/categories/clothing/swim/6-inch-trunks/6quot-two-in-one-quick-drying-short/CR869",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "047",
@@ -1194,7 +1291,14 @@
     "winter"
    ],
    "hex": "#262733",
-   "fabric": "97% cotton / 3% elastane stretch twill"
+   "fabric": "97% cotton / 3% elastane stretch twill",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/AR886",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "048",
@@ -1221,7 +1325,14 @@
     "winter"
    ],
    "hex": "#5d4d37",
-   "fabric": "97% cotton / 3% elastane stretch twill"
+   "fabric": "97% cotton / 3% elastane stretch twill",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/AR886",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "049",
@@ -1248,7 +1359,14 @@
     "winter"
    ],
    "hex": "#383738",
-   "fabric": "97% cotton / 3% elastane stretch twill"
+   "fabric": "97% cotton / 3% elastane stretch twill",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/AR886",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "050",
@@ -1273,7 +1391,14 @@
     "winter"
    ],
    "hex": "#a56d41",
-   "fabric": "97% cotton / 3% elastane stretch twill"
+   "fabric": "97% cotton / 3% elastane stretch twill",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/AR886",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "051",
@@ -1352,7 +1477,22 @@
     "winter"
    ],
    "hex": "#363638",
-   "fabric": "53% elastomultiester / 47% recycled polyester (Warpstreme)"
+   "fabric": "53% elastomultiester / 47% recycled polyester (Warpstreme)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.lululemon.com/en-ca/p/abc-pant-classic-30/uapv0nu4sj",
+    "text": "Machine Wash Cold. Do Not Bleach. Tumble Dry Low. Do Not Iron. Do Not Dry Clean. Wash With Like Colors.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "054",
@@ -1450,7 +1590,14 @@
     "fall"
    ],
    "hex": "#2a2d40",
-   "fabric": "100% cotton twill, 10 oz; fully lined"
+   "fabric": "100% cotton twill, 10 oz; fully lined",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.themodestman.com/j-crew-harrington-jacket-in-twill-cotton/",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   }
   },
   {
    "id": "058",
@@ -1640,7 +1787,23 @@
     "winter"
    ],
    "hex": "#a76b03",
-   "fabric": "52% polyester / 42% cotton / 6% Lycra elastane French terry"
+   "fabric": "52% polyester / 42% cotton / 6% Lycra elastane French terry",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://apparel.onepeloton.com/products/city-sweat-pullover-hoodie-1",
+    "text": "Machine wash cold with like colors. Do not bleach, iron, or dry clean. Tumble dry low.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ],
+    "note": "From lululemon's product copy on its Peloton co-listing"
+   }
   },
   {
    "id": "066",
@@ -2153,7 +2316,13 @@
     "winter"
    ],
    "hex": "#24362a",
-   "fabric": "100% silk grenadine, woven in Lake Como"
+   "fabric": "100% silk grenadine, woven in Lake Como",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.charlestyrwhitt.com/intl/silk-grenadine-tie---dark-green/TIL0640DGN.html",
+    "text": "Dry clean only",
+    "wash": "dry-clean"
+   }
   },
   {
    "id": "086",
@@ -2631,7 +2800,22 @@
    "photo": "images/104.webp",
    "added": "2026-12-12",
    "hex": "#1a2632",
-   "fabric": "53% elastomultiester / 47% recycled polyester (Warpstreme)"
+   "fabric": "53% elastomultiester / 47% recycled polyester (Warpstreme)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.lululemon.com/en-ca/p/abc-pant-classic-30/uapv0nu4sj",
+    "text": "Machine Wash Cold. Do Not Bleach. Tumble Dry Low. Do Not Iron. Do Not Dry Clean. Wash With Like Colors.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "105",
