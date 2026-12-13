@@ -2870,7 +2870,7 @@
   {
    "id": "116",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Casual",
    "brand": "IDEGG",
    "name": "No-show socks",
    "color": "White",
@@ -2895,7 +2895,7 @@
   {
    "id": "117",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Casual",
    "brand": "IDEGG",
    "name": "No-show socks",
    "color": "Gray",
@@ -2921,7 +2921,7 @@
   {
    "id": "118",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Athletic",
    "brand": "Saucony",
    "name": "Running no-show socks",
    "color": "Gray",
@@ -2946,7 +2946,7 @@
   {
    "id": "119",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Athletic",
    "brand": "CelerSport",
    "name": "Cushioned ankle socks",
    "color": "White",
@@ -2971,7 +2971,7 @@
   {
    "id": "120",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Athletic",
    "brand": "CelerSport",
    "name": "Cushioned ankle socks",
    "color": "Black",
@@ -2991,12 +2991,12 @@
    "photo": "images/120.png",
    "added": "2026-12-12",
    "note": "Cushioned",
-   "hex": "#121213"
+   "hex": "#121312"
   },
   {
    "id": "121",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Dress",
    "brand": "Forony",
    "name": "Bamboo dress socks",
    "color": "Khaki",
@@ -3023,7 +3023,7 @@
   {
    "id": "122",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Dress",
    "brand": "Forony",
    "name": "Bamboo dress socks",
    "color": "Light gray",
@@ -3050,7 +3050,7 @@
   {
    "id": "123",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Dress",
    "brand": "Van Heusen",
    "name": "Mid-calf dress socks",
    "color": "Black",
@@ -3077,7 +3077,7 @@
   {
    "id": "124",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Dress",
    "brand": "Van Heusen",
    "name": "Mid-calf dress socks",
    "color": "Navy",
@@ -3104,7 +3104,7 @@
   {
    "id": "125",
    "group": "Socks",
-   "sub": "Socks",
+   "sub": "Dress",
    "brand": "Van Heusen",
    "name": "Mid-calf dress socks",
    "color": "Charcoal",
@@ -3145,11 +3145,11 @@
    "group": "Care",
    "sub": "Fabric care",
    "brand": "",
-   "name": "Lint rollers (×2)",
+   "name": "Lint roller",
    "slot": "care",
    "photo": "images/127.png",
    "added": "2026-12-12",
-   "hex": "#292929"
+   "hex": "#2a2a2a"
   },
   {
    "id": "128",
@@ -3199,7 +3199,7 @@
    "photo": "images/131.png",
    "added": "2026-12-12",
    "note": "Red wood handle",
-   "hex": "#4a3629"
+   "hex": "#4d3528"
   },
   {
    "id": "132",
