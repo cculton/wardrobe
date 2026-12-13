@@ -2295,14 +2295,14 @@
     "work"
    ],
    "note": "Replaced lost Ray-Ban Clubmaster",
-   "photo": "images/093.webp",
+   "photo": "images/093.png",
    "warmth": 0,
    "seasons": [
     "spring",
     "summer",
     "fall"
    ],
-   "hex": "#626a5d"
+   "hex": "#596753"
   },
   {
    "id": "094",
@@ -2319,7 +2319,7 @@
     "work"
    ],
    "leather": "brown",
-   "photo": "images/094.webp",
+   "photo": "images/094.png",
    "source": "https://www.bezali.com/products/timex-mens-tw2r42600-weekender-chronograph-brown-leather-watch",
    "warmth": 0,
    "seasons": [
@@ -2328,7 +2328,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#626062"
+   "hex": "#626564"
   },
   {
    "id": "095",
@@ -2345,7 +2345,7 @@
     "dressy"
    ],
    "leather": "brown",
-   "photo": "images/095.webp",
+   "photo": "images/095.png",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -2353,7 +2353,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#6d594f"
+   "hex": "#6e594b"
   },
   {
    "id": "096",
@@ -2371,7 +2371,7 @@
     "dressy"
    ],
    "metal": true,
-   "photo": "images/096.webp",
+   "photo": "images/096.png",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -2379,7 +2379,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#8e8e8e"
+   "hex": "#6f6e6e"
   },
   {
    "id": "097",
@@ -2396,7 +2396,7 @@
     "dressy"
    ],
    "square": true,
-   "photo": "images/097.webp",
+   "photo": "images/097.png",
    "warmth": 0,
    "seasons": [
     "spring",
@@ -2404,7 +2404,7 @@
     "fall",
     "winter"
    ],
-   "hex": "#f1f0f4"
+   "hex": "#eeeeee"
   },
   {
    "id": "098",
@@ -2422,13 +2422,13 @@
    ],
    "square": true,
    "pattern": true,
-   "photo": "images/098.webp",
+   "photo": "images/098.png",
    "warmth": 0,
    "seasons": [
     "spring",
     "fall"
    ],
-   "hex": "#434135"
+   "hex": "#313123"
   },
   {
    "id": "099",
@@ -2887,10 +2887,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/116.webp",
+   "photo": "images/116.png",
    "added": "2026-12-12",
    "note": "Anti-slip heel grip",
-   "hex": "#e8e8e8"
+   "hex": "#eeeeee"
   },
   {
    "id": "117",
@@ -2913,10 +2913,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/117.webp",
+   "photo": "images/117.png",
    "added": "2026-12-12",
    "note": "Anti-slip heel grip",
-   "hex": "#999895"
+   "hex": "#8f8f8e"
   },
   {
    "id": "118",
@@ -2938,10 +2938,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/118.webp",
+   "photo": "images/118.png",
    "added": "2026-12-12",
    "note": "No-show, for running",
-   "hex": "#5e6064"
+   "hex": "#2e2e30"
   },
   {
    "id": "119",
@@ -2963,10 +2963,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/119.webp",
+   "photo": "images/119.png",
    "added": "2026-12-12",
    "note": "Cushioned",
-   "hex": "#d8d7dc"
+   "hex": "#eeeeee"
   },
   {
    "id": "120",
@@ -2988,10 +2988,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/120.webp",
+   "photo": "images/120.png",
    "added": "2026-12-12",
    "note": "Cushioned",
-   "hex": "#2c2b30"
+   "hex": "#121213"
   },
   {
    "id": "121",
@@ -3015,9 +3015,9 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/121.webp",
+   "photo": "images/121.png",
    "added": "2026-12-12",
-   "hex": "#c8bcac",
+   "hex": "#d2c7b5",
    "note": "Bamboo rayon"
   },
   {
@@ -3042,9 +3042,9 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/122.webp",
+   "photo": "images/122.png",
    "added": "2026-12-12",
-   "hex": "#929192",
+   "hex": "#8f8f8f",
    "note": "Bamboo rayon"
   },
   {
@@ -3069,10 +3069,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/123.webp",
+   "photo": "images/123.png",
    "added": "2026-12-12",
    "note": "Lightweight",
-   "hex": "#1d1a18"
+   "hex": "#141312"
   },
   {
    "id": "124",
@@ -3096,10 +3096,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/124.webp",
+   "photo": "images/124.png",
    "added": "2026-12-12",
    "note": "Lightweight",
-   "hex": "#1c1f2b"
+   "hex": "#161a25"
   },
   {
    "id": "125",
@@ -3123,10 +3123,10 @@
     "winter"
    ],
    "warmth": 0,
-   "photo": "images/125.webp",
+   "photo": "images/125.png",
    "added": "2026-12-12",
    "note": "Lightweight",
-   "hex": "#4a4a4c"
+   "hex": "#2e2d2c"
   },
   {
    "id": "126",
@@ -3135,9 +3135,10 @@
    "brand": "",
    "name": "Electric lint remover",
    "slot": "care",
-   "photo": "images/126.webp",
+   "photo": "images/126.png",
    "added": "2026-12-12",
-   "note": "Model Q20"
+   "note": "Model Q20",
+   "hex": "#9259ba"
   },
   {
    "id": "127",
@@ -3146,8 +3147,9 @@
    "brand": "",
    "name": "Lint rollers (×2)",
    "slot": "care",
-   "photo": "images/127.webp",
-   "added": "2026-12-12"
+   "photo": "images/127.png",
+   "added": "2026-12-12",
+   "hex": "#292929"
   },
   {
    "id": "128",
@@ -3156,10 +3158,11 @@
    "brand": "Lexol",
    "name": "Leather Deep Cleaner",
    "slot": "care",
-   "photo": "images/128.webp",
+   "photo": "images/128.png",
    "added": "2026-12-12",
    "size": "8 fl oz",
-   "note": "Original formula"
+   "note": "Original formula",
+   "hex": "#eb5907"
   },
   {
    "id": "129",
@@ -3168,9 +3171,10 @@
    "brand": "Venetian",
    "name": "Shoe Cream",
    "slot": "care",
-   "photo": "images/129.webp",
+   "photo": "images/129.png",
    "added": "2026-12-12",
-   "color": "Neutral"
+   "color": "Neutral",
+   "hex": "#ece3cb"
   },
   {
    "id": "130",
@@ -3179,10 +3183,11 @@
    "brand": "Andar",
    "name": "Leather Cream",
    "slot": "care",
-   "photo": "images/130.webp",
+   "photo": "images/130.png",
    "added": "2026-12-12",
    "size": "1 oz",
-   "note": "All natural"
+   "note": "All natural",
+   "hex": "#1a2531"
   },
   {
    "id": "131",
@@ -3191,9 +3196,10 @@
    "brand": "",
    "name": "Horsehair brush",
    "slot": "care",
-   "photo": "images/131.webp",
+   "photo": "images/131.png",
    "added": "2026-12-12",
-   "note": "Red wood handle"
+   "note": "Red wood handle",
+   "hex": "#4a3629"
   },
   {
    "id": "132",
@@ -3202,10 +3208,11 @@
    "brand": "Kiwi",
    "name": "Shoe polish",
    "slot": "care",
-   "photo": "images/132.webp",
+   "photo": "images/132.png",
    "added": "2026-12-12",
    "color": "Brown",
-   "colorFamily": "brown"
+   "colorFamily": "brown",
+   "hex": "#523328"
   },
   {
    "id": "133",
@@ -3214,10 +3221,11 @@
    "brand": "",
    "name": "Shoe polish",
    "slot": "care",
-   "photo": "images/133.webp",
+   "photo": "images/133.png",
    "added": "2026-12-12",
    "color": "Black",
-   "colorFamily": "black"
+   "colorFamily": "black",
+   "hex": "#141312"
   },
   {
    "id": "134",
@@ -3226,10 +3234,11 @@
    "brand": "Kiwi",
    "name": "Shoe polish",
    "slot": "care",
-   "photo": "images/134.webp",
+   "photo": "images/134.png",
    "added": "2026-12-12",
    "color": "Cordovan",
-   "colorFamily": "burgundy"
+   "colorFamily": "burgundy",
+   "hex": "#6c1225"
   },
   {
    "id": "135",
@@ -3238,9 +3247,10 @@
    "brand": "",
    "name": "Shoe shine kit",
    "slot": "care",
-   "photo": "images/135.webp",
+   "photo": "images/135.png",
    "added": "2026-12-12",
-   "note": "Case, dauber brush, cloth"
+   "note": "Case, dauber brush, cloth",
+   "hex": "#130f0c"
   }
  ]
 }
