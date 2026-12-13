@@ -3908,6 +3908,38 @@
    "photo": "images/137.png",
    "added": "2026-12-12",
    "hex": "#eeeeee"
+  },
+  {
+   "id": "138",
+   "group": "Pants",
+   "sub": "Chinos & Trousers",
+   "brand": "J.Crew",
+   "name": "770 chino",
+   "color": "Stone",
+   "colorFamily": "tan",
+   "size": "32×32",
+   "slot": "bottom",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "warmth": 2,
+   "kind": "chino",
+   "photo": null,
+   "fabric": "97% cotton / 3% elastane stretch twill",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://www.jcrew.com/p/AR886",
+    "text": "Machine wash.",
+    "wash": "machine",
+    "note": "The listing gives no temperature or drying instructions"
+   },
+   "added": "2026-12-12"
   }
  ]
 }
