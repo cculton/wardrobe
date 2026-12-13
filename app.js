@@ -276,7 +276,8 @@ const PROMPT_ORDER = ["outer","jacket","mid","top","tie","bottom","belt","shoes"
 function piece(it) {
   const bits = [it.color, it.brand, it.name].filter(Boolean).join(" ");
   const fl = [it.suede && !/suede/i.test(it.name) && "suede", it.pattern && "patterned", it.metal && "metal bracelet"].filter(Boolean);
-  return `${bits}${fl.length ? ` (${fl.join(", ")})` : ""}${it.hex ? `, main color ${it.hex}` : ""}`;
+  const photo = it.photo ? `, reference photo ${new URL(it.photo, location.href.split("#")[0]).href}` : "";
+  return `[ID ${it.id}] ${bits}${fl.length ? ` (${fl.join(", ")})` : ""}${it.hex ? `, main color ${it.hex}` : ""}${photo}`;
 }
 function mockupPrompt(b = state.build) {
   const lines = [];
@@ -296,7 +297,7 @@ function mockupPrompt(b = state.build) {
     ...lines,
     "",
     `Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`,
-    `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
+    `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Each item has a unique ID in brackets: use these IDs to refer to items exactly (for example, when asked to change one piece). If you can open the reference photos, match each garment to its photo. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
   ].join("\n");
 }
 function renderMockup() {
@@ -311,7 +312,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "29";
+const VERSION = "30";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
