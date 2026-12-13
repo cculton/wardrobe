@@ -490,3 +490,36 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .src-fabric{color:#7a5a12;border-color:#e6d6a8;background:#fbf6e6!important}
 .care-part.fab{border-top:1px dashed var(--line);padding-top:8px}
 .lnote.small{font-size:12.5px;margin:0 0 8px;color:var(--tip)}
+
+/* pack */
+.pack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.pack-form,.pack-out{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.pack-form{display:flex;flex-direction:column;gap:16px}
+.pk-row{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start}
+.pk-lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-3);padding-top:8px}
+.pk-input{width:100%;border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;background:var(--card);outline:none;font-size:14px;font-family:inherit}
+.pk-input:focus{border-color:var(--ink)}
+textarea.pk-input{resize:vertical}
+.pk-dates{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.pk-dates label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.pk-dates .pk-input{width:auto}
+.pk-num{width:72px!important}
+.pk-note{font-size:12.5px;color:var(--ink-2);margin:6px 0 0}
+.pk-dates .pk-note{margin:0}
+.pk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pk-chips .chip{background:var(--card)}
+.pk-chips .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pk-seg button{white-space:nowrap}
+.pk-actions{display:flex;justify-content:flex-end}
+.pack-out{position:sticky;top:84px}
+.pk-out-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#pkText{width:100%;margin-top:12px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:8px;padding:10px;resize:vertical}
+@media (max-width:900px){.pack{grid-template-columns:1fr}.pack-out{position:static}}
+@media (max-width:640px){
+  .pk-row{grid-template-columns:1fr;gap:6px}
+  .pk-lab{padding-top:0}
+  .pack-form,.pack-out{padding:14px}
+  .pk-seg{width:100%;display:grid;grid-template-columns:repeat(var(--cols,3),1fr);border-radius:16px}
+  .pk-seg button{padding:7px 6px}
+}
+@media (max-width:420px){.tabs a{padding:6px 6px;font-size:12.5px}}

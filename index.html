@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="styles.css?v=49">
 </head>
 <body>
 <header class="masthead">
@@ -26,6 +26,7 @@
       <a href="#insights" data-tab="insights">Insights</a>
       <a href="#laundry" data-tab="laundry">Laundry</a>
       <a href="#fit" data-tab="fit">Fit</a>
+      <a href="#pack" data-tab="pack">Pack</a>
     </nav>
   </div>
 </header>
@@ -179,12 +180,68 @@
     </div>
     <div id="fitBody"></div>
   </section>
+  <!-- PACK -->
+  <section id="view-pack" class="view" hidden>
+    <div class="intro"><h1>Pack for a trip</h1>
+      <p class="stats">Set the trip, then copy the prompt into Claude, ChatGPT or Gemini. It checks the forecast and builds a packing list from your closet.</p></div>
+    <div class="pack">
+      <form class="pack-form" id="packForm" autocomplete="off">
+        <div class="pk-row">
+          <label class="pk-lab" for="pkDest">Destination</label>
+          <div><input id="pkDest" class="pk-input" placeholder="City, ST or City, Country">
+            <div class="pk-note" id="pkWx"></div></div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Dates</span>
+          <div class="pk-dates">
+            <label>Leaving <input type="date" id="pkStart" class="pk-input"></label>
+            <label>Nights <input type="number" id="pkNights" class="pk-input pk-num" min="1" max="30" value="4"></label>
+            <span class="pk-note" id="pkSpan"></span>
+          </div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Activities</span>
+          <div class="pk-chips" id="pkActs"></div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Dressiest moment</span>
+          <div class="seg small pk-seg" id="pkDress" role="group" aria-label="Dressiest moment"></div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Getting there</span>
+          <div class="seg small pk-seg" id="pkTravel" role="group" aria-label="Getting there"></div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Luggage</span>
+          <div class="seg small pk-seg" id="pkBag" role="group" aria-label="Luggage"></div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Room in the bag</span>
+          <div class="seg small pk-seg" id="pkRoom" role="group" aria-label="Room in the bag"></div>
+        </div>
+        <div class="pk-row">
+          <span class="pk-lab">Laundry there</span>
+          <div class="seg small pk-seg" id="pkLaundry" role="group" aria-label="Laundry on the trip"></div>
+        </div>
+        <div class="pk-row">
+          <label class="pk-lab" for="pkNotes">Notes</label>
+          <textarea id="pkNotes" class="pk-input" rows="2" maxlength="600" placeholder="Dress codes, specific plans, must-brings…"></textarea>
+        </div>
+        <div class="pk-actions"><button type="button" class="btn ghost" id="pkReset">Reset</button></div>
+      </form>
+      <div class="pack-out">
+        <div class="pk-out-head"><h2>Your prompt</h2><button class="btn primary" id="pkCopy">Copy prompt</button></div>
+        <p class="pk-note">Works best in a tool that can search the web for the forecast. It includes your full inventory, so you can paste it anywhere.</p>
+        <textarea id="pkText" readonly rows="22"></textarea>
+      </div>
+    </div>
+  </section>
 </main>
 
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=48"></script>
-<script src="app.js?v=48"></script>
+<script src="care.js?v=49"></script>
+<script src="app.js?v=49"></script>
 </body>
 </html>
