@@ -423,6 +423,8 @@ function mockupPrompt(b = state.build) {
   return [
     `Create a photorealistic, full-body fashion mockup of a tall, lean man in his early 30s (6'2", about 180 lb) wearing exactly this outfit${b.name ? ` ("${b.name}")` : ""}, layers listed from the outside in:`,
     "",
+    "Use the reference photos of the user included in your context so the man in the mockup looks like the user: match his face, hair, skin tone and build. If no photos of the user are available, say so.",
+    "",
     ...lines,
     "",
     ...(openMode ? [] : [`Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`]),
@@ -441,7 +443,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "45";
+const VERSION = "46";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
