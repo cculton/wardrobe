@@ -916,7 +916,7 @@
     "summer"
    ],
    "hex": "#d6d4d5",
-   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)",
+   "fabric": "52% recycled polyester / 44% elastomultiester / 4% elastane (WovenAir)",
    "care": {
     "source": "manufacturer",
     "url": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
@@ -1026,7 +1026,7 @@
     "summer"
    ],
    "hex": "#282630",
-   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)",
+   "fabric": "52% recycled polyester / 44% elastomultiester / 4% elastane (WovenAir)",
    "care": {
     "source": "manufacturer",
     "url": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
@@ -1067,7 +1067,7 @@
     "fall"
    ],
    "hex": "#201c1c",
-   "fabric": "Recycled polyester / elastomultiester / elastane (WovenAir)",
+   "fabric": "52% recycled polyester / 44% elastomultiester / 4% elastane (WovenAir)",
    "care": {
     "source": "manufacturer",
     "url": "https://shop.lululemon.com/p/men-ss-tops/Airing-Easy-Short-SS-Button/_/prod8980451",
@@ -1450,7 +1450,23 @@
     "fall",
     "winter"
    ],
-   "hex": "#6e5630"
+   "hex": "#6e5630",
+   "fabric": "54% elastomultiester / 33% cotton / 13% elastane (Utilitech)",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.lululemon.com/en-ca/p/abc-pant-classic-utilitech-34/ksn294tb71",
+    "text": "Machine Wash Cold. Do Not Bleach. Tumble Dry Low. Do Not Iron. Do Not Dry Clean. Wash With Like Colors.",
+    "wash": "machine",
+    "temp": "cold",
+    "dry": "tumble",
+    "heat": "low",
+    "bleach": "none",
+    "iron": "none",
+    "dryClean": "no",
+    "flags": [
+     "like-colors"
+    ]
+   }
   },
   {
    "id": "053",
