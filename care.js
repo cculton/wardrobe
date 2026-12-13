@@ -1,0 +1,227 @@
+/* Laundry & care rules. Plain script shared by the site (window.WardrobeCare) and by
+   scripts/care_profile.mjs (globalThis.WardrobeCare). No dependencies.
+
+   Two layers, never mixed:
+   - Label rules come from item.care (what the garment label or the maker says). Only these decide loads.
+   - Best practice (color lanes, lint, softener, inside-out…) only ever makes loads stricter or adds tips.
+   item.careMine ("what works for me") is shown but never changes a load. */
+(function (root) {
+"use strict";
+
+const ENUM = {
+  source:   ["label", "manufacturer", "unverified"],
+  wash:     ["machine", "hand", "dry-clean", "no-wash"],
+  temp:     ["cold", "warm", "hot"],
+  cycle:    ["normal", "permanent-press", "gentle"],
+  dry:      ["tumble", "line", "flat", "none"],
+  heat:     ["low", "medium", "high", "none"],
+  bleach:   ["any", "non-chlorine", "none"],
+  iron:     ["low", "medium", "high", "none"],
+  dryClean: ["ok", "no"],
+};
+const FLAGS = {
+  "wash-separately": "Wash separately",
+  "like-colors":     "Wash with like colors",
+  "inside-out":      "Wash inside out",
+  "close-zips":      "Close zips & fasteners",
+  "no-softener":     "No fabric softener",
+  "garment-bag":     "Use a mesh bag",
+  "reshape":         "Reshape while damp",
+  "remove-promptly": "Remove promptly",
+};
+const CARE_KEYS = ["source", "url", "text", "wash", "temp", "cycle", "dry", "heat", "bleach", "iron", "dryClean", "flags", "note"];
+const SOURCE_LABEL = {label: "Garment label", manufacturer: "Maker's listing", unverified: "Not verified"};
+const WORDS = {
+  wash: {machine: "Machine wash", hand: "Hand wash", "dry-clean": "Dry clean only", "no-wash": "Do not wash"},
+  temp: {cold: "cold", warm: "warm", hot: "hot"},
+  cycle: {normal: "normal cycle", "permanent-press": "permanent press", gentle: "gentle cycle"},
+  dry: {tumble: "Tumble dry", line: "Hang / line dry", flat: "Lay flat to dry", none: "Do not tumble dry"},
+  heat: {low: "low", medium: "medium", high: "high", none: "no heat"},
+  bleach: {any: "Any bleach", "non-chlorine": "Non-chlorine bleach only", none: "Do not bleach"},
+  iron: {low: "Iron low", medium: "Iron medium", high: "Iron high", none: "Do not iron"},
+  dryClean: {ok: "Dry cleanable", no: "Do not dry clean"},
+};
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+// Which inventory items belong on the laundry page (not shoes, belts, watches, sunglasses or care tools).
+const LAUNDRY_GROUPS = ["Shirts", "Pants", "Shorts", "Sweaters", "Outerwear", "Tailoring", "Ties", "Socks"];
+const isLaundry = it => !it.removed && (LAUNDRY_GROUPS.includes(it.group) || (it.slot === "extra" && it.square));
+
+/* ---------- validation (used by scripts/validate.mjs) ---------- */
+function validate(care, where, err) {
+  if (care === null || typeof care !== "object" || Array.isArray(care)) return err(`${where}: care must be an object`);
+  for (const k of Object.keys(care)) if (!CARE_KEYS.includes(k)) err(`${where}: care.${k} isn't a care field (${CARE_KEYS.join(", ")})`);
+  if (!care.source) err(`${where}: care.source is required (label, manufacturer or unverified)`);
+  for (const [k, vals] of Object.entries(ENUM)) if (care[k] !== undefined && !vals.includes(care[k])) err(`${where}: care.${k} "${care[k]}" must be one of ${vals.join(", ")}`);
+  if (care.flags !== undefined) {
+    if (!Array.isArray(care.flags) || !care.flags.length) err(`${where}: care.flags must be a non-empty array (omit it if none)`);
+    else care.flags.forEach(f => FLAGS[f] || err(`${where}: care.flag "${f}" must be one of ${Object.keys(FLAGS).join(", ")}`));
+  }
+  for (const k of ["text", "note", "url"]) if (care[k] !== undefined && (typeof care[k] !== "string" || !care[k].trim())) err(`${where}: care.${k} must be non-empty text (omit it if none)`);
+  if (care.url !== undefined && !/^https?:\/\//.test(care.url)) err(`${where}: care.url must be a URL`);
+  if (care.source === "manufacturer" && !care.url) err(`${where}: care from the maker needs care.url (the listing it came from)`);
+  if (care.heat !== undefined && care.dry !== "tumble") err(`${where}: care.heat only applies when care.dry is "tumble"`);
+  if (["dry-clean", "no-wash"].includes(care.wash) && (care.temp || care.cycle)) err(`${where}: dry-clean / no-wash items don't take care.temp or care.cycle`);
+}
+
+/* ---------- classification ---------- */
+// One-line plain-English summary of what the label says.
+function summary(c) {
+  if (!c || !c.wash) return "";
+  if (c.wash === "dry-clean" || c.wash === "no-wash") return WORDS.wash[c.wash];
+  const w = `${WORDS.wash[c.wash]}${c.temp ? " " + WORDS.temp[c.temp] : ""}${c.cycle && c.cycle !== "normal" ? ", " + WORDS.cycle[c.cycle] : ""}`;
+  const d = c.dry ? (c.dry === "tumble" ? `tumble dry${c.heat ? " " + WORDS.heat[c.heat] : ""}` : WORDS.dry[c.dry].toLowerCase()) : "";
+  return [w, d].filter(Boolean).join(" · ");
+}
+function details(c) {
+  if (!c) return [];
+  const out = [];
+  if (c.bleach) out.push(WORDS.bleach[c.bleach]);
+  if (c.iron) out.push(WORDS.iron[c.iron]);
+  if (c.dryClean) out.push(WORDS.dryClean[c.dryClean]);
+  (c.flags || []).forEach(f => out.push(FLAGS[f]));
+  return out;
+}
+
+// What's missing before an item can join a load. Empty = complete.
+function missing(c) {
+  if (!c) return ["care info"];
+  if (!c.wash) return ["wash method"];
+  if (c.wash === "dry-clean" || c.wash === "no-wash") return [];
+  const m = [];
+  if (c.wash === "machine" && !c.temp) m.push("water temperature");
+  if (!c.dry) m.push("drying method");
+  return m;
+}
+
+// Section an item lands in. Only the label decides this.
+function sectionOf(c) {
+  if (missing(c).length) return "unknown";
+  if (c.wash === "dry-clean" || c.wash === "no-wash") return "pro";
+  if (c.wash === "hand" || c.cycle === "gentle") return "delicate";
+  const t = c.temp || "cold";
+  return `${t}-${c.dry === "tumble" ? "tumble" : "hang"}`;
+}
+const SECTION_TITLE = s => s === "unknown" ? "Care unknown"
+  : s === "pro" ? "Professional / specialty care"
+  : s === "delicate" ? "Delicate / hand wash"
+  : `${cap(s.split("-")[0])} wash + ${s.endsWith("tumble") ? "tumble dry" : "hang dry"}`;
+const SECTION_ORDER = ["cold-tumble", "cold-hang", "warm-tumble", "warm-hang", "hot-tumble", "hot-hang", "delicate", "pro", "unknown"];
+
+/* ---------- best-practice lanes ---------- */
+// Color lanes: whites, lights, darks. Dye from darks and mid tones can grey whites.
+const COLOR_LANE = {white: "whites", lightblue: "lights", tan: "lights", silver: "lights", gray: "lights", salmon: "lights", coral: "lights", gold: "lights"};
+const colorLane = it => COLOR_LANE[it.colorFamily] || "darks";
+const LANE_TITLE = {whites: "Whites", lights: "Lights", darks: "Darks"};
+
+// Lint: fleece, terry and sweatshirts shed; synthetics and stretch fabrics grab lint. Keep them apart.
+const SYNTH = /^(\d+%\s*)?(recycled\s+)?(polyester|nylon|elastomultiester|polyamide|spandex|elastane|lycra|acrylic)/i;
+function lintLane(it) {
+  const f = (it.fabric || "").toLowerCase();
+  if (/terry|fleece|sweatshirt/.test(f) || /hoodie|sweatshirt|fleece|jogger/i.test(`${it.name} ${it.sub}`) || it.kind === "hoodie") return "shedder";
+  if (SYNTH.test(f.replace(/^shell\s*/, ""))) return "magnet";
+  return "neutral";
+}
+const stretchy = it => /elastane|spandex|lycra|elastomultiester/i.test(it.fabric || "");
+const isWoolish = it => /wool|merino|cashmere/i.test(it.fabric || "");
+
+/* ---------- loads ---------- */
+// careOf(it) returns the item's label care (with any local edits already applied by the caller).
+function plan(items, careOf) {
+  const sections = {}, exceptions = {alone: [], pull: [], check: []};
+  const add = (sec, load, it) => {
+    sections[sec] = sections[sec] || new Map();
+    if (!sections[sec].has(load.key)) sections[sec].set(load.key, {...load, items: []});
+    sections[sec].get(load.key).items.push(it);
+  };
+  for (const it of items) {
+    const c = careOf(it), sec = sectionOf(c);
+    if (sec === "unknown" || sec === "pro") {
+      add(sec, {key: sec, title: SECTION_TITLE(sec)}, it);
+      if (sec === "unknown" && c && c.wash) exceptions.check.push(it);       // partly captured: finish the label
+      else if (c && c.source === "unverified") exceptions.check.push(it);
+      continue;
+    }
+    const color = colorLane(it), lint = lintLane(it);
+    const alone = (c.flags || []).includes("wash-separately");
+    const cycle = c.cycle || "normal", temp = c.wash === "hand" ? "hand" : (c.temp || "cold");
+    // Wash key: everything that must match to share a drum. Lint only splits shedders from the rest.
+    const washKey = [c.wash, temp, cycle, color, lint === "shedder" ? "shedder" : "any"].join("|");
+    const heat = c.dry === "tumble" ? (c.heat || "medium") : c.dry;
+    const key = alone ? `alone:${it.id}` : `${washKey}|${heat}`;
+    const bits = [LANE_TITLE[color], c.wash === "hand" ? "hand wash" : cycle !== "normal" ? WORDS.cycle[cycle] : null,
+      lint === "shedder" ? "sweats & fleece" : null,
+      c.dry === "tumble" ? `tumble ${WORDS.heat[heat]}` : c.dry === "flat" ? "lay flat" : c.dry === "line" ? "hang dry" : "no tumble"].filter(Boolean);
+    add(sec, {key, washKey: alone ? null : washKey, title: alone ? `Wash alone · ${LANE_TITLE[color]}` : bits.join(" · "), alone, dry: c.dry, heat}, it);
+    if (alone) exceptions.alone.push(it);
+    if (c.source === "unverified") exceptions.check.push(it);
+  }
+  // Cross-links: loads that share a wash but dry differently. Hang/flat items are "pull before drying".
+  const loads = [];
+  for (const [sec, m] of Object.entries(sections)) for (const l of m.values()) { l.section = sec; loads.push(l); }
+  for (const l of loads) {
+    l.shareWith = l.washKey ? loads.filter(o => o !== l && o.washKey === l.washKey) : [];
+    if (l.dry !== "tumble" && l.shareWith.some(o => o.dry === "tumble")) l.items.forEach(it => exceptions.pull.push(it));
+  }
+  for (const l of loads) l.tips = tips(l.items, careOf, l);
+  const ordered = SECTION_ORDER.filter(s => sections[s]).map(s => ({id: s, title: SECTION_TITLE(s), loads: [...sections[s].values()]}));
+  return {sections: ordered, exceptions, loads};
+}
+
+// Tips for a load: label flags first (marked label), then best practice (marked tip). Never relaxes a label.
+function tips(items, careOf, load) {
+  if (!load.washKey && !load.alone) return [];
+  const label = new Set(), bp = new Set();
+  items.forEach(it => (careOf(it).flags || []).forEach(f => f !== "wash-separately" && label.add(FLAGS[f])));
+  if (items.some(stretchy) || items.some(i => lintLane(i) === "magnet")) bp.add("Skip fabric softener: it coats stretch and performance fibers");
+  if (load.dry === "tumble" && items.some(stretchy)) bp.add("Don't over-dry: high heat wears out stretch");
+  if (colorLane(items[0]) === "darks") bp.add("Turn darks inside out to slow fading");
+  if (colorLane(items[0]) === "whites") bp.add("Keep whites with whites; one dark piece can grey the load");
+  if (items.some(i => i.slot === "outer" || /zip/i.test(i.name))) bp.add("Close zips and fasten hooks first");
+  if (items.some(isWoolish)) bp.add("Wool: cold, wool or gentle cycle, lay flat, never wring");
+  if (items.some(i => i.slot === "top" && i.collared) && load.dry !== "flat") bp.add("Hang shirts right away to cut ironing");
+  if (lintLane(items[0]) === "shedder") bp.add("Lint shedders: keep away from performance and dark synthetic pieces");
+  return [...[...label].map(t => ({t, from: "label"})), ...[...bp].map(t => ({t, from: "tip"}))];
+}
+
+/* ---------- best-practice guess for items with no label data ---------- */
+// Clearly marked as a guess; never used to place an item in a load.
+function guess(it) {
+  const f = (it.fabric || "").toLowerCase(), n = `${it.name} ${it.sub}`.toLowerCase();
+  if (it.group === "Tailoring") return "Spot clean or dry clean; don't machine wash tailoring";
+  if (it.group === "Ties") return "Spot clean or dry clean; don't wash";
+  if (/down/.test(f + n)) return "Usually: gentle cold wash, tumble low with dryer balls; check label";
+  if (/cashmere|wool|merino/.test(f)) return "Usually: cold wool or gentle cycle (or hand wash), lay flat";
+  if (/linen/.test(f)) return "Usually: cold gentle wash, hang dry";
+  if (it.group === "Outerwear" && it.slot === "outer") return "Check the label; coats and shells vary a lot";
+  if (SYNTH.test(f) || /performance|tech|everywear|warpstreme|utilitech/.test(n)) return "Usually: cold, like colors, no softener, hang or tumble low";
+  if (/hoodie|sweatshirt|jogger|crewneck/.test(n)) return "Usually: cold, inside out, with other sweats; tumble low";
+  if (it.group === "Socks") return "Usually: cold or warm, tumble low";
+  return "Usually: cold, like colors, tumble low or hang";
+}
+
+/* ---------- routine profile (for shopping agents) ---------- */
+function profile(items, careOf) {
+  const p = plan(items, careOf), count = {};
+  for (const s of p.sections) count[s.id] = s.loads.reduce((a, l) => a + l.items.length, 0);
+  return {count, sections: p.sections.map(s => ({id: s.id, title: s.title, loads: s.loads.map(l => ({title: l.title, n: l.items.length}))}))};
+}
+// Compare a candidate purchase with the routine. Returns plain sentences.
+function compare(candidate, items, careOf) {
+  const c = candidate.care, before = profile(items, careOf).count;
+  if (!c || missing(c).length) return {verdict: "unknown", lines: [`No verified care instructions in the listing${c && c.wash ? ` (missing ${missing(c).join(" and ")})` : ""}; check the label before treating it as easy care.`]};
+  const sec = sectionOf(c), title = SECTION_TITLE(sec), lines = [];
+  const n = before[sec] || 0;
+  if (sec === "cold-tumble") lines.push(`Fits your main routine: cold wash + tumble dry (${n} items already).`);
+  else if (sec === "pro") lines.push(`Adds a dry-clean / specialty item (${n} now). That's a cost and errand per wear cycle.`);
+  else if (sec.endsWith("hang")) lines.push(`Would add a hang-dry item (${n} now${before["cold-tumble"] ? `; it can share a cold wash but must be pulled before drying` : ""}).`);
+  else if (sec === "delicate") lines.push(`Would add a delicate / hand-wash item (${n} now).`);
+  else lines.push(`Lands in "${title}" (${n} items now).`);
+  if ((c.flags || []).includes("wash-separately")) lines.push("Label says wash separately: one more solo load until it stops bleeding.");
+  if (c.source === "unverified") lines.push("Care wasn't verified from a label or the maker.");
+  return {verdict: sec, title, lines};
+}
+
+root.WardrobeCare = {ENUM, FLAGS, CARE_KEYS, SOURCE_LABEL, WORDS, LAUNDRY_GROUPS, isLaundry, validate, summary, details, missing,
+  sectionOf, SECTION_TITLE, plan, guess, profile, compare, colorLane, lintLane};
+})(typeof window !== "undefined" ? window : globalThis);

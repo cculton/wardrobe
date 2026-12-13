@@ -96,7 +96,7 @@ function cardHTML(it, extra = "", badge = "") {
 /* ---------- routing ---------- */
 function route() {
   const [tab, qs] = (location.hash.slice(1) || "closet").split("?");
-  const view = ["closet","build","outfits","insights","fit"].includes(tab) ? tab : "closet";
+  const view = ["closet","build","outfits","insights","fit","laundry"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
   sheet(false);
   $$("dialog[open]").forEach(d => d.close());
@@ -107,6 +107,7 @@ function route() {
   if (view === "outfits") renderOutfits();
   if (view === "insights") renderInsights();
   if (view === "fit") renderFit();
+  if (view === "laundry") renderLaundry();
   window.scrollTo(0, 0);
 }
 
@@ -199,6 +200,7 @@ function openItem(id) {
         ${isCare(it) ? "" : `<dt>Saved</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any saved outfit yet"}</dd>`}</dl>
       ${isCare(it) ? "" : `<div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>`}
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
+      ${careBlock(it)}
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
       <div class="sheet-actions">
         ${isCare(it) ? "" : `<button class="btn primary" data-build="${it.id}">Build with this</button>`}
@@ -207,6 +209,115 @@ function openItem(id) {
     </div>
   </div>`;
   d.showModal();
+}
+
+/* ---------- laundry & care ---------- */
+// Label care lives in wardrobe.json (item.care, item.careMine). Edits made on the site are kept in this
+// browser only (the site never writes to the repo) and can be copied out for an AI tool to commit.
+const CARE = window.WardrobeCare;
+const CE_KEY = "wardrobe.careEdits.v1";
+let careEdits = (() => { try { return JSON.parse(localStorage.getItem(CE_KEY)) || {}; } catch (e) { return {}; } })();
+const saveCareEdits = () => { try { localStorage.setItem(CE_KEY, JSON.stringify(careEdits)); } catch (e) { toast("Couldn't save in this browser"); } };
+const careOf = it => it.id in careEdits && "care" in careEdits[it.id] ? careEdits[it.id].care : it.care;
+const mineOf = it => it.id in careEdits && "careMine" in careEdits[it.id] ? careEdits[it.id].careMine : it.careMine;
+const careEdited = it => it.id in careEdits;
+let laundryGroup = "All";
+const srcPill = c => c ? `<span class="src src-${c.source}">${esc(CARE.SOURCE_LABEL[c.source] || "Not verified")}</span>` : `<span class="src src-none">No care info</span>`;
+
+function lRow(it, line, extra = "") {
+  const c = careOf(it);
+  return `<button class="lrow ${extra}" data-id="${it.id}">
+    <span class="lthumb">${img(it)}</span>
+    <span class="ltext"><span class="lname">${esc(it.brand ? it.brand + " " : "")}${esc(shortName(it))}</span>
+    <span class="lline">${line}</span>
+    <span class="lmeta">${srcPill(c)}${careEdited(it) ? `<span class="src src-edit">Edited here</span>` : ""}${mineOf(it) ? `<span class="src src-mine">My note</span>` : ""}</span></span></button>`;
+}
+const keyLine = it => { const c = careOf(it), d = CARE.details(c).filter(x => /separately|inside out|softener|bag|Reshape|Do not bleach/.test(x)); return esc([CARE.summary(c), ...d.slice(0, 2)].filter(Boolean).join(" · ")); };
+
+function renderLaundry() {
+  const pool = inCloset().filter(CARE.isLaundry);
+  const groups = [...new Set(pool.map(i => i.group))].sort((a, b) => GROUPS.indexOf(a) - GROUPS.indexOf(b));
+  if (laundryGroup !== "All" && !groups.includes(laundryGroup)) laundryGroup = "All";
+  $("#laundryChips").innerHTML = ["All", ...groups].map(g => `<button class="chip ${laundryGroup === g ? "on" : ""}" data-lg="${g}">${g}<span class="n">${g === "All" ? pool.length : pool.filter(i => i.group === g).length}</span></button>`).join("");
+  const items = pool.filter(i => laundryGroup === "All" || i.group === laundryGroup);
+  const P = CARE.plan(items, careOf);
+  const known = items.filter(i => CARE.sectionOf(careOf(i)) !== "unknown").length;
+  $("#laundryStats").textContent = `${items.length} washable pieces · ${known} with care info · ${items.length - known} still to read off the label`;
+
+  const nEdits = Object.keys(careEdits).length;
+  const banner = nEdits ? `<div class="care-banner"><span>${nEdits} care edit${nEdits > 1 ? "s" : ""} saved on this device only.</span>
+    <button class="btn small" id="copyCareEdits">Copy for Claude</button><button class="btn ghost small" id="dropCareEdits">Discard</button></div>` : "";
+
+  const ex = P.exceptions, exBlock = (title, hint, list, line, open = true) => list.length ? `<details class="ex" ${open ? "open" : ""}><summary><b>${title}</b><span class="n">${list.length}</span><span class="hint">${hint}</span></summary>
+    <div class="lrows">${list.map(it => lRow(it, line(it), "ex-row")).join("")}</div></details>` : "";
+  const exHTML = (ex.alone.length || ex.pull.length || ex.check.length) ? `<section class="lsec exceptions"><h2>Exceptions first</h2>
+    ${exBlock("Wash alone", "Label says wash separately", ex.alone, it => keyLine(it))}
+    ${exBlock("Pull before drying", "Shares a wash with a tumble load, but must not go in the dryer", ex.pull, it => `<b>Don't tumble:</b> ${esc(CARE.WORDS.dry[careOf(it).dry].toLowerCase())}`)}
+    ${exBlock("Check the label", "Unverified or only partly captured", ex.check, it => { const m = CARE.missing(careOf(it)); return m.length ? `Missing ${esc(m.join(" and "))}` : "Not verified against a label"; }, false)}
+  </section>` : "";
+
+  const secs = P.sections.map(s => {
+    const n = s.loads.reduce((a, l) => a + l.items.length, 0);
+    if (s.id === "unknown") return `<section class="lsec unknown"><details ${laundryGroup !== "All" || n < 25 ? "open" : ""}><summary><h2>Care unknown</h2><span class="n">${n}</span></summary>
+      <p class="lnote">Not placed in any load. Open one, read its label, and tap <em>Edit care</em>. The guess below is general best practice, not the label.</p>
+      <div class="lrows">${s.loads[0].items.map(it => { const c = careOf(it), m = CARE.missing(c);
+        return lRow(it, `${c && c.wash ? `Has: ${esc(CARE.summary(c) || CARE.WORDS.wash[c.wash])} · missing ${esc(m.join(" and "))}<br>` : ""}<span class="guess">Best-practice guess: ${esc(CARE.guess(it))}</span>`); }).join("")}</div></details></section>`;
+    return `<section class="lsec"><div class="lsec-head"><h2>${esc(s.title)}</h2><span class="n">${n}</span></div>
+      ${s.loads.map(l => `<div class="load ${l.alone ? "alone" : ""}">
+        <div class="load-head"><b>${esc(s.id === "pro" ? "Take to the cleaner / specialist" : l.title)}</b><span class="n">${l.items.length}</span></div>
+        ${l.shareWith && l.shareWith.length ? `<p class="share">${l.dry === "tumble" ? "Same wash as" : "Can wash with"} ${l.shareWith.map(o => `<b>${esc(SECTIONTITLE(o))}</b>`).join(", ")}. ${l.dry === "tumble" ? "Split before drying." : "Pull these out before drying."}</p>` : ""}
+        ${l.tips && l.tips.length ? `<ul class="tips">${l.tips.map(t => `<li><span class="from from-${t.from}">${t.from === "label" ? "Label" : "Tip"}</span>${esc(t.t)}</li>`).join("")}</ul>` : ""}
+        <div class="lrows">${l.items.map(it => lRow(it, keyLine(it))).join("")}</div></div>`).join("")}</section>`;
+  }).join("");
+  $("#laundryBody").innerHTML = banner + exHTML + (secs || `<p class="empty">Nothing in this category.</p>`);
+}
+const SECTIONTITLE = l => `${CARE.SECTION_TITLE(l.section).replace(/ wash \+ /, " + ")}: ${l.title}`;
+
+function careBlock(it) {
+  if (!CARE.isLaundry(it)) return "";
+  const c = careOf(it), mine = mineOf(it), m = CARE.missing(c);
+  const label = c ? `<p class="care-sum">${esc(CARE.summary(c) || "Partly captured")}</p>
+      ${CARE.details(c).length ? `<ul class="care-list">${CARE.details(c).map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+      ${c.text ? `<blockquote class="care-text">“${esc(c.text)}”</blockquote>` : ""}
+      ${c.note ? `<p class="care-small">${esc(c.note)}</p>` : ""}
+      ${m.length ? `<p class="care-small warn">Missing ${esc(m.join(" and "))}, so it isn't placed in a load.</p>` : ""}
+      ${c.url ? `<a class="care-small" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer nofollow">Where this came from ↗</a>` : ""}`
+    : `<p class="care-small">Not captured yet. <span class="guess">Best-practice guess: ${esc(CARE.guess(it))}</span></p>`;
+  return `<div class="care-block">
+    <div class="care-part"><div class="care-h">Label says ${srcPill(c)}${careEdited(it) ? `<span class="src src-edit">Edited here</span>` : ""}</div>${label}</div>
+    <div class="care-part mine"><div class="care-h">What works for me</div>${mine ? `<p>${esc(mine)}</p><p class="care-small">Your experience. It doesn't change which load the item goes in.</p>` : `<p class="care-small">Nothing noted.</p>`}</div>
+    <button class="btn small" data-care-edit="${it.id}">Edit care</button></div>`;
+}
+
+function careForm(it) {
+  const c = careOf(it) || {}, sel = (k, blank = "—") => `<label class="cf"><span>${k === "dryClean" ? "Dry cleaning" : cap(k)}</span><select name="${k}"><option value="">${blank}</option>${CARE.ENUM[k].map(v => `<option value="${v}" ${c[k] === v ? "selected" : ""}>${esc((CARE.WORDS[k] && CARE.WORDS[k][v]) || cap(v))}</option>`).join("")}</select></label>`;
+  return `<button class="close-x" aria-label="Close">×</button>
+  <form class="care-form" data-care-form="${it.id}">
+    <h2>Care · ${esc(shortName(it))}</h2>
+    <p class="care-small">Fill in what the label or the maker says. Leave anything you can't see blank. Your own experience goes in the last box and never changes the load.</p>
+    <label class="cf"><span>Source</span><select name="source">${CARE.ENUM.source.map(v => `<option value="${v}" ${(c.source || "label") === v ? "selected" : ""}>${CARE.SOURCE_LABEL[v]}</option>`).join("")}</select></label>
+    <label class="cf wide"><span>Exact label wording</span><textarea name="text" rows="3" placeholder="e.g. Machine wash cold with like colors. Tumble dry low.">${esc(c.text || "")}</textarea></label>
+    <div class="cf-grid">${sel("wash")}${sel("temp")}${sel("cycle")}${sel("dry")}${sel("heat")}${sel("bleach")}${sel("iron")}${sel("dryClean")}</div>
+    <fieldset class="cf wide"><span>Special instructions</span><div class="cf-flags">${Object.entries(CARE.FLAGS).map(([k, v]) => `<label><input type="checkbox" name="flags" value="${k}" ${(c.flags || []).includes(k) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div></fieldset>
+    <label class="cf wide"><span>Other label instructions</span><input name="note" value="${esc(c.note || "")}"></label>
+    <label class="cf wide"><span>Source link (maker's page)</span><input name="url" type="url" value="${esc(c.url || "")}"></label>
+    <label class="cf wide mine"><span>What works for me</span><textarea name="careMine" rows="2" placeholder="e.g. Tumbled it on low once; no shrinking">${esc(mineOf(it) || "")}</textarea></label>
+    <div class="sheet-actions"><button class="btn primary" type="submit">Save on this device</button><button class="btn ghost" type="button" data-care-cancel="${it.id}">Cancel</button>
+    ${careEdited(it) ? `<button class="btn ghost danger" type="button" data-care-reset="${it.id}">Undo my edits</button>` : ""}</div>
+  </form>`;
+}
+function readCareForm(f) {
+  const fd = new FormData(f), c = {};
+  for (const k of CARE.CARE_KEYS) { if (k === "flags") continue; const v = (fd.get(k) || "").trim(); if (v) c[k] = v; }
+  const flags = fd.getAll("flags"); if (flags.length) c.flags = flags;
+  if (c.dry !== "tumble") delete c.heat;
+  if (["dry-clean", "no-wash"].includes(c.wash)) { delete c.temp; delete c.cycle; }
+  const hasData = Object.keys(c).some(k => k !== "source");
+  return {care: hasData ? c : null, careMine: (fd.get("careMine") || "").trim()};
+}
+function careExport() {
+  const out = Object.entries(careEdits).map(([id, e]) => ({id, item: BY_ID[id] ? title(BY_ID[id]) + ` (${BY_ID[id].color})` : "?", ...e}));
+  return `Apply these laundry care edits to data/wardrobe.json in cculton/wardrobe, following AGENTS.md ("care" replaces the item's care; null removes it; "careMine" is my own experience, "" removes it):\n\n${JSON.stringify(out, null, 1)}`;
 }
 
 /* ---------- builder ---------- */
@@ -321,7 +432,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "34";
+const VERSION = "36";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1096,10 +1207,36 @@ function bind() {
   });
   $("#groupChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.group = c.dataset.g; renderCloset(); } });
   $("#closetGrid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openItem(c.dataset.id); });
+  $("#laundryChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { laundryGroup = c.dataset.lg; renderLaundry(); } });
+  $("#laundryBody").addEventListener("click", e => {
+    const r = e.target.closest(".lrow"); if (r) return openItem(r.dataset.id);
+    if (e.target.closest("#copyCareEdits")) {
+      const t = careExport();
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied. Paste it to Claude to save for good"), () => { prompt("Copy this:", t); });
+    }
+    if (e.target.closest("#dropCareEdits") && confirm("Discard care edits saved on this device?")) { careEdits = {}; saveCareEdits(); renderLaundry(); }
+  });
 
   const dlg = $("#itemDialog");
+  const afterCare = () => { if (!$("#view-laundry").hidden) renderLaundry(); };
+  dlg.addEventListener("submit", e => {
+    const f = e.target.closest("[data-care-form]"); if (!f) return;
+    e.preventDefault();
+    const id = f.dataset.careForm, v = readCareForm(f), it = BY_ID[id];
+    const e2 = {};
+    if (JSON.stringify(v.care) !== JSON.stringify(it.care ?? null)) e2.care = v.care;
+    if (v.careMine !== (it.careMine || "")) e2.careMine = v.careMine;
+    if (Object.keys(e2).length) careEdits[id] = e2; else delete careEdits[id];
+    saveCareEdits(); openItem(id); afterCare(); toast("Saved on this device");
+  });
   dlg.addEventListener("click", e => {
     if (e.target === dlg || e.target.closest(".close-x")) return dlg.close();
+    const ce = e.target.closest("[data-care-edit]");
+    if (ce) { dlg.innerHTML = careForm(BY_ID[ce.dataset.careEdit]); dlg.scrollTop = 0; return; }
+    const cc = e.target.closest("[data-care-cancel]");
+    if (cc) return openItem(cc.dataset.careCancel);
+    const cr = e.target.closest("[data-care-reset]");
+    if (cr) { delete careEdits[cr.dataset.careReset]; saveCareEdits(); openItem(cr.dataset.careReset); afterCare(); return toast("Back to the site's data"); }
     const bb = e.target.closest("[data-build]");
     if (bb) {
       const it = BY_ID[bb.dataset.build];

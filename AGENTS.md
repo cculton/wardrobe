@@ -33,6 +33,8 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 | `data/measurements.json` | Body, garment, foot-scan and Proper Cloth measurements shown on the **Fit** page |
 | `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |
 | `images/<id>.webp` | One photo per item, named by item id |
+| `care.js` | Laundry rules shared by the site and scripts: care validation, how items group into loads, best-practice tips, and the routine profile for shopping. Loaded before `app.js` |
+| `scripts/care_profile.mjs` | Prints the owner's laundry routine, or how a possible purchase fits it (`--candidate '<json>'`) |
 | `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the temperature model (`comfort()`), the Insights page (`versatility()` scores how many clean outfits each piece makes using `checks()` and `colorPenalty()`; `TARGET` holds the owner's casual/work/dressy split, 75/15/10) and the Fit page (`renderFit()`). The site is read-only: it never writes to the repo |
 | `scripts/validate.mjs` | Validator + formatter for both data files (Node 18+, no installs) |
 | `scripts/add_photo.py` | Converts any image into `images/<id>.webp` with the site's standard framing: background trimmed, garment centered on a 720×720 white square (needs Pillow). `--all` re-frames every photo |
@@ -80,6 +82,8 @@ Every item in `items` has these **required** fields:
 | `weatherproof` | outer, shoes | Array of `"rain"` and/or `"snow"` |
 | `note` | any | Short fact shown on the item (`"Tailored waist"`) |
 | `fabric` | any wearable | Fiber content from the maker's published specs, shown as "Fabric" in item details (`"97% cotton / 3% elastane"`, mill and weight optional). Only add it when a public source confirms it; don't guess |
+| `care` | washable items (Shirts, Pants, Shorts, Sweaters, Outerwear, Tailoring, Ties, Socks, pocket squares) | What the garment label or the maker says about washing. Object; see "Laundry & care" below |
+| `careMine` | same | The owner's own experience ("tumbled on low once, fine"). Shown as "What works for me"; never changes a load |
 | `source` | any | URL where the photo came from |
 | `hex` | any with a photo | Main color estimated from the photo, `"#3e2921"` (lowercase). Drives the color sort; see below |
 | `added` | any | `YYYY-MM-DD` the item was added (the site sets this) |
@@ -93,7 +97,7 @@ Care items (`group: "Care"`, `slot: "care"`) are things that look after the clot
 
 - Required: `id, group, sub, brand, name, slot, photo`.
 - Optional: `color`, `colorFamily` (e.g. a polish color), `size` (e.g. `"8 fl oz"`), `note`, `source`, `hex`, `added`, `removed`.
-- Not allowed: `formality, seasons, warmth` and every outfit flag (`kind`, `leather`, `pattern`…). The validator rejects them.
+- Not allowed: `formality, seasons, warmth`, `care`/`careMine` and every outfit flag (`kind`, `leather`, `pattern`…). The validator rejects them.
 - Photos can be square crops of the owner's own photos when no product shot exists.
 
 ### Group → slot → sub → kind → typical warmth
@@ -200,6 +204,36 @@ Change only the fields that are wrong. Keep the id. If you change `slot`, re-che
 ## Older site-added items
 
 The site used to let the owner add and remove pieces itself; that was removed in Dec 2026, so **all inventory changes now come through AI tools following this file**. The schema still accepts ids like `"c…"` and the `added` field in case any site-added items exist. If you find one, it's valid as-is; keep its id.
+
+## Laundry & care
+
+The **Laundry** page answers "what can I wash together, and what do I pull out before drying?" Everything comes from `care.js`.
+
+**`care` object** (only include what's actually known; blanks are fine):
+
+| Key | Values |
+|---|---|
+| `source` (required) | `label` (read off the garment), `manufacturer` (maker's or retailer's listing; needs `url`), `unverified` |
+| `text` | The label's exact wording, as printed. Don't paraphrase |
+| `url` | Listing the care came from |
+| `wash` | `machine`, `hand`, `dry-clean`, `no-wash` |
+| `temp` | `cold`, `warm`, `hot` (not for dry-clean / no-wash) |
+| `cycle` | `normal`, `permanent-press`, `gentle` |
+| `dry` | `tumble`, `line`, `flat`, `none` (= do not tumble) |
+| `heat` | `low`, `medium`, `high`, `none` (only with `dry: "tumble"`) |
+| `bleach` | `any`, `non-chlorine`, `none` |
+| `iron` | `low`, `medium`, `high`, `none` |
+| `dryClean` | `ok`, `no` |
+| `flags` | any of `wash-separately`, `like-colors`, `inside-out`, `close-zips`, `no-softener`, `garment-bag`, `reshape`, `remove-promptly` |
+| `note` | Any other label instruction, or a caveat about the source |
+
+Rules:
+- **Never guess care.** Fabric or fiber content is not a care label. If the label or a maker's listing doesn't say it, leave the key out. An item missing its wash method, water temperature or drying method stays in "Care unknown" and isn't put in a load.
+- **Label vs experience.** What the owner has tried goes in `careMine`, never in `care`. Don't loosen `care` (e.g. hang → tumble) because of a note; only the label or the maker can change it.
+- **Best practice only makes loads stricter.** `care.js` splits loads by color lane (whites / lights / darks) and keeps lint shedders (sweats, fleece, terry) apart from the rest, then adds tips (no softener on stretch or performance fabric, inside-out for darks, close zips, wool flat). It never moves an item into a riskier load.
+- **Edits from the site.** The page lets the owner edit care on his phone. Those edits stay in that browser until he taps *Copy for Claude* and pastes the result. To apply: for each entry set the item's `care` (or delete it when `care` is null) and `careMine` (delete when ""), then validate and commit `Update care for <items>`.
+
+**Shopping agents:** run `node scripts/care_profile.mjs` for the routine and `--candidate '<json>'` for a purchase. Without code, use the same logic: the routine is mostly what's in "Cold wash + tumble dry". Say plainly what a purchase adds ("This would add a hang-dry item", "dry clean only"). Treat care as a tradeoff unless the owner has made it a requirement (e.g. "must be dryer-safe"). If the listing has no verified care instructions, say so; don't infer care from fabric. While most items still have no `care`, say the routine is only partly known.
 
 ## Starter outfits (`data/outfits.json`)
 

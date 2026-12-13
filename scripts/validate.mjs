@@ -5,6 +5,8 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "../care.js";   // defines globalThis.WardrobeCare (shared with the site)
+const CARE = globalThis.WardrobeCare;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = process.argv.includes("--fix");
@@ -28,8 +30,8 @@ const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", na
 // Care items (lint rollers, polish, brushes) aren't worn, so they skip the outfit fields.
 const CARE_REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", slot:"string" };
 const CARE_OPTIONAL = { color:"string", colorFamily:"string", size:"string" };
-const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof"];
-const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
+const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care","careMine"];
+const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", care:"object", careMine:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
   weatherproof:"array", removed:"true", added:"string", hex:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
@@ -130,6 +132,8 @@ if (W.data) {
     } else if (it.photo === undefined) err(`${where}: missing "photo" (use null when there is none)`);
     else if (!it.removed) warn(`${where}: no photo`);
     if (it.source !== undefined && !/^https?:\/\//.test(it.source)) err(`${where}: source must be a URL`);
+    if (it.care !== undefined) { CARE.validate(it.care, where, err); if (!CARE.LAUNDRY_GROUPS.includes(it.group) && !it.square) err(`${where}: care only applies to washable groups (${CARE.LAUNDRY_GROUPS.join(", ")}, pocket squares)`); }
+    if (it.careMine !== undefined && !it.careMine.trim()) err(`${where}: careMine is empty; omit it`);
   });
   // orphan images
   const used = new Set((d.items || []).map(i => i.photo).filter(Boolean));
@@ -212,7 +216,7 @@ try {
   if (sw) { const keys = [...sw[1].matchAll(/(\w+):"/g)].map(m => m[1]); if (keys.join() !== COLOR_FAMILIES.join()) err("SWATCH keys in app.js and COLOR_FAMILIES in scripts/validate.mjs differ"); }
   const v = app.match(/const VERSION = "(\d+)"/)?.[1], html = readFileSync(join(ROOT, "index.html"), "utf8");
   const hv = [...html.matchAll(/\?v=(\d+)/g)].map(m => m[1]);
-  if (!v || hv.length !== 2 || hv.some(x => x !== v)) err(`VERSION in app.js (${v}) must match both ?v= in index.html (${hv.join(", ")})`);
+  if (!v || hv.length < 2 || hv.some(x => x !== v)) err(`VERSION in app.js (${v}) must match every ?v= in index.html (${hv.join(", ")})`);
 } catch (e) { err(`couldn't check app.js/index.html: ${e.message}`); }
 
 const items = W.data?.items || [];

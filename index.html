@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=34">
+<link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
 <header class="masthead">
@@ -24,6 +24,7 @@
       <a href="#build" data-tab="build">Build</a>
       <a href="#outfits" data-tab="outfits">Outfits</a>
       <a href="#insights" data-tab="insights">Insights</a>
+      <a href="#laundry" data-tab="laundry">Laundry</a>
       <a href="#fit" data-tab="fit">Fit</a>
     </nav>
   </div>
@@ -159,6 +160,14 @@
     <div id="insBody"></div>
   </section>
 
+  <!-- LAUNDRY & CARE -->
+  <section id="view-laundry" class="view" hidden>
+    <div class="intro"><h1>Laundry &amp; care</h1><p class="stats" id="laundryStats"></p>
+      <p class="lnote">What can go in together, from each label. A guide, not a list of what's dirty.</p></div>
+    <div class="chips" id="laundryChips"></div>
+    <div id="laundryBody"></div>
+  </section>
+
   <!-- FIT / MEASUREMENTS -->
   <section id="view-fit" class="view" hidden>
     <div class="intro intro-row">
@@ -175,6 +184,7 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=34"></script>
+<script src="care.js?v=36"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
