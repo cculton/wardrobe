@@ -29,7 +29,7 @@ const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", na
 const CARE_REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", slot:"string" };
 const CARE_OPTIONAL = { color:"string", colorFamily:"string", size:"string" };
 const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof"];
-const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
+const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
   weatherproof:"array", removed:"true", added:"string", hex:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;

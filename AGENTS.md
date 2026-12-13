@@ -79,6 +79,7 @@ Every item in `items` has these **required** fields:
 | `logo` | any | Graphic/logo piece (casual only) |
 | `weatherproof` | outer, shoes | Array of `"rain"` and/or `"snow"` |
 | `note` | any | Short fact shown on the item (`"Tailored waist"`) |
+| `fabric` | any wearable | Fiber content from the maker's published specs, shown as "Fabric" in item details (`"97% cotton / 3% elastane"`, mill and weight optional). Only add it when a public source confirms it; don't guess |
 | `source` | any | URL where the photo came from |
 | `hex` | any with a photo | Main color estimated from the photo, `"#3e2921"` (lowercase). Drives the color sort; see below |
 | `added` | any | `YYYY-MM-DD` the item was added (the site sets this) |

@@ -194,6 +194,7 @@ function openItem(id) {
       <dl class="kv">${it.color ? `<dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>` : ""}
         ${it.hex ? `<dt>Hex</dt><dd><span class="hex-chip" style="background:${esc(it.hex)}"></span><code>${esc(it.hex)}</code> <span class="muted">est. from photo</span></dd>` : ""}
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
+        ${it.fabric ? `<dt>Fabric</dt><dd>${esc(it.fabric)}</dd>` : ""}
         ${SCORED.has(it.slot) ? `<dt>Works in</dt><dd>${versLine(it)}</dd>` : ""}
         ${isCare(it) ? "" : `<dt>Saved</dt><dd>${n ? `In ${n} saved outfit${n > 1 ? "s" : ""}` : "Not in any saved outfit yet"}</dd>`}</dl>
       ${isCare(it) ? "" : `<div class="tags">${it.formality.map(f => `<span class="tag">${cap(f)}</span>`).join("")}${(it.seasons || []).length === 4 ? `<span class="tag season">Year-round</span>` : (it.seasons || []).map(x => `<span class="tag season">${cap(x)}</span>`).join("")}</div>`}
@@ -320,7 +321,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "33";
+const VERSION = "34";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
