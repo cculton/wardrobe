@@ -276,15 +276,30 @@ function renderLaundry() {
 function careBlock(it) {
   if (!CARE.isLaundry(it)) return "";
   const c = careOf(it), e = effCare(it);
-  const body = e && !CARE.missing(e).length
-    ? `<p class="care-sum">${esc(CARE.summary(e))}</p>
-       ${CARE.details(e).length ? `<ul class="care-list">${CARE.details(e).map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
-       ${c && c.text ? `<blockquote class="care-text">“${esc(c.text)}”</blockquote>` : ""}
-       ${e.inferred.length ? `<p class="care-small">${esc(e.basis || "")}.</p>` : ""}
-       ${c && c.url ? `<a class="care-small" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer nofollow">Where this came from ↗</a>` : ""}`
-    : `<p class="care-small">No label or fabric on file.</p>`;
-  return `<div class="care-block"><div class="care-h">Care ${effPills(it)}${careEdited(it) ? `<span class="src src-edit">Edited here</span>` : ""}</div>${body}
-    <button class="btn small" data-care-edit="${it.id}">Edit care</button></div>`;
+  const complete = e && !CARE.missing(e).length;
+  const provenance = !e ? "No care information"
+    : e.source === "fabric" ? "Based on fabric"
+    : e.source === "typical" ? "Typical care"
+    : e.source === "label" ? "From garment label"
+    : e.source === "manufacturer" ? "From maker"
+    : "Not verified";
+  const source = [provenance, e && e.inferred.length && !["fabric", "typical"].includes(e.source) ? "gaps based on fabric or item type" : "", careEdited(it) ? "edited on this device" : ""].filter(Boolean).join(" · ");
+  return `<section class="care-block" aria-label="Garment care">
+    <h3 class="care-h">Care</h3>
+    <p class="care-sum">${esc(complete ? CARE.summary(e) : "Care instructions incomplete")}</p>
+    <p class="care-origin">${esc(source)}</p>
+    <details class="care-more"><summary>Care details</summary>
+      <div class="care-more-body">
+        ${e && CARE.details(e).length ? `<p class="care-notes">${CARE.details(e).map(esc).join(" · ")}</p>` : ""}
+        ${c && c.text ? `<blockquote class="care-text">“${esc(c.text)}”</blockquote>` : ""}
+        ${e && e.inferred.length && e.basis ? `<p class="care-small">${esc(e.basis)}.</p>` : ""}
+        ${!complete ? `<p class="care-small">${esc(CARE.summary(e) || "No label or fabric on file.")}</p>` : ""}
+        ${c && c.note ? `<p class="care-small">${esc(c.note)}</p>` : ""}
+        ${c && c.url ? `<a class="care-small" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer nofollow">Care source</a>` : ""}
+        <button class="btn small" data-care-edit="${it.id}">Edit care</button>
+      </div>
+    </details>
+  </section>`;
 }
 
 function careForm(it) {
@@ -429,7 +444,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "43";
+const VERSION = "44";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);

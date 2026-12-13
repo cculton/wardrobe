@@ -452,15 +452,22 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .src-mine{color:#6a4f7a;border-color:#dacbe3}
 .guess{color:var(--ink-3);font-style:italic}
 /* care in the item sheet */
-.care-block{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
-.care-h{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.care-part p{margin:4px 0 0;font-size:14px}
-.care-sum{font-weight:500}
-.care-list{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
-.care-text{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--line-2);font-size:13px;color:var(--ink-2)}
-.care-small{font-size:12.5px;color:var(--ink-3);display:block;margin-top:4px}
+.care-block{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:5px;min-width:0}
+.care-h{margin:0;font:600 13px/1.4 var(--sans);color:var(--ink-2)}
+.care-sum{margin:0;font-size:15px;font-weight:500;line-height:1.5;text-wrap:pretty}
+.care-origin{margin:0;font-size:12px;color:var(--ink-2)}
+.care-more{margin-top:3px}
+.care-more>summary{display:flex;align-items:center;gap:7px;list-style:none;width:fit-content;min-height:36px;cursor:pointer;font-size:13px;color:var(--ink-2)}
+.care-more>summary::-webkit-details-marker{display:none}
+.care-more>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.care-more[open]>summary::before{transform:rotate(45deg)}
+.care-more>summary:hover{color:var(--ink)}
+.care-more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.care-more-body{display:grid;gap:10px;padding:6px 0 2px}
+.care-notes{margin:0;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.care-text{margin:0;padding:0 0 0 10px;border-left:2px solid var(--line-2);font-size:13px;color:var(--ink-2)}
+.care-small{font-size:12.5px;color:var(--ink-2);display:block;margin:0}
 .care-small.warn{color:var(--warn)}
-.care-part.mine{border-top:1px dashed var(--line);padding-top:8px}
 .care-block .btn{justify-self:start}
 .care-form{padding:24px;display:grid;gap:12px;max-height:85vh;overflow:auto}
 .care-form h2{font-size:22px;padding-right:36px}
