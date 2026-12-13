@@ -3192,7 +3192,7 @@
   {
    "id": "131",
    "group": "Care",
-   "sub": "Brushes & Kits",
+   "sub": "Fabric care",
    "brand": "",
    "name": "Horsehair brush",
    "slot": "care",
@@ -3204,7 +3204,7 @@
   {
    "id": "132",
    "group": "Care",
-   "sub": "Shoe Polish",
+   "sub": "Shoe care",
    "brand": "Kiwi",
    "name": "Shoe polish",
    "slot": "care",
@@ -3217,7 +3217,7 @@
   {
    "id": "133",
    "group": "Care",
-   "sub": "Shoe Polish",
+   "sub": "Shoe care",
    "brand": "",
    "name": "Shoe polish",
    "slot": "care",
@@ -3230,7 +3230,7 @@
   {
    "id": "134",
    "group": "Care",
-   "sub": "Shoe Polish",
+   "sub": "Shoe care",
    "brand": "Kiwi",
    "name": "Shoe polish",
    "slot": "care",
@@ -3243,7 +3243,7 @@
   {
    "id": "135",
    "group": "Care",
-   "sub": "Brushes & Kits",
+   "sub": "Shoe care",
    "brand": "",
    "name": "Shoe shine kit",
    "slot": "care",
@@ -3255,7 +3255,7 @@
   {
    "id": "136",
    "group": "Care",
-   "sub": "Brushes & Kits",
+   "sub": "Shoe care",
    "brand": "",
    "name": "Cedar shoe trees",
    "slot": "care",
