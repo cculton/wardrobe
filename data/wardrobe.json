@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "items": [
   {
    "id": "001",
@@ -1071,7 +1071,7 @@
    "group": "Shirts",
    "sub": "Short-Sleeve Casual",
    "brand": "lululemon",
-   "name": "Lightweight weave shirt",
+   "name": "Waffle-textured short-sleeve shirt",
    "color": "White",
    "colorFamily": "white",
    "size": "L",
@@ -1087,7 +1087,7 @@
     "spring",
     "summer"
    ],
-   "hex": "#d6d4d5",
+   "hex": "#dfdfdf",
    "fabric": "52% recycled polyester / 44% elastomultiester / 4% elastane (WovenAir)",
    "care": {
     "source": "manufacturer",
@@ -1197,7 +1197,7 @@
     "spring",
     "summer"
    ],
-   "hex": "#282630",
+   "hex": "#252a35",
    "fabric": "52% recycled polyester / 44% elastomultiester / 4% elastane (WovenAir)",
    "care": {
     "source": "manufacturer",
@@ -1214,14 +1214,15 @@
      "like-colors"
     ],
     "note": "Wording combined from lululemon's Airing Easy listings; confirm against the label"
-   }
+   },
+   "note": "Smooth woven fabric"
   },
   {
    "id": "039",
    "group": "Shirts",
    "sub": "Short-Sleeve Casual",
    "brand": "lululemon",
-   "name": "Textured vented short-sleeve",
+   "name": "Waffle-textured short-sleeve shirt",
    "color": "Black",
    "colorFamily": "black",
    "size": "",
@@ -1238,7 +1239,7 @@
     "summer",
     "fall"
    ],
-   "hex": "#201c1c",
+   "hex": "#1c1c1c",
    "fabric": "52% recycled polyester / 44% elastomultiester / 4% elastane (WovenAir)",
    "care": {
     "source": "manufacturer",
@@ -3918,7 +3919,7 @@
    "name": "770 chino",
    "color": "Stone",
    "colorFamily": "tan",
-   "size": "32×32",
+   "size": "33×32",
    "slot": "bottom",
    "formality": [
     "casual",
@@ -3931,8 +3932,8 @@
    ],
    "warmth": 2,
    "kind": "chino",
-   "photo": null,
-   "fabric": "97% cotton / 3% elastane stretch twill",
+   "photo": "images/138.webp",
+   "fabric": "99% cotton / 1% elastane",
    "care": {
     "source": "manufacturer",
     "url": "https://www.jcrew.com/p/AR886",
@@ -3940,7 +3941,8 @@
     "wash": "machine",
     "note": "The listing gives no temperature or drying instructions"
    },
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#c8c1b1"
   },
   {
    "id": "139",
@@ -3963,7 +3965,7 @@
    ],
    "warmth": 1.2,
    "kind": "tee",
-   "photo": null,
+   "photo": "images/139.webp",
    "note": "Heavier textured jersey",
    "fabric": "48% polyester / 23% cotton / 20% modal / 9% elastane",
    "care": {
@@ -3980,7 +3982,33 @@
     ],
     "note": "Tailored Athlete's general T-shirt care guide"
    },
-   "added": "2026-12-12"
+   "added": "2026-12-12",
+   "hex": "#1c1c1c"
+  },
+  {
+   "id": "140",
+   "group": "Socks",
+   "sub": "Casual",
+   "brand": "Smartwool",
+   "name": "Wool crew socks",
+   "color": "Taupe / warm gray",
+   "colorFamily": "tan",
+   "size": "L",
+   "slot": "socks",
+   "formality": [
+    "casual",
+    "work"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/140.webp",
+   "added": "2026-12-13",
+   "note": "Exact model and fiber percentages unknown",
+   "hex": "#a09a91"
   }
  ]
 }
