@@ -38,6 +38,10 @@ const STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"Californ
 
 let ITEMS = [], BY_ID = {}, outfits = [];
 let removed = new Set();
+const MODE_KEY = "wardrobe.mode.v1";
+let openMode = (() => { try { return localStorage.getItem(MODE_KEY) === "open"; } catch (e) { return false; } })();
+// Open mode: no occasion/season/weather/temperature. Full wardrobe in the picker, style-only checks.
+const checkView = (b = state.build) => openMode ? {...b, occ: null, season: null, weather: null, temp: null, open: true} : b;
 // Care items (polish, brushes, lint rollers) show in the closet only; everything else (builder, Surprise me,
 // Insights, Fit) works from live(), which leaves them out.
 const isCare = i => i.slot === "care";
@@ -228,6 +232,10 @@ function sheet(open) { $(".picker").classList.toggle("open", open); document.bod
 
 function renderBuilder() {
   const b = state.build;
+  $(".builder").classList.toggle("open-mode", openMode);
+  $$("#modeSeg button").forEach(x => x.classList.toggle("on", (x.dataset.mode === "open") === openMode));
+  $("#surpriseAll").textContent = openMode ? "⚄ Surprise me" : "⚅ Surprise me: anything";
+  $("#surpriseAll").title = openMode ? "Random outfit from the whole wardrobe" : "Random conditions and a random outfit";
   $("#outfitName").value = b.name;
   $$("#occasion button").forEach(x => x.classList.toggle("on", x.dataset.occ === b.occ));
   $$("#season button").forEach(x => x.classList.toggle("on", x.dataset.season === b.season));
@@ -263,7 +271,7 @@ function renderPicker() {
   const s = SLOTS.find(x => x.key === state.active);
   $("#pickerTitle").textContent = s ? s.label : "Pick a slot";
   if (!s) { $("#pickerGrid").innerHTML = ""; return; }
-  const fit = $("#fitOccasion").checked, occ = state.build.occ;
+  const fit = !openMode && $("#fitOccasion").checked, occ = state.build.occ;
   const sea = state.build.season;
   const list = sortItems(live().filter(i => s.accept.includes(i.slot) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea))))));
   const cur = [state.build.items[s.key]].flat();
@@ -290,13 +298,13 @@ function mockupPrompt(b = state.build) {
   });
   if (!lines.length) return "";
   const wx = b.weather && b.weather !== "clear" ? `, ${b.weather}` : "";
-  const setting = {casual: "a relaxed weekend setting", work: "a modern office setting", dressy: "an elegant evening or event setting"}[b.occ] || "a neutral setting";
+  const setting = openMode ? "a clean, neutral setting" : {casual: "a relaxed weekend setting", work: "a modern office setting", dressy: "an elegant evening or event setting"}[b.occ] || "a neutral setting";
   return [
     `Create a photorealistic, full-body fashion mockup of a tall, lean man in his early 30s (6'2", about 180 lb) wearing exactly this outfit${b.name ? ` ("${b.name}")` : ""}, layers listed from the outside in:`,
     "",
     ...lines,
     "",
-    `Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`,
+    ...(openMode ? [] : [`Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`]),
     `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Each item has a unique ID in brackets: use these IDs to refer to items exactly (for example, when asked to change one piece). Before generating, get every reference photo (720×720 product images) and give them to the image generator as references, matching each garment to its photo. If a terminal download or web-fetch tool fails, open each link in a browser and download it from there. Only fall back to the written descriptions if no method works, and say so. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
   ].join("\n");
 }
@@ -312,7 +320,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "31";
+const VERSION = "32";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -355,7 +363,7 @@ function checks(b = state.build) {
   const extras = I.extra || [];
 
   // formality vs occasion
-  for (const it of all) {
+  if (occ) for (const it of all) {
     if (it.formality.includes(occ)) continue;
     const lv = it.formality.map(f => LEVEL[f]);
     if (Math.max(...lv) < LEVEL[occ]) warn(`<b>${esc(it.color)} ${esc(it.name)}</b> is too casual for a ${occ} outfit.`);
@@ -402,7 +410,7 @@ function checks(b = state.build) {
   if (patterned.length >= 3) tip("Three patterns at once. Drop one, or make sure each is a different scale.");
   const accents = all.filter(x => x.accent);
   if (accents.length >= 2) tip(`Two accent colors are competing (${accents.map(a => a.color.toLowerCase()).join(", ")}). Pick one.`);
-  if (all.some(x => x.logo) && occ !== "casual") warn("Graphic/logo pieces belong in casual outfits only.");
+  if (occ && all.some(x => x.logo) && occ !== "casual") warn("Graphic/logo pieces belong in casual outfits only.");
   if (top && bottom && top.colorFamily === bottom.colorFamily && !["white"].includes(top.colorFamily) && !suit)
     tip(`${top.color} top with ${bottom.color.toLowerCase()} pants is very tonal. That can work, but more contrast usually reads cleaner.`);
 
@@ -427,7 +435,7 @@ function checks(b = state.build) {
   }
   // precipitation
   const wx = b.weather;
-  if (shoes?.severeOnly && !severe(wx, b.temp ?? 65)) tip(`${shoes.name} are for severe weather (snow, or cold rain). Pick everyday shoes for ${wx === "rain" ? "mild rain" : "a normal day"}.`);
+  if (!b.open && shoes?.severeOnly && !severe(wx, b.temp ?? 65)) tip(`${shoes.name} are for severe weather (snow, or cold rain). Pick everyday shoes for ${wx === "rain" ? "mild rain" : "a normal day"}.`);
   if (wx === "rain" || wx === "snow") {
     const outer = I.outer;
     if (shoes?.suede) warn(`${shortName(shoes)} and ${wx} don't mix. The Captain boots handle it.`);
@@ -461,9 +469,9 @@ function checks(b = state.build) {
   return out;
 }
 function renderChecks() {
-  renderWarmth();
+  if (openMode) $("#warmth").innerHTML = ""; else renderWarmth();
   const ic = {warn:"!", tip:"•", good:"✓"};
-  $("#checks").innerHTML = checks().map(([l, t]) => `<div class="check ${l}"><span class="ic">${ic[l]}</span><span>${t}</span></div>`).join("");
+  $("#checks").innerHTML = checks(checkView()).map(([l, t]) => `<div class="check ${l}"><span class="ic">${ic[l]}</span><span>${t}</span></div>`).join("");
 }
 
 
@@ -663,7 +671,7 @@ function surprise(anything = false) {
   state.active = "top";
   renderBuilder();
   const keptNames = keptKeys.map(k => [kept[k]].flat().map(id => shortName(BY_ID[id]))).flat();
-  toast(anything ? `${cap(b.season)} · ${b.temp}°F · ${b.weather} · ${b.occ}` : keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
+  toast(anything && !openMode ? `${cap(b.season)} · ${b.temp}°F · ${b.weather} · ${b.occ}` : keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
 }
 
 /* ---------- weather ---------- */
@@ -1157,6 +1165,12 @@ function bind() {
   $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, temp: state.build.temp, season: state.build.season, weather: state.build.weather, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });
   $("#shareOutfit").addEventListener("click", () => copyLink(state.build));
   $("#copyMockup").addEventListener("click", copyMockup);
+  $("#modeSeg").addEventListener("click", e => {
+    const x = e.target.closest("button"); if (!x) return;
+    openMode = x.dataset.mode === "open";
+    try { localStorage.setItem(MODE_KEY, openMode ? "open" : "guided"); } catch (err) {}
+    renderBuilder();
+  });
   $("#saveOutfit").addEventListener("click", () => {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");

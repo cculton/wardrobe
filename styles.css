@@ -112,6 +112,7 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .check.good{background:var(--accent-soft);color:var(--accent)}
 .check .ic{flex:none;font-weight:700;width:14px;text-align:center}
 .board-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.open-mode .conditions,.open-mode #warmth,.open-mode #surprise,.open-mode .picker .toggle{display:none}
 .mockup{margin-top:14px;border:1px solid var(--line-2);border-radius:12px;padding:10px 14px;background:var(--card)}
 .mockup summary{cursor:pointer;font-weight:600;font-size:14px}
 .mockup-hint{font-size:13px;color:var(--ink-3);margin:8px 0}
