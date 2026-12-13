@@ -2539,14 +2539,14 @@
   },
   {
    "id": "103",
-   "group": "Sweaters",
-   "sub": "Crewnecks",
+   "group": "Shirts",
+   "sub": "Long-Sleeve Tees",
    "brand": "J.Crew",
    "name": "Long-sleeve macropiqué cotton T-shirt",
    "color": "Navy",
    "colorFamily": "navy",
    "size": "M",
-   "slot": "mid",
+   "slot": "top",
    "formality": [
     "casual",
     "work"
@@ -2556,10 +2556,11 @@
     "fall",
     "winter"
    ],
-   "warmth": 2.5,
+   "warmth": 1.5,
    "photo": "images/103.webp",
    "added": "2026-12-12",
-   "hex": "#25252e"
+   "hex": "#25252e",
+   "kind": "tee"
   },
   {
    "id": "104",
