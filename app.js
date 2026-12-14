@@ -444,7 +444,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "49";
+const VERSION = "52";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1377,30 +1377,29 @@ const PK_ACTS = [
   ["walking", "On my feet sightseeing"], ["museums", "Museums & shows"], ["outdoors", "Hiking / outdoors"],
   ["beach", "Beach or pool"], ["workout", "Running / workouts"], ["sports", "Live sports / game day"],
   ["work", "Work meetings / conference"], ["formal", "Wedding or formal event"], ["family", "Visiting family"],
-  ["lounging", "Mostly staying in"],
+  ["lounging", "Staying in"],
 ];
 const PK_OPTS = {
   dress: [["casual", "Casual"], ["smart", "Smart casual"], ["jacket", "Jacket"], ["suit", "Suit & tie"]],
   travel: [["fly", "Flying"], ["drive", "Driving"], ["train", "Train / bus"]],
   bag: [["personal", "Personal item"], ["carryon", "Carry-on"], ["carryon+", "Carry-on + item"], ["checked", "Checked"]],
-  room: [["tight", "Tight"], ["some", "Some"], ["plenty", "Plenty"]],
   laundry: [["no", "No"], ["yes", "Yes"]],
 };
 const PK_TEXT = {
   dress: {casual: "casual only", smart: "smart casual (collared shirt, no jacket)", jacket: "jacket, no tie", suit: "suit and tie"},
   travel: {fly: "flying", drive: "driving", train: "train or bus"},
   bag: {personal: "a personal item only (backpack or under-seat bag)", carryon: "a carry-on", "carryon+": "a carry-on plus a personal item", checked: "a checked bag"},
-  room: {tight: "tight on room: pack light and re-wear pieces", some: "some room to spare", plenty: "plenty of room"},
 };
-const PK_DEFAULT = {dest: "", start: "", nights: 4, acts: [], dress: "smart", travel: "fly", bag: "carryon", room: "some", laundry: "no", notes: ""};
+const PK_DEFAULT = {dest: "", start: "", end: "", acts: [], dress: "smart", travel: "fly", bag: "carryon", laundry: "no", notes: ""};
 let pack = (() => { try { return {...PK_DEFAULT, ...JSON.parse(localStorage.getItem(PACK_KEY))}; } catch (e) { return {...PK_DEFAULT}; } })();
 let pkWx = null, pkWxKey = "";
 const savePack = () => { try { localStorage.setItem(PACK_KEY, JSON.stringify(pack)); } catch (e) {} };
 const pkDate = (iso, opt = {weekday: "short", month: "short", day: "numeric"}) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", opt);
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-const pkNights = () => Math.max(1, Math.min(30, parseInt(pack.nights, 10) || 1));
-const pkEnd = () => pack.start ? addDays(pack.start, pkNights()) : "";
+const pkHasDates = () => !!(pack.start && pack.end && pack.end > pack.start);
+const pkNights = () => pkHasDates() ? Math.round((new Date(pack.end + "T12:00:00") - new Date(pack.start + "T12:00:00")) / 864e5) : 0;
+const pkEnd = () => pack.end;
 const WX_WORD = c => c == null ? "" : c === 0 ? "clear" : c <= 2 ? "partly cloudy" : c === 3 ? "cloudy" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : c <= 67 ? "rain" : c <= 77 ? "snow" : c <= 82 ? "showers" : c <= 86 ? "snow showers" : "thunderstorms";
 
 function pkSeg(id, key) {
@@ -1408,17 +1407,18 @@ function pkSeg(id, key) {
   $(`#${id}`).innerHTML = PK_OPTS[key].map(([v, l]) => `<button type="button" data-v="${v}" class="${pack[key] === v ? "on" : ""}">${esc(l)}</button>`).join("");
 }
 function renderPack() {
-  $("#pkDest").value = pack.dest; $("#pkStart").value = pack.start; $("#pkNights").value = pack.nights; $("#pkNotes").value = pack.notes;
-  $("#pkStart").min = todayISO();
+  $("#pkDest").value = pack.dest; $("#pkStart").value = pack.start; $("#pkEndDate").value = pack.end; $("#pkNotes").value = pack.notes;
+  $("#pkStart").min = todayISO(); $("#pkEndDate").min = pack.start || todayISO();
   $("#pkActs").innerHTML = PK_ACTS.map(([v, l]) => `<button type="button" class="chip${pack.acts.includes(v) ? " on" : ""}" data-v="${v}" aria-pressed="${pack.acts.includes(v)}">${esc(l)}</button>`).join("");
-  pkSeg("pkDress", "dress"); pkSeg("pkTravel", "travel"); pkSeg("pkBag", "bag"); pkSeg("pkRoom", "room"); pkSeg("pkLaundry", "laundry");
+  pkSeg("pkDress", "dress"); pkSeg("pkTravel", "travel"); pkSeg("pkBag", "bag"); pkSeg("pkLaundry", "laundry");
   syncBagRows();
   updatePack();
   loadPackWx();
 }
 function updatePack() {
   savePack();
-  $("#pkSpan").textContent = pack.start ? `${pkDate(pack.start)} – ${pkDate(pkEnd())} · ${pkNights() + 1} days` : `${pkNights()} night${pkNights() === 1 ? "" : "s"}`;
+  const n = pkNights();
+  $("#pkSpan").textContent = pkHasDates() ? `${n} night${n === 1 ? "" : "s"} · ${n + 1} days` : pack.start && pack.end ? "Return date must be after leaving." : "";
   renderPackWx();
   const p = packPrompt();
   $("#pkText").value = p;
@@ -1431,7 +1431,7 @@ function renderPackWx() {
   if (w.error === "notfound") { el.textContent = `Couldn't find "${w.q}". Try "City, ST" or "City, Country".`; return; }
   if (w.error) { el.textContent = "Forecast isn't available right now. The AI will look it up."; return; }
   const days = w.days || [];
-  if (!pack.start) { el.textContent = `Found ${w.name}. Add a leaving date for the forecast.`; return; }
+  if (!pkHasDates()) { el.textContent = `Found ${w.name}. Add your dates for the forecast.`; return; }
   if (!days.length) { el.textContent = `${w.name}: these dates are past the 16-day forecast, so the AI will use typical weather.`; return; }
   const hi = Math.max(...days.map(d => d.hi)), lo = Math.min(...days.map(d => d.lo)), wet = days.filter(d => d.pop >= 40).length;
   el.textContent = `${w.name}: ${lo}–${hi}°F over ${days.length} forecast day${days.length === 1 ? "" : "s"}${wet ? `, ${wet} with a good chance of rain or snow` : ", mostly dry"}${days.length < pkNights() + 1 ? " (rest is past the forecast range)" : ""}.`;
@@ -1450,7 +1450,7 @@ async function pkGeocode(q) {
   return {lat: x.latitude, lon: x.longitude, name: x.country_code === "US" && st ? `${x.name}, ${st}` : `${x.name}, ${x.country}`};
 }
 async function loadPackWx() {
-  const q = pack.dest.trim(), key = `${q}|${pack.start}|${pkNights()}`;
+  const q = pack.dest.trim(), key = `${q}|${pack.start}|${pack.end}`;
   if (!q) { pkWx = null; pkWxKey = ""; return renderPackWx(); }
   if (key === pkWxKey) return renderPackWx();
   pkWxKey = key; pkWx = {loading: true, q}; renderPackWx();
@@ -1458,7 +1458,7 @@ async function loadPackWx() {
   try {
     const loc = await pkGeocode(q);
     w = {q, ...loc, days: []};
-    if (pack.start) {
+    if (pkHasDates()) {
       const last = addDays(todayISO(), 15), end = pkEnd() < last ? pkEnd() : last;
       if (pack.start <= last) {
         const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&start_date=${pack.start}&end_date=${end}`).then(r => r.json());
@@ -1473,34 +1473,18 @@ async function loadPackWx() {
   pkWx = w; updatePack();
 }
 
-function pkItemLine(i) {
-  const bits = [i.color, i.brand, i.name].filter(Boolean).join(" ");
-  const sea = i.seasons?.length === 4 ? "all year" : (i.seasons || []).join("/");
-  const fl = [i.kind && !["outer","jacket"].includes(i.slot) && i.kind, i.suede && "suede", i.leatherSole && "leather sole", i.weatherproof && `good in ${i.weatherproof.join("/")}`,
-    i.severeOnly && "severe weather only", i.pattern && "patterned", i.logo && "logo", i.sub === "Swim" && "swim", i.slot === "suit" && "suit (jacket + trousers)",
-    i.separates && "jacket also works alone", i.note].filter(Boolean).filter((x, k, a) => a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === k);
-  return `#${i.id} ${bits} | ${(i.formality || []).join("/")} | ${sea} | warmth ${i.warmth ?? 0}${fl.length ? ` | ${fl.join(", ")}` : ""}`;
-}
-function pkInventory() {
-  const L = ITEMS.filter(i => !i.removed && !i.virtual && !isCare(i));
-  return GROUPS.filter(g => g !== "Care").map(g => {
-    const xs = L.filter(i => i.group === g); if (!xs.length) return "";
-    return [`${g}:`, ...xs.map(i => `- ${pkItemLine(i)}`)].join("\n");
-  }).filter(Boolean).join("\n");
-}
 function packPrompt() {
   const n = pkNights(), dest = pkWx?.name || pack.dest.trim();
   const acts = pack.acts.map(v => PK_ACTS.find(a => a[0] === v)?.[1].toLowerCase()).filter(Boolean);
-  const dates = pack.start ? `${pkDate(pack.start, {weekday: "short", month: "short", day: "numeric", year: "numeric"})} to ${pkDate(pkEnd(), {weekday: "short", month: "short", day: "numeric", year: "numeric"})} (${n} night${n === 1 ? "" : "s"}, ${n + 1} days counting travel days)` : `${n} night${n === 1 ? "" : "s"}, dates not set yet`;
-  const luggage = pack.travel === "drive" ? `driving, so bag space is ${pack.room === "tight" ? "limited" : "flexible"}` : `${PK_TEXT.bag[pack.bag]}, ${PK_TEXT.room[pack.room]}`;
+  const dates = pkHasDates() ? `${pkDate(pack.start, {weekday: "short", month: "short", day: "numeric", year: "numeric"})} to ${pkDate(pkEnd(), {weekday: "short", month: "short", day: "numeric", year: "numeric"})} (${n} night${n === 1 ? "" : "s"}, ${n + 1} days counting travel days)` : "not set yet (ask me)";
+  const luggage = pack.travel === "drive" ? "driving, so bag space is flexible" : PK_TEXT.bag[pack.bag];
   const days = pkWx?.days || [];
-  const wx = !pack.start ? ["Ask me for the dates, then look up the weather for them."]
+  const wx = !pkHasDates() ? ["Ask me for the dates, then look up the weather for them."]
     : [`Look up the latest forecast for ${dest || "the destination"} for these dates (search the web). For any days past the forecast range, use typical weather for that place and time of year. Say which source and date you used.`,
        ...(days.length ? [`Snapshot from Open-Meteo, pulled ${pkDate(pkWx.pulled, {month: "short", day: "numeric"})} (check it against a fresh forecast):`,
          ...days.map(d => `- ${pkDate(d.date)}: high ${d.hi}°F, low ${d.lo}°F, ${WX_WORD(d.code)}${d.pop != null ? `, ${d.pop}% chance of precipitation` : ""}`)] : [])];
-  const updated = (window.WARDROBE_UPDATED || "");
   return [
-    "Plan what I should pack for a trip, using only clothes I own (my inventory is below).",
+    "Plan what I should pack for a trip, using only clothes I own (see MY INVENTORY at the end).",
     "",
     "TRIP",
     `- Destination: ${dest || "not set yet (ask me)"}`,
@@ -1527,11 +1511,11 @@ function packPrompt() {
     "   Slots: top, bottom, shoes, belt, mid (sweater/hoodie), outer, jacket (blazer or suit), tie, socks, watch, extra (several ids joined with -). Use the item number without the #.",
     "4. Make it fit the luggage: build a small capsule where tops and bottoms mix and pieces get re-worn. Keep shoes to what the bag can really hold.",
     "5. Gaps: anything the weather or plans call for that I don't own, labeled \"(not owned)\". Add weather-driven non-clothing reminders (umbrella, sunscreen) only if they matter.",
-    "Use only items from the inventory below. Don't add anything else as if I own it.",
+    "Use only items from my inventory. Don't add anything else as if I own it.",
     "",
-    `MY INVENTORY${updated ? ` (updated ${updated})` : ""}. Format: #id color brand name | occasions | seasons | warmth (adds up across an outfit: tee 1, chinos 2, sweater 3, puffer 6, overcoat 7) | notes`,
-    `Full data with photos: https://raw.githubusercontent.com/cculton/wardrobe/main/data/wardrobe.json`,
-    pkInventory(),
+    "MY INVENTORY",
+    "Load my current inventory before planning: https://raw.githubusercontent.com/cculton/wardrobe/main/data/wardrobe.json",
+    "Skip items marked \"removed\": true and items in the Care group. Say which \"updated\" date you read. If you can't load the file, tell me instead of guessing.",
   ].join("\n");
 }
 async function copyPack() {
@@ -1545,16 +1529,19 @@ function bindPack() {
   $("#pkDest").addEventListener("input", e => { pack.dest = e.target.value; updatePack(); });
   $("#pkDest").addEventListener("change", loadPackWx);
   $("#pkDest").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
-  $("#pkStart").addEventListener("change", e => { pack.start = e.target.value; updatePack(); loadPackWx(); });
-  $("#pkNights").addEventListener("input", e => { pack.nights = e.target.value; updatePack(); });
-  $("#pkNights").addEventListener("change", e => { pack.nights = pkNights(); e.target.value = pack.nights; updatePack(); loadPackWx(); });
+  $("#pkStart").addEventListener("change", e => {
+    pack.start = e.target.value; $("#pkEndDate").min = pack.start || todayISO();
+    if (pack.start && (!pack.end || pack.end <= pack.start)) { pack.end = addDays(pack.start, 3); $("#pkEndDate").value = pack.end; }
+    updatePack(); loadPackWx();
+  });
+  $("#pkEndDate").addEventListener("change", e => { pack.end = e.target.value; updatePack(); loadPackWx(); });
   $("#pkNotes").addEventListener("input", e => { pack.notes = e.target.value; updatePack(); });
   $("#pkActs").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
     const v = b.dataset.v; pack.acts = pack.acts.includes(v) ? pack.acts.filter(x => x !== v) : [...pack.acts, v];
     b.classList.toggle("on"); b.setAttribute("aria-pressed", pack.acts.includes(v)); updatePack();
   });
-  [["pkDress","dress"],["pkTravel","travel"],["pkBag","bag"],["pkRoom","room"],["pkLaundry","laundry"]].forEach(([id, key]) =>
+  [["pkDress","dress"],["pkTravel","travel"],["pkBag","bag"],["pkLaundry","laundry"]].forEach(([id, key]) =>
     $(`#${id}`).addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       pack[key] = b.dataset.v; $$(`#${id} button`).forEach(x => x.classList.toggle("on", x === b));
@@ -1572,7 +1559,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     fetch(`data/measurements.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json()).catch(() => null)])
   .then(([w, seed, meas]) => {
     MEAS = meas;
-    ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i); window.WARDROBE_UPDATED = w.updated;
+    ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i);
     removed = new Set(ITEMS.filter(i => i.removed).map(i => i.id));
     // Suits marked "separates" also offer their jacket on its own, as a sport coat, in the builder.
     // The jacket is a virtual item (id = suit id + "j"): not in wardrobe.json and not shown twice in the closet.

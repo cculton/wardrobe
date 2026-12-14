@@ -509,6 +509,7 @@ textarea.pk-input{resize:vertical}
 .pk-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pk-chips .chip{background:var(--card)}
 .pk-chips .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pk-seg{justify-self:start}
 .pk-seg button{white-space:nowrap}
 .pk-actions{display:flex;justify-content:flex-end}
 .pack-out{position:sticky;top:84px}
