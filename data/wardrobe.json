@@ -4139,6 +4139,107 @@
    "photo": "images/145.webp",
    "added": "2026-12-13",
    "hex": "#98afce"
+  },
+  {
+   "id": "146",
+   "group": "Accessories",
+   "sub": "Hats",
+   "brand": "",
+   "name": "Carolina Panthers cap",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "slot": "extra",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "logo": true,
+   "photo": "images/146.webp",
+   "added": "2026-12-13",
+   "hex": "#212121"
+  },
+  {
+   "id": "147",
+   "group": "Accessories",
+   "sub": "Hats",
+   "brand": "",
+   "name": "UNC cap",
+   "color": "Carolina blue",
+   "colorFamily": "lightblue",
+   "size": "",
+   "slot": "extra",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "logo": true,
+   "photo": "images/147.webp",
+   "added": "2026-12-13",
+   "fabric": "Synthetic (exact fiber blend unspecified)",
+   "hex": "#9dbee0"
+  },
+  {
+   "id": "148",
+   "group": "Accessories",
+   "sub": "Hats",
+   "brand": "",
+   "name": "Los Angeles Dodgers LA cap",
+   "color": "Royal blue",
+   "colorFamily": "blue",
+   "size": "",
+   "slot": "extra",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "logo": true,
+   "photo": "images/148.webp",
+   "added": "2026-12-13",
+   "hex": "#0a2a77"
+  },
+  {
+   "id": "149",
+   "group": "Accessories",
+   "sub": "Hats",
+   "brand": "Adidas",
+   "name": "Superlite hat",
+   "color": "Charcoal gray",
+   "colorFamily": "charcoal",
+   "size": "",
+   "slot": "extra",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "logo": true,
+   "photo": "images/149.webp",
+   "added": "2026-12-13",
+   "hex": "#4e4b4e"
   }
  ]
 }
