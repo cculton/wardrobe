@@ -18,7 +18,8 @@ const SLOTS = [
   {key:"shoes",  label:"Shoes",           accept:["shoes"]},
   {key:"socks",  label:"Socks",           accept:["socks"]},
   {key:"watch",  label:"Watch",           accept:["watch"]},
-  {key:"extra",  label:"Extras",          accept:["extra"], multi:true},
+  {key:"hat",    label:"Hats",            accept:["extra"], storage:"extra", sub:"Hats"},
+  {key:"extra",  label:"Extras",          accept:["extra"], multi:true, excludeSub:"Hats"},
 ];
 const FLOW = ["top","bottom","shoes","belt"];
 const LEVEL = {casual:0, work:1, dressy:2};
@@ -332,13 +333,16 @@ function careExport() {
 }
 
 /* ---------- builder ---------- */
-function slotFor(it) { return SLOTS.find(s => s.accept.includes(it.slot)).key; }
+const slotMatches = (s, it) => s.accept.includes(it.slot) && (!s.sub || it.sub === s.sub) && (!s.excludeSub || it.sub !== s.excludeSub);
+const slotItems = (s, items = state.build.items) => [items[s.storage || s.key]].flat().filter(Boolean).map(id => BY_ID[id]).filter(it => it && slotMatches(s, it));
+function slotFor(it) { return SLOTS.find(s => slotMatches(s, it)).key; }
 function setItem(it) {
   const b = state.build.items, key = slotFor(it);
-  if (state.build.auto) state.build.auto = state.build.auto.filter(k => k !== key);
-  if (key === "extra") {
+  const slot = SLOTS.find(s => s.key === key), storage = slot.storage || key;
+  if (state.build.auto) state.build.auto = state.build.auto.filter(k => k !== storage);
+  if (storage === "extra") {
     const arr = b.extra || [];
-    b.extra = arr.includes(it.id) ? arr.filter(x => x !== it.id) : [...arr, it.id];
+    b.extra = arr.includes(it.id) ? arr.filter(x => x !== it.id) : [...arr.filter(id => slot.multi || !slotMatches(slot, BY_ID[id])), it.id];
     if (!b.extra.length) delete b.extra;
   } else if (b[key] === it.id) delete b[key];
   else {
@@ -374,11 +378,10 @@ function renderBuilder() {
       const suit = BY_ID[b.items.jacket];
       return `<div class="slot filled locked"><div class="s-lab">${s.label}</div><div class="s-img">${img(suit)}</div><div class="s-nm">Suit trousers</div></div>`;
     }
-    const val = b.items[s.key];
-    const list = s.multi ? (val || []).map(i => BY_ID[i]).filter(Boolean) : (val && BY_ID[val] ? [BY_ID[val]] : []);
+    const list = slotItems(s, b.items);
     const filled = list.length > 0;
     const pic = filled ? (list.length > 1 ? `<div style="display:flex;width:100%">${list.map(i => `<div style="flex:1">${img(i)}</div>`).join("")}</div>` : img(list[0])) : `<span class="s-plus">+</span>`;
-    const kept = filled && b.auto && !b.auto.includes(s.key);
+    const kept = filled && b.auto && !b.auto.includes(s.storage || s.key);
     return `<button class="slot ${filled ? "filled" : ""} ${kept ? "kept" : ""} ${state.active === s.key ? "active" : ""}" data-slot="${s.key}">
       <div class="s-lab">${s.label}</div><div class="s-img">${pic}</div>
       <div class="s-nm">${filled ? esc(list.map(shortName).join(" + ")) : ""}</div>
@@ -396,8 +399,8 @@ function renderPicker() {
   if (!s) { $("#pickerGrid").innerHTML = ""; return; }
   const fit = !openMode && $("#fitOccasion").checked, occ = state.build.occ;
   const sea = state.build.season;
-  const list = sortItems(live().filter(i => s.accept.includes(i.slot) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea))))));
-  const cur = [state.build.items[s.key]].flat();
+  const list = sortItems(live().filter(i => slotMatches(s, i) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea))))));
+  const cur = slotItems(s).map(i => i.id);
   $("#pickerGrid").innerHTML = list.length ? list.map(i => cardHTML(i, cur.includes(i.id) ? "sel" : "")).join("")
     : `<p class="picker-hint">Nothing in this slot fits a ${sea} ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
 }
@@ -415,7 +418,7 @@ function mockupPrompt(b = state.build) {
   PROMPT_ORDER.forEach(k => {
     const label = SLOTS.find(s => s.key === k).label;
     [b.items[k]].flat().filter(Boolean).map(id => BY_ID[id]).filter(Boolean).forEach(it => {
-      const lab = it.slot === "suit" ? "Suit (jacket and matching trousers)" : it.sub === "Pocket Squares" ? "Pocket square" : it.sub === "Sunglasses" ? "Sunglasses" : label;
+      const lab = it.slot === "suit" ? "Suit (jacket and matching trousers)" : it.sub === "Pocket Squares" ? "Pocket square" : it.sub === "Sunglasses" ? "Sunglasses" : it.sub === "Hats" ? "Hat" : label;
       lines.push(`- ${lab}: ${piece(it)}`);
     });
   });
@@ -445,7 +448,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "53";
+const VERSION = "54";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1253,7 +1256,7 @@ function bind() {
     const bb = e.target.closest("[data-build]");
     if (bb) {
       const it = BY_ID[bb.dataset.build];
-      if (slotFor(it) === "extra" ? !(state.build.items.extra || []).includes(it.id) : state.build.items[slotFor(it)] !== it.id) setItem(it);
+      if (it.slot === "extra" ? !(state.build.items.extra || []).includes(it.id) : state.build.items[slotFor(it)] !== it.id) setItem(it);
       state.active = nextEmpty(state.build.items) || slotFor(it);
       dlg.close(); location.hash = "#build"; toast("Added to outfit");
     }
@@ -1261,7 +1264,15 @@ function bind() {
 
   $("#slots").addEventListener("click", e => {
     const rm = e.target.closest("[data-rm]");
-    if (rm) { e.stopPropagation(); delete state.build.items[rm.dataset.rm]; state.active = rm.dataset.rm; return renderBuilder(); }
+    if (rm) {
+      e.stopPropagation();
+      const slot = SLOTS.find(s => s.key === rm.dataset.rm), storage = slot.storage || slot.key;
+      if (storage === "extra") {
+        const rest = (state.build.items.extra || []).filter(id => BY_ID[id] && !slotMatches(slot, BY_ID[id]));
+        if (rest.length) state.build.items.extra = rest; else delete state.build.items.extra;
+      } else delete state.build.items[storage];
+      state.active = slot.key; return renderBuilder();
+    }
     const s = e.target.closest(".slot[data-slot]"); if (!s) return;
     state.active = s.dataset.slot; renderBuilder();
     if (mobile()) { sheet(true); $("#pickerGrid").scrollTop = 0; }
