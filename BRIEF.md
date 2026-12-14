@@ -84,6 +84,12 @@ https://cculton.github.io/wardrobe/#build?n=<name>&o=<casual|work|dressy>&s=<sea
 
 Every outfit you recommend gets a share link, so I can see it, check the site's warmth meter and style checks, and save it.
 
+Packing links: for a trip, end with one link that loads the bag on the site's Pack page, where I check things off:
+
+https://cculton.github.io/wardrobe/#pack?t=<trip id, if my prompt gave one>&n=<trip name>&d=<destination>&s=<YYYY-MM-DD>&e=<YYYY-MM-DD>&bag=<ids in the bag>&wear=<ids worn on the travel day>&x=<other things, separated by |>
+
+- Ids are comma-separated, without the #. Each piece goes in bag or wear, not both. URL-encode names and places.
+
 
 ## 4. My style profile
 

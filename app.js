@@ -98,6 +98,7 @@ function route() {
   const [tab, qs] = (location.hash.slice(1) || "closet").split("?");
   const view = ["closet","build","outfits","insights","fit","laundry","pack"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
+  if (view === "pack" && qs) { importBag(new URLSearchParams(qs)); history.replaceState(null, "", "#pack"); }
   sheet(false);
   $$("dialog[open]").forEach(d => d.close());
   $$(".view").forEach(v => v.hidden = v.id !== `view-${view}`);
@@ -444,7 +445,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "52";
+const VERSION = "53";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1370,7 +1371,7 @@ function bind() {
 }
 
 /* ---------- pack: AI packing-list prompt ---------- */
-const PACK_KEY = "wardrobe.pack.v1";
+const TRIPS_KEY = "wardrobe.trips.v1", TRIP_ACTIVE_KEY = "wardrobe.trip.active.v1", OLD_PACK_KEY = "wardrobe.pack.v1";
 const SITE = "https://cculton.github.io/wardrobe/";
 const PK_ACTS = [
   ["dinners", "Nice dinners"], ["casualdining", "Casual meals & drinks"], ["nightlife", "Bars / nightlife"],
@@ -1391,12 +1392,26 @@ const PK_TEXT = {
   bag: {personal: "a personal item only (backpack or under-seat bag)", carryon: "a carry-on", "carryon+": "a carry-on plus a personal item", checked: "a checked bag"},
 };
 const PK_DEFAULT = {dest: "", start: "", end: "", acts: [], dress: "smart", travel: "fly", bag: "carryon", laundry: "no", notes: ""};
-let pack = (() => { try { return {...PK_DEFAULT, ...JSON.parse(localStorage.getItem(PACK_KEY))}; } catch (e) { return {...PK_DEFAULT}; } })();
-let pkWx = null, pkWxKey = "";
-const savePack = () => { try { localStorage.setItem(PACK_KEY, JSON.stringify(pack)); } catch (e) {} };
 const pkDate = (iso, opt = {weekday: "short", month: "short", day: "numeric"}) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", opt);
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+const newId = (p = "t") => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+// A trip = the plan (form fields) + its bag (items: id -> "bag" | "wear") + extras (non-wardrobe things) + packed ticks.
+const normTrip = t => ({...PK_DEFAULT, name: "", ...t, acts: Array.isArray(t.acts) ? t.acts : [], items: t.items && typeof t.items === "object" ? t.items : {},
+  extras: Array.isArray(t.extras) ? t.extras : [], packed: t.packed && typeof t.packed === "object" ? t.packed : {}});
+const blankTrip = (o = {}) => normTrip({id: newId(), created: todayISO(), ...o});
+let trips = (() => { try { const t = JSON.parse(localStorage.getItem(TRIPS_KEY)); return Array.isArray(t) ? t.filter(x => x && x.id).map(normTrip) : []; } catch (e) { return []; } })();
+if (!trips.length) {
+  let old = null; try { old = JSON.parse(localStorage.getItem(OLD_PACK_KEY)); } catch (e) {}
+  const keep = old && typeof old === "object" ? Object.fromEntries(Object.keys(PK_DEFAULT).filter(k => k in old).map(k => [k, old[k]])) : {};
+  trips = [blankTrip(keep)];
+}
+let pack = (() => { try { const id = localStorage.getItem(TRIP_ACTIVE_KEY); return trips.find(t => t.id === id) || trips[0]; } catch (e) { return trips[0]; } })();
+let pkWx = null, pkWxKey = "", pkStep = pack && Object.keys(pack.items).length ? "bag" : "plan";
+const saveTrips = () => { try { localStorage.setItem(TRIPS_KEY, JSON.stringify(trips)); localStorage.setItem(TRIP_ACTIVE_KEY, pack.id); } catch (e) { toast("Couldn't save in this browser"); } };
+const savePack = saveTrips;
+const tripName = t => t.name.trim() || (t.dest.trim() ? `${t.dest.split(",")[0].trim()}${t.start && ISO_RE.test(t.start) ? ` · ${pkDate(t.start, {month: "short", year: "numeric"})}` : ""}` : "Untitled trip");
 const pkHasDates = () => !!(pack.start && pack.end && pack.end > pack.start);
 const pkNights = () => pkHasDates() ? Math.round((new Date(pack.end + "T12:00:00") - new Date(pack.start + "T12:00:00")) / 864e5) : 0;
 const pkEnd = () => pack.end;
@@ -1406,7 +1421,7 @@ function pkSeg(id, key) {
   const n = PK_OPTS[key].length; $(`#${id}`).style.setProperty("--cols", n === 4 ? 2 : n);
   $(`#${id}`).innerHTML = PK_OPTS[key].map(([v, l]) => `<button type="button" data-v="${v}" class="${pack[key] === v ? "on" : ""}">${esc(l)}</button>`).join("");
 }
-function renderPack() {
+function renderPlan() {
   $("#pkDest").value = pack.dest; $("#pkStart").value = pack.start; $("#pkEndDate").value = pack.end; $("#pkNotes").value = pack.notes;
   $("#pkStart").min = todayISO(); $("#pkEndDate").min = pack.start || todayISO();
   $("#pkActs").innerHTML = PK_ACTS.map(([v, l]) => `<button type="button" class="chip${pack.acts.includes(v) ? " on" : ""}" data-v="${v}" aria-pressed="${pack.acts.includes(v)}">${esc(l)}</button>`).join("");
@@ -1416,7 +1431,7 @@ function renderPack() {
   loadPackWx();
 }
 function updatePack() {
-  savePack();
+  savePack(); renderTripChips();
   const n = pkNights();
   $("#pkSpan").textContent = pkHasDates() ? `${n} night${n === 1 ? "" : "s"} · ${n + 1} days` : pack.start && pack.end ? "Return date must be after leaving." : "";
   renderPackWx();
@@ -1511,6 +1526,9 @@ function packPrompt() {
     "   Slots: top, bottom, shoes, belt, mid (sweater/hoodie), outer, jacket (blazer or suit), tie, socks, watch, extra (several ids joined with -). Use the item number without the #.",
     "4. Make it fit the luggage: build a small capsule where tops and bottoms mix and pieces get re-worn. Keep shoes to what the bag can really hold.",
     "5. Gaps: anything the weather or plans call for that I don't own, labeled \"(not owned)\". Add weather-driven non-clothing reminders (umbrella, sunscreen) only if they matter.",
+    "6. End with one link that loads this bag into my Pack page so I can check things off as I pack:",
+    `   ${SITE}#pack?${tripParams().toString()}&bag=<ids going in the bag>&wear=<ids I wear on the travel day>&x=<non-clothing reminders, separated by |>`,
+    "   Ids are comma-separated, without the #. Every piece goes in bag or wear, not both. Leave out x if there are no reminders.",
     "Use only items from my inventory. Don't add anything else as if I own it.",
     "",
     "MY INVENTORY",
@@ -1549,9 +1567,215 @@ function bindPack() {
       updatePack();
     }));
   $("#pkCopy").addEventListener("click", copyPack);
-  $("#pkReset").addEventListener("click", () => { pack = {...PK_DEFAULT, acts: []}; pkWx = null; pkWxKey = ""; renderPack(); });
 }
 function syncBagRows() { $("#pkBag").closest(".pk-row").hidden = pack.travel === "drive"; }
+
+/* ---------- pack: trips, bag and checklist ---------- */
+const pkClean = id => String(id || "").trim().replace(/^#/, "");
+const bagIds = (t = pack) => Object.keys(t.items).filter(id => BY_ID[id]);
+const extraKey = x => `x:${x.id}`;
+function tripParams(t = pack) {
+  const p = new URLSearchParams();
+  p.set("t", t.id);
+  if (t.name.trim()) p.set("n", t.name.trim());
+  if (t.dest.trim()) p.set("d", t.dest.trim());
+  if (ISO_RE.test(t.start)) p.set("s", t.start);
+  if (ISO_RE.test(t.end)) p.set("e", t.end);
+  return p;
+}
+function bagLink(t = pack) {
+  const p = tripParams(t), ids = bagIds(t);
+  const bag = ids.filter(id => t.items[id] !== "wear"), wear = ids.filter(id => t.items[id] === "wear");
+  let q = p.toString();
+  if (bag.length) q += `&bag=${bag.join(",")}`;
+  if (wear.length) q += `&wear=${wear.join(",")}`;
+  if (t.extras.length) q += `&x=${t.extras.map(x => encodeURIComponent(x.text)).join("|")}`;
+  return `${location.origin}${location.pathname}#pack?${q}`;
+}
+function importBag(p) {
+  const list = k => (p.get(k) || "").split(",").map(pkClean).filter(id => BY_ID[id]);
+  const bag = list("bag"), wear = list("wear");
+  const extras = (p.get("x") || "").split("|").map(s => s.trim().slice(0, 80)).filter(Boolean).slice(0, 40);
+  if (!bag.length && !wear.length && !extras.length) return;
+  const fields = {};
+  if (p.get("n")) fields.name = p.get("n").slice(0, 60);
+  if (p.get("d")) fields.dest = p.get("d").slice(0, 80);
+  if (ISO_RE.test(p.get("s") || "")) fields.start = p.get("s");
+  if (ISO_RE.test(p.get("e") || "")) fields.end = p.get("e");
+  const items = {}; bag.forEach(id => items[id] = "bag"); wear.forEach(id => items[id] = "wear");
+  let t = trips.find(x => x.id === p.get("t"));
+  if (t) {
+    if (bagIds(t).length && JSON.stringify(t.items) !== JSON.stringify(items) &&
+        !confirm(`Replace the bag for "${tripName(t)}" with the ${Object.keys(items).length} pieces in this link?`)) { pack = t; pkStep = "bag"; saveTrips(); return; }
+    for (const [k, v] of Object.entries(fields)) if (!String(t[k] || "").trim()) t[k] = v;   // keep details already set on this device
+    t.items = items;
+    t.packed = Object.fromEntries(Object.entries(t.packed).filter(([k]) => k.startsWith("x:") || items[k]));
+    const have = new Set(t.extras.map(x => x.text.toLowerCase()));
+    extras.filter(x => !have.has(x.toLowerCase())).forEach(text => t.extras.push({id: newId("x"), text}));
+  } else {
+    t = blankTrip({...fields, ...(p.get("t") ? {id: p.get("t").slice(0, 40)} : {}), items, extras: extras.map(text => ({id: newId("x"), text}))});
+    trips.unshift(t);
+  }
+  pack = t; pkWx = null; pkWxKey = ""; pkStep = "bag"; saveTrips();
+  toast(`Bag loaded: ${Object.keys(items).length} pieces`);
+}
+function renderTripChips() {
+  $("#pkTrips").innerHTML = trips.map(t => { const n = bagIds(t).length;
+    return `<button class="chip${t.id === pack.id ? " on" : ""}" data-trip="${esc(t.id)}">${esc(tripName(t))}${n ? `<span class="n">${n}</span>` : ""}</button>`; }).join("") +
+    `<button class="chip pk-new" data-new>+ New trip</button>`;
+  $("#pkName").placeholder = tripName({...pack, name: ""});
+  const ids = bagIds(), done = pkDone();
+  $("#pkBagN").textContent = ids.length ? `(${ids.length})` : "";
+  $("#pkCheckN").textContent = ids.length + pack.extras.length ? `(${done}/${ids.length + pack.extras.length})` : "";
+}
+function renderPack() {
+  if (!trips.includes(pack)) pack = trips[0];
+  if (document.activeElement !== $("#pkName")) $("#pkName").value = pack.name;
+  renderTripChips();
+  $$("#pkSteps button").forEach(b => b.classList.toggle("on", b.dataset.step === pkStep));
+  $("#pkPlan").hidden = pkStep !== "plan"; $("#pkBagView").hidden = pkStep !== "bag"; $("#pkCheckView").hidden = pkStep !== "check";
+  bagSheet(false);
+  if (pkStep === "plan") renderPlan();
+  if (pkStep === "bag") renderBag();
+  if (pkStep === "check") renderChecklist();
+}
+function switchTrip(t) { pack = t; pkWx = null; pkWxKey = ""; saveTrips(); renderPack(); }
+
+// Bag
+let bagGroup = "All", bagQ = "";
+function byGroup(ids) {
+  return GROUPS.map(g => [g, ids.filter(id => BY_ID[id].group === g)]).filter(([, xs]) => xs.length);
+}
+function bagRow(id) {
+  const it = BY_ID[id], w = pack.items[id] === "wear";
+  return `<div class="bag-row" data-id="${esc(id)}">
+    <button class="bag-thumb" data-open aria-label="Details">${img(it)}</button>
+    <div class="bag-nm"><b>${esc(title(it))}</b><span>${it.color ? `${sw(it)}${esc(it.color)}` : esc(it.sub)}${it.removed ? " · removed from closet" : ""}</span></div>
+    <div class="seg small bag-where" role="group" aria-label="Where it goes"><button data-where="bag" class="${w ? "" : "on"}">In bag</button><button data-where="wear" class="${w ? "on" : ""}">Wearing</button></div>
+    <button class="icon-btn bag-rm" data-rm aria-label="Remove from bag">×</button></div>`;
+}
+function renderBag() { renderBagListOnly(); renderBagPicker(); }
+function renderBagPicker() {
+  const pool = live().filter(i => !i.virtual);
+  const groups = GROUPS.filter(g => pool.some(i => i.group === g));
+  if (!groups.includes(bagGroup)) bagGroup = "All";
+  $("#bagChips").innerHTML = ["All", ...groups].map(g => `<button class="chip${g === bagGroup ? " on" : ""}" data-g="${g}">${g}</button>`).join("");
+  const q = bagQ.trim().toLowerCase();
+  const list = sortItems(pool.filter(i => (bagGroup === "All" || i.group === bagGroup) && (!q || `${i.brand} ${i.name} ${i.color} ${i.sub} ${i.group}`.toLowerCase().includes(q))), "default");
+  const st = $("#bagGrid").scrollTop;
+  $("#bagGrid").innerHTML = list.length ? list.map(i => cardHTML(i, pack.items[i.id] ? "sel" : "", pack.items[i.id] === "wear" ? "Wearing" : pack.items[i.id] ? "In bag" : "")).join("")
+    : `<p class="picker-hint">No matches.</p>`;
+  $("#bagGrid").scrollTop = st;
+}
+function bagSheet(open) { $("#bagPicker").classList.toggle("open", open); document.body.classList.toggle("bag-open", open); }
+function toggleBagItem(id) {
+  if (pack.items[id]) { delete pack.items[id]; delete pack.packed[id]; } else pack.items[id] = "bag";
+  saveTrips();
+  const card = $(`#bagGrid .card[data-id="${CSS.escape(id)}"]`);
+  if (card) { const st = $("#bagGrid").scrollTop; card.outerHTML = cardHTML(BY_ID[id], pack.items[id] ? "sel" : "", pack.items[id] ? "In bag" : ""); $("#bagGrid").scrollTop = st; }
+  renderBagListOnly();
+}
+function renderBagListOnly() {
+  const ids = bagIds(), wear = ids.filter(id => pack.items[id] === "wear");
+  $("#bagSum").innerHTML = ids.length ? `<b>${ids.length}</b> piece${ids.length === 1 ? "" : "s"} · ${ids.length - wear.length} in the bag · ${wear.length} wearing on the travel day`
+    : "The bag is empty. Add pieces from your closet, or open the bag link your AI tool gives you.";
+  $("#bagCopy").disabled = $("#bagClear").disabled = !ids.length && !pack.extras.length;
+  $("#bagList").innerHTML = byGroup(ids).map(([g, xs]) => `<div class="bag-group"><h3>${esc(g)} <span>${xs.length}</span></h3>${xs.map(bagRow).join("")}</div>`).join("");
+  $("#extraList").innerHTML = pack.extras.map(x => `<li><span>${esc(x.text)}</span><button class="icon-btn" data-rmx="${esc(x.id)}" aria-label="Remove">×</button></li>`).join("");
+  renderTripChips();
+}
+
+// Checklist
+function pkDone(t = pack) { return bagIds(t).filter(id => t.packed[id]).length + t.extras.filter(x => t.packed[extraKey(x)]).length; }
+function ckRow(key, label, sub, it) {
+  const on = !!pack.packed[key];
+  return `<label class="ck-row${on ? " done" : ""}"><input type="checkbox" data-k="${esc(key)}"${on ? " checked" : ""}>
+    ${it ? `<span class="ck-thumb">${img(it)}</span>` : `<span class="ck-thumb ck-dot"></span>`}
+    <span class="ck-nm"><b>${esc(label)}</b>${sub ? `<span>${sub}</span>` : ""}</span></label>`;
+}
+function renderChecklist() {
+  const ids = bagIds(), total = ids.length + pack.extras.length, done = pkDone();
+  $("#ckCount").textContent = total ? (done === total ? `All ${total} packed. Have a great trip.` : `${done} of ${total} packed`) : "";
+  $("#ckBar").style.width = total ? `${Math.round(done / total * 100)}%` : "0";
+  $("#ckReset").disabled = !done;
+  $(".ck-head").hidden = !total;
+  if (!total) { $("#ckList").innerHTML = `<p class="empty">Nothing to pack yet. <button class="linkbtn" data-goto="bag">Build the bag first.</button></p>`; renderTripChips(); return; }
+  const order = xs => [...xs.filter(k => !pack.packed[k]), ...xs.filter(k => pack.packed[k])];
+  const item = id => { const it = BY_ID[id]; return ckRow(id, title(it), it.color ? `${sw(it)}${esc(it.color)}` : esc(it.sub), it); };
+  const sec = (h, rows, n) => rows.length ? `<div class="ck-group"><h3>${h} <span>${n}</span></h3>${rows.join("")}</div>` : "";
+  const wear = ids.filter(id => pack.items[id] === "wear"), inBag = ids.filter(id => pack.items[id] !== "wear");
+  const xk = Object.fromEntries(pack.extras.map(x => [extraKey(x), x]));
+  $("#ckList").innerHTML = [
+    sec("Wearing on the travel day", order(wear).map(item), wear.length),
+    ...byGroup(inBag).map(([g, xs]) => sec(esc(g), order(xs).map(item), xs.length)),
+    sec("Other things", order(Object.keys(xk)).map(k => ckRow(k, xk[k].text, "", null)), pack.extras.length),
+  ].join("");
+  renderTripChips();
+}
+
+function bindBag() {
+  $("#pkTrips").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    if (c.dataset.new !== undefined) { const t = blankTrip(); trips.unshift(t); pkStep = "plan"; switchTrip(t); $("#pkName").focus(); return; }
+    const t = trips.find(x => x.id === c.dataset.trip); if (t && t !== pack) switchTrip(t);
+  });
+  $("#pkName").addEventListener("input", e => { pack.name = e.target.value; saveTrips(); renderTripChips(); });
+  $("#pkName").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+  $("#pkSteps").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pkStep = b.dataset.step; renderPack(); });
+  $("#pkDelete").addEventListener("click", () => {
+    const t = pack, i = trips.indexOf(t);
+    trips = trips.filter(x => x !== t);
+    const filler = trips.length ? null : blankTrip();
+    if (filler) trips = [filler];
+    pack = trips[Math.min(i, trips.length - 1)]; pkWx = null; pkWxKey = ""; saveTrips(); renderPack();
+    toast(`Deleted "${tripName(t)}"`, "Undo", () => {
+      if (filler && trips.length === 1 && trips[0] === filler && !filler.dest && !filler.name && !bagIds(filler).length) trips = [];
+      trips.splice(Math.min(i, trips.length), 0, t); pack = t; pkWx = null; pkWxKey = ""; saveTrips(); renderPack();
+    });
+  });
+  // Bag
+  $("#bagAdd").addEventListener("click", () => { if (mobile()) bagSheet(true); else $("#bagSearch").focus(); });
+  $("#bagDone").addEventListener("click", () => bagSheet(false));
+  $("#bagScrim").addEventListener("click", () => bagSheet(false));
+  $("#bagSearch").addEventListener("input", e => { bagQ = e.target.value; renderBagPicker(); });
+  $("#bagChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { bagGroup = c.dataset.g; renderBagPicker(); } });
+  $("#bagGrid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) toggleBagItem(c.dataset.id); });
+  $("#bagList").addEventListener("click", e => {
+    const r = e.target.closest(".bag-row"); if (!r) return; const id = r.dataset.id;
+    if (e.target.closest("[data-open]")) return openItem(BY_ID[id].virtual ? BY_ID[id].parent : id);
+    const w = e.target.closest("[data-where]");
+    if (w) { pack.items[id] = w.dataset.where; saveTrips(); renderBagListOnly(); renderBagPicker(); return; }
+    if (e.target.closest("[data-rm]")) { toggleBagItem(id); }
+  });
+  $("#extraForm").addEventListener("submit", e => {
+    e.preventDefault(); const inp = $("#extraInput"), text = inp.value.trim().slice(0, 80); if (!text) return;
+    pack.extras.push({id: newId("x"), text}); inp.value = ""; saveTrips(); renderBagListOnly();
+  });
+  $("#extraList").addEventListener("click", e => {
+    const b = e.target.closest("[data-rmx]"); if (!b) return;
+    pack.extras = pack.extras.filter(x => x.id !== b.dataset.rmx); delete pack.packed[`x:${b.dataset.rmx}`]; saveTrips(); renderBagListOnly();
+  });
+  $("#bagCopy").addEventListener("click", async () => {
+    const url = bagLink();
+    try { await navigator.clipboard.writeText(url); toast("Bag link copied. Open it on another device"); } catch (e) { prompt("Copy this link:", url); }
+  });
+  $("#bagClear").addEventListener("click", () => {
+    const keep = {items: pack.items, extras: pack.extras, packed: pack.packed}, t = pack;
+    pack.items = {}; pack.extras = []; pack.packed = {}; saveTrips(); renderBag();
+    toast("Bag emptied", "Undo", () => { Object.assign(t, keep); saveTrips(); renderPack(); });
+  });
+  // Checklist
+  $("#ckList").addEventListener("change", e => {
+    const cb = e.target.closest("input[data-k]"); if (!cb) return;
+    if (cb.checked) pack.packed[cb.dataset.k] = true; else delete pack.packed[cb.dataset.k];
+    saveTrips(); renderChecklist();
+  });
+  $("#ckList").addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { pkStep = g.dataset.goto; renderPack(); } });
+  $("#ckReset").addEventListener("click", () => {
+    const keep = pack.packed, t = pack; pack.packed = {}; saveTrips(); renderChecklist();
+    toast("Unchecked everything", "Undo", () => { t.packed = keep; saveTrips(); renderPack(); });
+  });
+}
 
 /* ---------- boot ---------- */
 const loadWardrobe = () => fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
@@ -1580,7 +1804,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
       return o;
     });
     if (changed) persist();
-    bind(); bindPack(); route();
+    bind(); bindPack(); bindBag(); route();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
   })
