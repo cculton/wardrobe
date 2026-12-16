@@ -55,7 +55,7 @@ const state = {
   group: "All", use: "all", q: "", subgroups: (() => { try { return localStorage.getItem("wardrobe.subgroups.v2") !== "0"; } catch (e) { return true; } })(), sort: (() => { try { return localStorage.getItem("wardrobe.sort.v2") || "color-light"; } catch (e) { return "color-light"; } })(),
   build: {name:"", occ:"casual", temp:65, season: seasonNow(), weather: "clear", items:{}, editingId:null},
   weatherTouched: false,
-  tempTouched: false, wx: null,
+  tempTouched: false, wx: null, pinned: null,
   active: "top", outfitOcc: "all",
 };
 
@@ -450,15 +450,20 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "59";
+const VERSION = "60";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
 const severe = (wx, T) => wx === "snow" || (wx === "rain" && T <= 45);   // when severe-weather-only shoes make sense
 const CLIMATE_KEY = "wardrobe.climate.v1:";
+// A shared or saved outfit keeps its own temperature and weather (state.pinned), even outside the local range,
+// until the season or location changes. The forecast never overwrites it.
+const pin = (temp, weather) => { state.pinned = {temp, weather}; };
 const seasonRange = (season = state.build.season) => {
-  const r = state.climate?.[season];
-  return r ? [Math.max(10, r.lo), Math.min(100, r.hi)] : [10, 100];
+  const r = state.climate?.[season], t = season === state.build.season ? state.pinned?.temp : null;
+  if (!r) return [10, 100];
+  const lo = Math.max(10, r.lo), hi = Math.min(100, r.hi);
+  return t == null ? [lo, hi] : [Math.min(lo, t), Math.max(hi, t)];
 };
 const clampT = (t, season) => { const [lo, hi] = seasonRange(season); return Math.max(lo, Math.min(hi, Math.round(t))); };
 function comfort(T, occ = "casual") {
@@ -768,7 +773,7 @@ function colorPenalty(b) {
 }
 
 function randomConditions() {
-  const b = state.build;
+  const b = state.build; state.pinned = null;
   b.occ = rnd(["casual","casual","work","dressy"]);
   b.season = rnd(SEASONS);
   const [lo, hi] = seasonRange(b.season);
@@ -875,7 +880,7 @@ async function loadWeather(loc) {
     const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`).then(r => r.json());
     const hi = Math.round(f.daily.temperature_2m_max[0]), lo = Math.round(f.daily.temperature_2m_min[0]);
     state.wx = {name: loc.name || loc.q, hi, lo, avg: Math.round((hi + lo) / 2), cond: wxFromCode(f.daily.weather_code?.[0])};
-    if (!state.weatherTouched && state.build.season === seasonNow()) state.build.weather = state.wx.cond;
+    if (!state.weatherTouched && !state.pinned?.weather && state.build.season === seasonNow()) state.build.weather = state.wx.cond;
     setLoc(loc);
     await loadClimate(loc);
     if (!state.tempTouched) state.build.temp = clampT(state.wx.avg);
@@ -942,13 +947,15 @@ function loadFromQuery(p) {
     items[k] = k === "extra" ? v.split("-").filter(id => BY_ID[id]) : (BY_ID[v] ? v : undefined);
     if (!items[k] || (Array.isArray(items[k]) && !items[k].length)) delete items[k];
   });
-  const t = parseInt(p.get("t"), 10);
-  if (!isNaN(t)) state.tempTouched = true;
-  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", temp: isNaN(t) ? state.build.temp : clampT(t), season: SEASONS.includes(p.get("s")) ? p.get("s") : state.build.season, weather: WEATHER.includes(p.get("w")) ? p.get("w") : state.build.weather, items, editingId: null, auto: Object.keys(items)};
+  let t = parseInt(p.get("t"), 10);
+  if (!isNaN(t)) { t = Math.max(10, Math.min(100, t)); state.tempTouched = true; }
+  pin(isNaN(t) ? null : t, WEATHER.includes(p.get("w")));
+  state.build = {name: p.get("n") || "", occ: LEVEL[p.get("o")] !== undefined ? p.get("o") : "casual", temp: isNaN(t) ? state.build.temp : t, season: SEASONS.includes(p.get("s")) ? p.get("s") : state.build.season, weather: WEATHER.includes(p.get("w")) ? p.get("w") : state.build.weather, items, editingId: null, auto: Object.keys(items)};
   state.active = nextEmpty(items) || "top";
 }
 function editOutfit(o, copy = false) {
   if (o.temp != null) state.tempTouched = true;
+  pin(o.temp ?? null, !!o.weather);
   state.build = {name: copy ? `${o.name} (copy)` : o.name, occ: o.occ, temp: o.temp ?? state.build.temp, season: o.season || state.build.season, weather: o.weather || state.build.weather, items: JSON.parse(JSON.stringify(o.items)), editingId: copy ? null : o.id, auto: Object.keys(o.items)};
   state.active = nextEmpty(o.items) || "top";
   location.hash = "#build";
@@ -1339,7 +1346,7 @@ function bind() {
     const btn = e.target.closest("button"); if (!btn) return;
     const sea = btn.dataset.season, b = state.build;
     if (sea === b.season) return;
-    b.season = sea;
+    b.season = sea; state.pinned = null;
     if (sea === seasonNow() && state.wx?.avg != null) b.temp = clampT(state.wx.avg);
     else if (state.climate?.[sea]) b.temp = clampT(state.climate[sea].typical);
     else b.temp = clampT(b.temp);
@@ -1360,13 +1367,13 @@ function bind() {
   });
   $("#locForm").addEventListener("submit", e => {
     e.preventDefault(); const q = $("#locInput").value.trim(); if (!q) return;
-    state.tempTouched = false; $("#locInput").blur(); loadWeather({q});
+    state.tempTouched = false; state.pinned = null; $("#locInput").blur(); loadWeather({q});
   });
   $("#locInput").addEventListener("change", () => $("#locForm").requestSubmit());
   $("#geoBtn").addEventListener("click", () => {
     if (!navigator.geolocation) return toast("Location isn't available in this browser");
     navigator.geolocation.getCurrentPosition(
-      p => { state.tempTouched = false; loadWeather({q: "My location", name: "your location", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3)}); },
+      p => { state.tempTouched = false; state.pinned = null; loadWeather({q: "My location", name: "your location", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3)}); },
       () => toast("Location permission was denied"), {timeout: 10000, maximumAge: 600000});
   });
   $("#clearOutfit").addEventListener("click", () => { state.build = {name:"", occ: state.build.occ, temp: state.build.temp, season: state.build.season, weather: state.build.weather, items:{}, editingId:null}; state.active = "top"; renderBuilder(); });

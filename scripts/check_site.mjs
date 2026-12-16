@@ -153,6 +153,22 @@ await check("Surprise me keeps the pieces you picked", async () => {
   }
 });
 
+await check("Share links keep their own temperature and weather", async () => {
+  const guided = 'try { localStorage.setItem("wardrobe.mode.v1", "guided"); } catch (e) {}';
+  const cond = p => p.run(() => [document.querySelector("#tempRange").value, document.querySelector("#weather .on")?.dataset.wx, document.querySelector("#season .on")?.dataset.season].join(" "));
+  const cases = [["#build?o=casual&s=summer&t=88&w=clear&i=top.028,bottom.048", "88 clear summer"], ["#build?o=casual&s=winter&t=40&w=rain&i=top.028,bottom.048", "40 rain winter"],
+    ["#build?o=casual&s=summer&t=100&w=clear&i=top.028,bottom.048", "100 clear summer"], ["#build?o=casual&s=fall&t=20&w=snow&i=top.028,bottom.048", "20 snow fall"]];
+  for (const [hash, want] of cases) {
+    let p = await open("#build", {init: guided}); await sleep(400); await p.go(hash);
+    let got = await cond(p); is(got === want, `site already open: ${want}`, got); await p.close();
+    p = await open(hash, {init: guided}); await sleep(600);
+    got = await cond(p); is(got === want, `fresh page: ${want}`, got);
+    await p.click('#season [data-season="winter"]'); await p.click('#season [data-season="spring"]');
+    is(+(await cond(p)).split(" ")[0] <= 90, "changing the season goes back to local temperatures", await cond(p));
+    await p.close();
+  }
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });
