@@ -682,6 +682,7 @@ textarea.pk-input{resize:vertical}
 .aw-head h2{font-size:24px}
 .aw-head p{margin:6px 0 0;color:var(--ink-2)}
 .aw-head .btn{flex:none}
+.aw-acts{display:flex;gap:8px;flex:none}
 .aw-head .aw-dress b{color:var(--ink)}
 .aw-kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .aw-card{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-width:0}

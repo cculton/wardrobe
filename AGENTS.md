@@ -246,6 +246,7 @@ Optional: `qty` (whole number above 1, for interchangeable duplicates kept as on
 - **Removing:** `"removed": true`, as in the closet.
 - **Feedback** like "too warm in the vest at 38°": set or narrow that piece's `temp`. If he's regularly too warm or too cold, change `prefs.runsWarm` (`5` = runs hot, `-5` = runs cold). `prefs.vestMiles` is the distance where the running vest replaces the belt.
 - **Photos are public.** Reject any that show a face, an address, mail, or a race bib with a name.
+- **AI image prompts:** `kitPrompt()` (Active) and `mockupPrompt()` (Build) share their wording through `imagePrompt()` in `app.js`; change shared wording there.
 - Pack doesn't include activewear yet, and Laundry shows only the shared pieces.
 
 ## Laundry & care

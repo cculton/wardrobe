@@ -335,6 +335,22 @@ await check("Laundry loads and Fit shortcuts", async () => {
   is(!p.errors.length, "no script errors", p.errors); await p.close();
 });
 
+await check("Workout kits have an AI image prompt", async () => {
+  const grab = `Object.defineProperty(navigator, "clipboard", {value: {writeText: async t => { window.__copied = t; }}});`;
+  const p = await open("#active", {width: 390, init: grab}), copied = () => p.run(() => window.__copied || "");
+  await p.until(() => !!document.querySelector("#awPrompt")); await p.click("#awPrompt"); await sleep(100);
+  const t = await copied(), gear = await p.run(() => [...document.querySelectorAll("#awResult .aw-card:not(.none) img")].map(i => i.getAttribute("src")));
+  is(gear.length > 3 && gear.every(g => t.includes(g)), "lists every piece in the kit with its photo link", gear);
+  is((t.match(/\[ID /g) || []).length === gear.length && !/undefined|null|NaN/.test(t), "and nothing else", t);
+  is(/Reference-Photo-Face/.test(t) && /Activity: Run/.test(t), "uses the reference photos and the workout");
+  await p.click("#awSave"); await p.run(() => { window.__copied = ""; }); await p.click('#awTabs [data-aw="kits"]'); await p.click("[data-kit-prompt]"); await sleep(100);
+  is(await copied() === t, "a saved kit copies the same prompt");
+  is(await p.run(() => document.documentElement.scrollWidth <= innerWidth), "fits the phone");
+  await p.close();
+  const b = await open("#build?n=Office&o=work&s=fall&t=60&w=clear&i=top.028,bottom.048,shoes.002", {init: grab}); await b.click("#copyMockup"); await sleep(100);
+  const o = await b.run(() => window.__copied); is(/fashion mockup/.test(o) && /little or no break/.test(o) && (o.match(/\[ID /g) || []).length === 3, "the outfit prompt still works", o); await b.close();
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });

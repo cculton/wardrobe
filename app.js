@@ -521,15 +521,21 @@ function mockupPrompt(b = state.build) {
   if (!lines.length) return "";
   const wx = b.weather && b.weather !== "clear" ? `, ${b.weather}` : "";
   const setting = openMode ? "a clean, neutral setting" : {casual: "a relaxed weekend setting", work: "a modern office setting", dressy: "an elegant evening or event setting"}[b.occ] || "a neutral setting";
+  return imagePrompt({kind: "fashion mockup", name: b.name, order: "layers listed from the outside in", lines, setting,
+    context: openMode ? "" : `Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`,
+    style: "modern, clean, tailored fit with a tapered silhouette; trousers with little or no break", noun: "clothing, accessories", light: "Natural pose, soft natural light"});
+}
+// The wording shared by the outfit prompt (Build) and the workout prompt (Active). Change it here and both follow.
+function imagePrompt({kind, name, order, lines, context, style, noun, light, setting}) {
   return [
-    `Create a photorealistic, full-body fashion mockup of a tall, lean man in his early 30s (6'2", about 180 lb) wearing exactly this outfit${b.name ? ` ("${b.name}")` : ""}, layers listed from the outside in:`,
+    `Create a photorealistic, full-body ${kind} of a tall, lean man in his early 30s (6'2", about 180 lb) wearing exactly this outfit${name ? ` ("${name}")` : ""}, ${order}:`,
     "",
     "Make the man in the mockup look like the user. Use the two reference photos of the user: Reference-Photo-Body-Type (for build and proportions) and Reference-Photo-Face (for face, hair and skin tone). Also review Reference-Text-Photo-Generation and follow it. All three files are in your project context and in the Wardrobe folder you have access to. If you can't find any of them, say so.",
     "",
     ...lines,
     "",
-    ...(openMode ? [] : [`Occasion: ${b.occ}. Conditions: ${b.season || ""}${b.temp != null ? `, about ${b.temp}°F` : ""}${wx}.`]),
-    `Style: modern, clean, tailored fit with a tapered silhouette; trousers with little or no break. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any clothing, accessories or visible logos that aren't listed. Each item has a unique ID in brackets: use these IDs to refer to items exactly (for example, when asked to change one piece). Before generating, get every reference photo (720×720 product images) and give them to the image generator as references, matching each garment to its photo. If a terminal download or web-fetch tool fails, open each link in a browser and download it from there. Only fall back to the written descriptions if no method works, and say so. Natural pose, soft natural light, ${setting}, head-to-toe framing so the shoes are visible.`,
+    ...(context ? [context] : []),
+    `Style: ${style}. Show every listed piece clearly and match the colors as closely as possible (hex values are approximate main colors). Don't add any ${noun} or visible logos that aren't listed. Each item has a unique ID in brackets: use these IDs to refer to items exactly (for example, when asked to change one piece). Before generating, get every reference photo (720×720 product images) and give them to the image generator as references, matching each garment to its photo. If a terminal download or web-fetch tool fails, open each link in a browser and download it from there. Only fall back to the written descriptions if no method works, and say so. ${light}, ${setting}, head-to-toe framing so the shoes are visible.`,
   ].join("\n");
 }
 function renderMockup() {
@@ -544,7 +550,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "64";
+const VERSION = "65";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -2026,7 +2032,8 @@ function renderWear() {
   const missing = shown.filter(s => !awItem(s)).length, has = shown.length - missing;
   $("#awResult").innerHTML = `<div class="aw-head"><div><h2>${esc(planLine())}</h2><p>${esc(weatherLine(r.conditions))}</p>
       ${r.conditions ? `<p class="aw-dress">Dress as if it's <b>${deg(r.dress)}</b>${aw.plan.activity === "run" ? ", since you'll warm up as you run" : ""}.</p>` : ""}</div>
-      <button class="btn primary" id="awSave" ${has ? "" : "disabled"}>Save kit</button></div>
+      <div class="aw-acts"><button class="btn" id="awPrompt" ${has ? "" : "disabled"} title="Copy a prompt for an image model to show this kit on you">Copy AI prompt</button>
+      <button class="btn primary" id="awSave" ${has ? "" : "disabled"}>Save kit</button></div></div>
     <div class="aw-kit">${shown.map(s => {
       const i = awItem(s);
       return i ? `<button class="aw-card" data-slot="${esc(s.slot)}"><span class="s-lab">${esc(s.slot)}${s.optional ? " · optional" : ""}</span><span class="aw-img">${gearThumb(i)}</span>
@@ -2077,15 +2084,36 @@ function renderKits() {
     const items = k.items.map(x => GEAR_BY[x.id]).filter(Boolean);
     return `<article class="ocard"><div class="collage">${items.slice(0, 6).map(i => `<div>${gearThumb(i)}</div>`).join("")}</div><div class="ocard-body"><h3>${esc(k.name)}</h3>
       <div class="list">${esc(k.weather)}</div><div class="list">${esc(items.map(gearName).join(", "))}</div>
-      <div class="ocard-actions"><button class="btn" data-kit-rename="${esc(k.id)}">Rename</button><button class="btn ghost danger" data-kit-del="${esc(k.id)}">Delete</button></div></div></article>`;
+      <div class="ocard-actions"><button class="btn" data-kit-prompt="${esc(k.id)}">Copy AI prompt</button><button class="btn ghost" data-kit-rename="${esc(k.id)}">Rename</button><button class="btn ghost danger" data-kit-del="${esc(k.id)}">Delete</button></div></div></article>`;
   }).join("")}</div>` : `<p class="empty">No saved kits yet. Get a suggestion, then tap Save kit.</p>`;
 }
 const setKits = list => { if (!store(KITS_KEY, list)) return false; aw.kits = list; return true; };
-function saveKit() {
+// The kit on screen, with any swaps, as a saved kit stores it.
+function currentKit() {
   const r = aw.result, items = r.slots.map(s => ({slot: s.slot, id: awItem(s)?.id})).filter(x => x.id);
   const p = aw.plan, c = r.conditions, size = usesMiles(p.activity) && p.miles ? `${p.miles} mi ` : "";
-  const kit = {id: `k${Date.now().toString(36)}`, name: `${size}${size ? ACT.ACTIVITIES[p.activity].toLowerCase() : ACT.ACTIVITIES[p.activity]}${c ? ` at ${deg(c.feels)}` : ""}`, weather: c ? weatherLine(c) : "Indoors", activity: p.activity, items};
-  if (setKits([kit, ...aw.kits])) toast("Kit saved");
+  return {id: `k${Date.now().toString(36)}`, name: `${size}${size ? ACT.ACTIVITIES[p.activity].toLowerCase() : ACT.ACTIVITIES[p.activity]}${c ? ` at ${deg(c.feels)}` : ""}`, weather: c ? weatherLine(c) : "Indoors", activity: p.activity, items};
+}
+function saveKit() { if (setKits([currentKit(), ...aw.kits])) toast("Kit saved"); }
+// AI image prompt for a workout kit (suggested or saved). Same wording as the outfit prompt, with gear photos and a workout setting.
+const KIT_ORDER = ["Head", "Helmet", "Eyes", "Neck", "Jacket", "Layer", "Midlayer", "Arms", "Top", "Base layer", "Hands", "Over shorts", "Pants", "Bottoms", "Base bottoms", "Socks", "Shoes", "Boots"];
+const KIT_SETTING = {run: "a paved greenway trail", gym: "a bright, modern fitness studio", bike: "a quiet road beside his bike", kickball: "a grass kickball field", ski: "a snowy ski slope"};
+function kitPrompt(k) {
+  const at = s => { const n = KIT_ORDER.indexOf(s); return n < 0 ? 99 : n; };
+  const list = k.items.filter(x => GEAR_BY[x.id]).sort((a, b) => at(a.slot) - at(b.slot));
+  if (!list.length) return "";
+  const lines = list.map(({slot, id}) => { const i = GEAR_BY[id], type = ACT.label(i.type), len = (i.note || "").match(/(full|cropped) length[^.]*/i);   // tights: where they end
+    return `- ${slot}${type.toLowerCase() === slot.toLowerCase() ? "" : ` (${type.toLowerCase()})`}: ${piece(i)}${len ? `, ${len[0].toLowerCase()}` : ""}`; });
+  const dark = /dark the whole time/.test(k.weather), indoors = k.activity === "gym";
+  return imagePrompt({kind: "activewear mockup", name: k.name, order: "listed from head to toe, with outer layers before the layers under them", lines,
+    context: `Activity: ${ACT.ACTIVITIES[k.activity] || "Workout"}. Conditions: ${k.weather}.`,
+    style: "modern, athletic performance fit, close to the body without looking painted on. Wear each piece the way it's used: belts and vests fastened, the watch on his wrist, lights and reflective gear on. Where one layer covers another, leave enough showing (an open zip, a collar, a hem) to see both",
+    noun: "clothing, gear", light: `Relaxed standing pose, ${indoors ? "clean indoor light" : dark ? "early-morning low light but bright enough to see every piece" : "soft natural light"}`,
+    setting: KIT_SETTING[k.activity] || "a neutral setting"});
+}
+async function copyKitPrompt(k) {
+  const t = kitPrompt(k); if (!t) return toast("No gear in this kit yet");
+  try { await navigator.clipboard.writeText(t); toast("Prompt copied"); } catch (e) { prompt("Copy this prompt:", t); }
 }
 function renderActive() {
   if (!awData) { $("#awStats").textContent = "Couldn't load your activewear. Refresh to try again."; $$(".aw-pane").forEach(p => p.hidden = true); return; }
@@ -2126,12 +2154,14 @@ function bindActive() {
   $("#awForm").addEventListener("submit", e => { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); });
   $("#awResult").addEventListener("click", e => {
     if (e.target.closest("#awSave")) return saveKit();
+    if (e.target.closest("#awPrompt")) return copyKitPrompt(currentKit());
     const r = e.target.closest("[data-restore]"); if (r) { delete aw.picks[r.dataset.restore]; return renderWear(); }
     const c = e.target.closest("[data-slot]"); if (c) openSwap(c.dataset.slot);
   });
   $("#awChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aw.activity = b.dataset.awact; renderGear(); } });
   $("#awGear").addEventListener("click", e => { const b = e.target.closest("[data-gear]"); if (b) openGear(b.dataset.gear); });
   $("#awKits").addEventListener("click", e => {
+    const pr = e.target.closest("[data-kit-prompt]"); if (pr) return copyKitPrompt(aw.kits.find(k => k.id === pr.dataset.kitPrompt));
     const del = e.target.closest("[data-kit-del]"), ren = e.target.closest("[data-kit-rename]");
     if (del) { const old = aw.kits; if (setKits(old.filter(k => k.id !== del.dataset.kitDel))) { renderKits(); toast("Kit deleted", "Undo", () => { if (setKits(old)) renderKits(); }); } }
     if (ren) { const k = aw.kits.find(x => x.id === ren.dataset.kitRename), n = prompt("Kit name", k.name); if (n && n.trim()) { if (setKits(aw.kits.map(x => x === k ? {...k, name: n.trim()} : x))) renderKits(); } }
