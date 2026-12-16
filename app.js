@@ -364,7 +364,7 @@ function renderBuilder() {
   $(".builder").classList.toggle("open-mode", openMode);
   $$("#modeSeg button").forEach(x => x.classList.toggle("on", (x.dataset.mode === "open") === openMode));
   $("#surpriseAll").textContent = openMode ? "⚄ Surprise me" : "⚅ Surprise me: anything";
-  $("#surpriseAll").title = openMode ? "Random outfit from the whole wardrobe" : "Random conditions and a random outfit";
+  $("#surpriseAll").title = openMode ? "Random outfit from the whole wardrobe, built around any pieces you picked" : "Random conditions and a random outfit";
   $("#outfitName").value = b.name;
   $$("#occasion button").forEach(x => x.classList.toggle("on", x.dataset.occ === b.occ));
   $$("#season button").forEach(x => x.classList.toggle("on", x.dataset.season === b.season));
@@ -450,7 +450,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "58";
+const VERSION = "59";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -777,11 +777,16 @@ function randomConditions() {
   state.tempTouched = state.weatherTouched = true;
 }
 function surprise(anything = false) {
-  if (anything) { randomConditions(); state.build.items = {}; state.build.auto = []; }
+  // "Anything" in Guided mode starts over. In Open mode it's the only Surprise button, so it keeps your own picks.
+  if (anything && !openMode) { state.build.items = {}; state.build.auto = []; }
   const b = state.build;
   const auto = new Set(b.auto || []);
   const kept = {};
   for (const [k, v] of Object.entries(b.items)) if (!auto.has(k)) kept[k] = v;
+  if (anything) {   // random conditions that suit the kept pieces, when any do
+    const mine = Object.values(kept).flat().map(id => BY_ID[id]).filter(Boolean);
+    for (let n = 0; n < 40; n++) { randomConditions(); if (mine.every(i => i.formality.includes(b.occ) && i.seasons.includes(b.season))) break; }
+  }
   const lastKey = JSON.stringify(b.items);
   let best = [], bestScore = Infinity;
   const c = comfort(b.temp, b.occ);

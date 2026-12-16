@@ -136,6 +136,23 @@ await check("Pack's Plan step works, before and after visiting Active", async ()
   await p.close();
 });
 
+// Opens the builder, picks #048 (olive chinos) by hand.
+const pickChinos = async (mode, hash = "#build") => {
+  const p = await open(hash, {init: `try { localStorage.setItem("wardrobe.mode.v1", "${mode}"); } catch (e) {}`});
+  await p.click('#slots [data-slot="bottom"]'); await p.click('#pickerGrid [data-id="048"]');
+  return p;
+};
+await check("Surprise me keeps the pieces you picked", async () => {
+  for (const [mode, btn] of [["open", "#surpriseAll"], ["guided", "#surprise"]]) {
+    const p = await pickChinos(mode); let kept = 0; const N = 12;
+    for (let n = 0; n < N; n++) { await p.click(btn); if (await p.run(() => !!document.querySelector('#slots [data-slot="bottom"] img[src*="048"]'))) kept++; }
+    is(kept === N, `${mode} mode keeps the chinos every time`, kept);
+    is(await p.run(() => !!document.querySelector('#slots [data-slot="top"].filled') && !!document.querySelector('#slots [data-slot="shoes"].filled')), `${mode} mode fills in the rest`);
+    is(!p.errors.length, "no script errors", p.errors);
+    await p.close();
+  }
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });
