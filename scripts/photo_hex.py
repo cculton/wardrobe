@@ -3,7 +3,8 @@
 
 Usage:  python3 scripts/photo_hex.py <item-id> [<item-id> ...]
         python3 scripts/photo_hex.py --all        # every item with a photo but no "hex"
-        python3 scripts/photo_hex.py --all --write   # also save into data/wardrobe.json
+        python3 scripts/photo_hex.py --all --write   # also save into the data file
+        Activewear: use its ids (a001), or add --active to --all
 
 How: removes the white background (flood fill from the edges), groups the remaining
 pixels into 4 colors, and returns the largest group. Patterned items and watches get the average color instead (their overall tone). It's an estimate: if it looks
@@ -44,14 +45,15 @@ def photo_hex(path, mean=False):
 if __name__ == "__main__":
     args = sys.argv[1:]
     if not args: sys.exit(__doc__)
-    data_path = root / "data" / "wardrobe.json"
+    active = "--active" in args or any(a[:1] == "a" for a in args)   # a001-style ids live in activewear.json
+    data_path = root / "data" / ("activewear.json" if active else "wardrobe.json")
     data = json.loads(data_path.read_text())
     items = {i["id"]: i for i in data["items"]}
     ids = [i["id"] for i in data["items"] if i.get("photo") and not i.get("hex")] if "--all" in args else [a for a in args if not a.startswith("--")]
     for i in ids:
         it = items[i]
         if not it.get("photo"): print(i, "no photo"); continue
-        h = photo_hex(root / it["photo"], mean=bool(it.get("pattern")) or it["slot"] == "watch")
+        h = photo_hex(root / it["photo"], mean=bool(it.get("pattern")) or it.get("slot", it.get("type")) == "watch")
         print(i, h, it["brand"], it["name"], "|", it["color"])
         if "--write" in args: it["hex"] = h
     if "--write" in args:

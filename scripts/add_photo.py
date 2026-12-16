@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageChops, ImageFilter
+    from PIL import Image, ImageChops, ImageFilter, ImageOps
 except ImportError:
     sys.exit("Pillow is required: pip install pillow")
 for plugin in ("pillow_avif", "pillow_jxl"):
@@ -26,6 +26,11 @@ for plugin in ("pillow_avif", "pillow_jxl"):
         __import__(plugin)
     except ImportError:
         pass
+try:  # iPhone photos (pip install pillow-heif)
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+except ImportError:
+    pass
 
 CANVAS, BOX, TOL = 720, 640, 24
 root = Path(__file__).resolve().parent.parent
@@ -68,7 +73,7 @@ def frame(im):
 
 def save(item_id, src):
     out = root / "images" / f"{item_id}.webp"
-    im = frame(Image.open(src))
+    im = frame(ImageOps.exif_transpose(Image.open(src)))   # phone photos store their rotation separately
     im.save(out, "WEBP", quality=82)
     return out, im
 
@@ -97,8 +102,8 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     item_id, src = sys.argv[1], Path(sys.argv[2]).expanduser()
-    if not (item_id.isdigit() and len(item_id) >= 3) and not (item_id.startswith("c") and item_id[1:].isalnum()):
-        sys.exit(f"'{item_id}' doesn't look like an item id (e.g. 103)")
+    if not (item_id.isdigit() and len(item_id) >= 3) and not (item_id[:1] in ("a", "c") and item_id[1:].isalnum()):
+        sys.exit(f"'{item_id}' doesn't look like an item id (e.g. 103, or a001 for activewear)")
     out, im = save(item_id, src)
     print(f'images/{item_id}.webp  ({im.width}x{im.height}, {out.stat().st_size // 1024} KB)')
     print(f'Set the item\'s "photo" to "images/{item_id}.webp"')

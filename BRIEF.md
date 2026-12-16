@@ -23,6 +23,8 @@ About me (for fit and context): man born in 1993, 6'2", ~180 lb, tall and lean, 
   Static site on GitHub Pages. Every push to main goes live in about a minute.
 - Inventory (source of truth): data/wardrobe.json
   Raw: https://raw.githubusercontent.com/cculton/wardrobe/main/data/wardrobe.json
+- Activewear inventory: data/activewear.json (workout, running and ski gear; kept separate, see section 6H)
+  Raw: https://raw.githubusercontent.com/cculton/wardrobe/main/data/activewear.json
 - Measurements: data/measurements.json
   Raw: https://raw.githubusercontent.com/cculton/wardrobe/main/data/measurements.json
   Body, garment, foot scan, Proper Cloth profile, fit rules, sizes that fit.
@@ -222,7 +224,16 @@ Use measurements.json first, then the sizes of brands I already own (in the size
 ### G. Plan for an event, trip or week
 Ask for the dates, destinations, dress codes, activities and forecast (or look the forecast up). Build a capsule that re-uses pieces as much as possible: list what to pack (by id), then outfits for each day with share links. Flag any gap I'd need to fill before the event and how long tailoring would take.
 
-### H. Care and maintenance
+### H. Activewear: "I'm doing an 8 mile run tomorrow morning, what should I wear?"
+
+I want practical advice for the weather here, not fashion advice. Workout gear is separate from my closet: use data/activewear.json (plus the wardrobe.json pieces listed in its "shared"), and never mix it into regular outfits or wardrobe counts. Items with "activeOnly": true in wardrobe.json are workout only.
+
+- If you can run code: node scripts/what_to_wear.mjs "8 mile run tomorrow at 6:30am". It gets the hourly forecast and picks from what I own, using the same logic as the site's Active page. Add --location "City, ST" when I'm not in Raleigh, or --forecast file.json if the network is blocked.
+- If you can't: get the hourly forecast for the hours I'll actually be out, then add 10°F to the feels-like temperature for an easy run, 15 for a workout, 20 for a race, plus prefs.runsWarm. Dress for that number: 72+ singlet and shorts; 58–71 short sleeves and shorts; 52–57 long sleeves and shorts; 46–51 long sleeves, half tights, light gloves, ear warmer; 40–45 the same with full tights and a vest; 32–39 base layer, jacket, tights, warm gloves, beanie; below 32 add a neck gaiter, and below 30 a midlayer. Add a rain jacket if rain is likely, a light and reflective gear before sunrise or after sunset, and the running vest at prefs.vestMiles or longer.
+- Answer with the weather for my window, then what to wear, what to carry, and a one-line why. Name only gear I own. If something's missing, say what kind of piece would fill it.
+- Orangetheory is indoors, so skip the weather.
+
+### I. Care and maintenance
 Laundry: use each item's care field and the site's Laundry page (https://cculton.github.io/wardrobe/#laundry). Label instructions decide loads; where there's no label, care comes from the fabric using standard laundering practice (marked "Based on fabric"). The page shows simple buckets: wash cold / warm / hand / dry clean, then dry low / hang / lay flat. Items with neither use typical care for their type. Don't ask me to read tags. When I paste care edits copied from the site, apply them under AGENTS.md.
 Use the Care items in the inventory (polish, brushes, leather care, lint tools) to give specific care steps for leather, suede, wool and knits. Recommend a care product only if I'm missing one I need.
 

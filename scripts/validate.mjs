@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Validates data/wardrobe.json and data/outfits.json against the rules in AGENTS.md.
+// Validates data/wardrobe.json, outfits.json, measurements.json and activewear.json against the rules in AGENTS.md.
 // Usage: node scripts/validate.mjs          -> report problems, exit 1 on errors
-//        node scripts/validate.mjs --fix    -> also rewrite both files in canonical format
+//        node scripts/validate.mjs --fix    -> also rewrite the files in canonical format
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import "../care.js";   // defines globalThis.WardrobeCare (shared with the site)
-const CARE = globalThis.WardrobeCare;
+import "../active.js"; // defines globalThis.WardrobeActive (activewear types and rules, shared with the site)
+const CARE = globalThis.WardrobeCare, ACTIVE = globalThis.WardrobeActive;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = process.argv.includes("--fix");
@@ -30,10 +31,10 @@ const REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", na
 // Care items (lint rollers, polish, brushes) aren't worn, so they skip the outfit fields.
 const CARE_REQUIRED = { id:"string", group:"string", sub:"string", brand:"string", name:"string", slot:"string" };
 const CARE_OPTIONAL = { color:"string", colorFamily:"string", size:"string" };
-const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care","separates"];
+const NOT_FOR_CARE = ["formality","seasons","warmth","kind","collared","pattern","accent","logo","leather","tone","suede","braided","leatherSole","severeOnly","metal","square","weatherproof","care","separates","activeOnly"];
 const OPTIONAL = { kind:"string", photo:"string|null", source:"string", note:"string", fabric:"string", care:"object", separates:"true", collared:"true", pattern:"true", accent:"true", logo:"true",
   leather:"string", tone:"number", suede:"true", braided:"true", leatherSole:"true", severeOnly:"true", metal:"true", square:"true",
-  weatherproof:"array", removed:"true", added:"string", hex:"string" };
+  weatherproof:"array", removed:"true", activeOnly:"true", added:"string", hex:"string" };
 const typeOf = (v) => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
 const okType = (v, spec) => spec === "true" ? v === true : spec.split("|").includes(typeOf(v));
 
@@ -47,6 +48,7 @@ const canonical = (d) => JSON.stringify(d, null, 1) + "\n";
 
 // ---------- wardrobe.json ----------
 const W = load("data/wardrobe.json");
+const AW = load("data/activewear.json");
 const ids = new Map();
 if (W.data) {
   const d = W.data;
@@ -136,7 +138,7 @@ if (W.data) {
     if (it.care !== undefined) { CARE.validate(it.care, where, err); if (!CARE.LAUNDRY_GROUPS.includes(it.group) && !it.square) err(`${where}: care only applies to washable groups (${CARE.LAUNDRY_GROUPS.join(", ")}, pocket squares)`); }
   });
   // orphan images
-  const used = new Set((d.items || []).map(i => i.photo).filter(Boolean));
+  const used = new Set((d.items || []).concat(AW.data?.items || []).map(i => i.photo).filter(Boolean));
   for (const f of readdirSync(join(ROOT, "images"))) if (!used.has(`images/${f}`)) warn(`images/${f} isn't used by any item`);
   if (W.raw !== canonical(d)) (FIX ? warn : err)(`wardrobe.json isn't in canonical format${FIX ? " (fixed)" : " (run: node scripts/validate.mjs --fix)"}`);
   if (FIX) writeFileSync(W.path, canonical(d));
@@ -207,6 +209,17 @@ if (M.data) {
   if (FIX) writeFileSync(M.path, canonical(m));
 }
 
+// ---------- activewear.json ----------
+if (AW.data) {
+  const mainById = Object.fromEntries((W.data?.items || []).map(i => [i.id, i]));
+  const r = ACTIVE.validate(AW.data, { mainById, photoExists: p => existsSync(join(ROOT, p)) });
+  errors.push(...r.errors); warnings.push(...r.warnings);
+  const shared = new Set((AW.data.shared || []).map(s => s.id));
+  for (const i of W.data?.items || []) if (i.activeOnly && !i.removed && !shared.has(i.id)) err(`wardrobe.json: ${i.id} is activeOnly but isn't listed in activewear.json "shared", so it would show nowhere`);
+  if (AW.raw !== canonical(AW.data)) (FIX ? warn : err)(`activewear.json isn't in canonical format${FIX ? " (fixed)" : " (run: node scripts/validate.mjs --fix)"}`);
+  if (FIX) writeFileSync(AW.path, canonical(AW.data));
+}
+
 // ---------- app.js constants stay in sync ----------
 try {
   const app = readFileSync(join(ROOT, "app.js"), "utf8");
@@ -220,7 +233,7 @@ try {
 } catch (e) { err(`couldn't check app.js/index.html: ${e.message}`); }
 
 const items = W.data?.items || [];
-console.log(`wardrobe.json: ${items.length} items (${items.filter(i => i.removed).length} removed), outfits.json: ${O.data?.length ?? "?"} outfits`);
+console.log(`wardrobe.json: ${items.length} items (${items.filter(i => i.removed).length} removed), outfits.json: ${O.data?.length ?? "?"} outfits, activewear.json: ${AW.data?.items?.length ?? "?"} items + ${AW.data?.shared?.length ?? "?"} shared`);
 warnings.forEach(w => console.log(`  warn   ${w}`));
 errors.forEach(e => console.log(`  ERROR  ${e}`));
 console.log(errors.length ? `\n${errors.length} error(s). Fix before committing.` : `\nOK${warnings.length ? ` (${warnings.length} warning(s))` : ""}`);

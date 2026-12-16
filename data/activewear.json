@@ -1,0 +1,50 @@
+{
+ "updated": "2026-12-16",
+ "prefs": {
+  "runsWarm": 0,
+  "vestMiles": 10
+ },
+ "shared": [
+  {
+   "id": "118",
+   "type": "socks",
+   "activities": [
+    "run",
+    "gym",
+    "bike",
+    "kickball"
+   ],
+   "favorite": true
+  },
+  {
+   "id": "119",
+   "type": "socks",
+   "activities": [
+    "run",
+    "gym",
+    "bike",
+    "kickball"
+   ]
+  },
+  {
+   "id": "120",
+   "type": "socks",
+   "activities": [
+    "run",
+    "gym",
+    "bike",
+    "kickball"
+   ]
+  },
+  {
+   "id": "149",
+   "type": "cap",
+   "activities": [
+    "run",
+    "gym",
+    "kickball"
+   ]
+  }
+ ],
+ "items": []
+}

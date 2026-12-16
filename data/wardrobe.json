@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-16",
  "items": [
   {
    "id": "001",
@@ -3573,7 +3573,8 @@
     "text": "Machine Wash",
     "wash": "machine",
     "note": "From the product listing; no temperature or drying given"
-   }
+   },
+   "activeOnly": true
   },
   {
    "id": "119",

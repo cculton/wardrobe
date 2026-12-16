@@ -21,9 +21,10 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 5. **Don't rename or renumber existing ids.** Saved outfits in people's browsers and share links point at ids.
 6. **Boolean flags are `true` or absent, never `false`.** Delete the key instead of setting it to `false`.
 7. **Set `"updated"`** (top of `wardrobe.json`) to today's date, `YYYY-MM-DD`, whenever you change items.
-8. **Inventory changes touch only `data/` and `images/`.** Don't edit `app.js`, `styles.css` or `index.html` unless the owner asks for a site change (see "Changing the site code").
-9. **Never commit secrets.** No tokens, keys or `.env` files in the repo.
-10. **One logical change per commit**, with messages like `Add Red Wing Iron Ranger boots`, `Remove Goodfellow black belt`, `Update J.Crew 770 olive chino size`.
+8. **Workout gear goes in `data/activewear.json`, never in `wardrobe.json`.** See "Activewear".
+9. **Inventory changes touch only `data/` and `images/`.** Don't edit `app.js`, `styles.css` or `index.html` unless the owner asks for a site change (see "Changing the site code").
+10. **Never commit secrets.** No tokens, keys or `.env` files in the repo.
+11. **One logical change per commit**, with messages like `Add Red Wing Iron Ranger boots`, `Remove Goodfellow black belt`, `Update J.Crew 770 olive chino size`.
 
 ---
 
@@ -33,6 +34,9 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 |---|---|
 | `BRIEF.md` | Shared AI brief: the owner's style profile, ground rules, workflows and answer format. Read before advising |
 | `data/wardrobe.json` | Inventory: `{ "updated": "YYYY-MM-DD", "items": [ ... ] }` |
+| `data/activewear.json` | Workout, running and ski gear for the **Active** page. Separate from the closet; see "Activewear" below |
+| `active.js` | Activewear types, validation and the what-to-wear logic (`recommend()`), shared by the site, the validator and `scripts/what_to_wear.mjs` |
+| `scripts/what_to_wear.mjs` | Answers "8 mile run tomorrow at 6:30am" from the hourly forecast and the owner's gear |
 | `data/measurements.json` | Body, garment, foot-scan and Proper Cloth measurements shown on the **Fit** page |
 | `data/outfits.json` | Starter outfits, loaded only on a browser's first visit (user-saved outfits live in each browser's localStorage) |
 | `images/<id>.webp` | One photo per item, named by item id |
@@ -91,6 +95,7 @@ Every item in `items` has these **required** fields:
 | `hex` | any with a photo | Main color estimated from the photo, `"#3e2921"` (lowercase). Drives the color sort; see below |
 | `added` | any | `YYYY-MM-DD` the item was added (the site sets this) |
 | `removed` | any | `true` = removed from the wardrobe (hidden, restorable) |
+| `activeOnly` | any | `true` = workout only: shows on the Active and Laundry pages, not in the closet, builder, Surprise me or Insights. Must also be listed in `activewear.json` `shared` |
 
 Any other field fails validation. To add a new field, update this file, `OPTIONAL` in `scripts/validate.mjs`, and the code in `app.js` that reads it, all in the same commit.
 
@@ -207,6 +212,40 @@ Change only the fields that are wrong. Keep the id. If you change `slot`, re-che
 ## Older site-added items
 
 The site used to let the owner add and remove pieces itself; that was removed in Dec 2026, so **all inventory changes now come through AI tools following this file**. The schema still accepts ids like `"c…"` and the `added` field in case any site-added items exist. If you find one, it's valid as-is; keep its id.
+
+## Activewear (`data/activewear.json`)
+
+Workout, running, bike, kickball and ski gear. It's kept apart on purpose: the closet, builder, Surprise me, Insights and style checks never read this file. The Active page uses it to suggest a kit from the hourly forecast.
+
+```json
+{ "updated": "YYYY-MM-DD", "prefs": { "runsWarm": 0, "vestMiles": 10 }, "shared": [ ... ], "items": [ ... ] }
+```
+
+**Adding a piece**
+1. Id: `"a"` + 3 digits, the highest existing one + 1 (`a001`, `a002`…). Never reuse or renumber.
+2. Photo: `python3 scripts/add_photo.py a001 /path/to/photo.jpg` writes `images/a001.webp` (fixes phone rotation and drops location data). No photo: `"photo": null`.
+3. Append to `items`, set `"updated"`, then `python3 scripts/photo_hex.py a001 --write`.
+4. `node scripts/validate.mjs --fix`, then `node scripts/validate.mjs` must print `OK`. Commit `Add activewear: <what>` (a batch of photos can be one commit).
+
+```json
+{ "id": "a001", "type": "longsleeve", "brand": "Nike", "name": "Dri-FIT long-sleeve top", "color": "Black", "colorFamily": "black", "size": "M", "activities": ["run", "gym"], "photo": "images/a001.webp", "added": "2026-12-16" }
+```
+
+Required: `id, type, brand, name, color, colorFamily, size, activities, photo`. Use `""` for an unknown brand or size and don't guess either.
+
+| Field | Values |
+|---|---|
+| `type` | **Headwear** `cap, visor, beanie, earband` (ear warmer)`, sweatband, gaiter, balaclava, bike-helmet, ski-helmet` · **Eyewear** `sunglasses, ski-goggles` · **Tops** `singlet, tee, longsleeve, compression-top, base-top` (thermal) · **Layers** `arm-sleeves, midlayer` (quarter-zip, fleece)`, wind-vest` (wind or insulated vest you wear)`, windbreaker` (running jacket)`, rain-jacket, ski-jacket` · **Bottoms** `shorts, half-tights, tights, compression-shorts, base-bottom` (thermal)`, joggers, bike-shorts` (padded)`, ski-pants` · **Gloves** `light-gloves, heavy-gloves, bike-gloves, ski-gloves` · **Socks** `socks, compression-socks, ski-socks` · **Shoes** `run-shoes, trail-shoes, gym-shoes, cleats, slides, ski-boots` · **Carry & tech** `run-vest` (hydration vest)`, flask, run-belt` (FlipBelt)`, handheld, race-belt, headlamp, reflective, lights, bike-lights, watch, hr` (heart rate)`, headphones, bag` · **Equipment** `skis, other` |
+| `activities` | One or more of `run, gym` (Orangetheory too)`, bike, kickball, ski`. A piece is only suggested for the activities listed |
+| `colorFamily` | The closet's list plus `red, orange, yellow, pink, purple, multi` |
+
+Optional: `qty` (whole number above 1, for interchangeable duplicates kept as one entry) · `use` (shoes only: any of `easy, long, speed, race`) · `temp` (`[low, high]`, the feels-like °F range the owner likes it in; only from him) · `rain`, `reflective`, `favorite` (`true` or absent) · `fabric`, `note`, `source`, `hex`, `added`, `removed`.
+
+- **Pieces used both ways** keep their one entry in `wardrobe.json`. Add `{ "id": "149", "type": "cap", "activities": ["run", "gym"] }` to `shared`. Edit their details in `wardrobe.json` only.
+- **Removing:** `"removed": true`, as in the closet.
+- **Feedback** like "too warm in the vest at 38°": set or narrow that piece's `temp`. If he's regularly too warm or too cold, change `prefs.runsWarm` (`5` = runs hot, `-5` = runs cold). `prefs.vestMiles` is the distance where the running vest replaces the belt.
+- **Photos are public.** Reject any that show a face, an address, mail, or a race bib with a name.
+- Pack doesn't include activewear yet, and Laundry shows only the shared pieces.
 
 ## Laundry & care
 

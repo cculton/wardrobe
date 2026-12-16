@@ -46,8 +46,8 @@ const checkView = (b = state.build) => openMode ? {...b, occ: null, season: null
 // Care items (polish, brushes, lint rollers) show in the closet only; everything else (builder, Surprise me,
 // Insights, Fit) works from live(), which leaves them out.
 const isCare = i => i.slot === "care";
-const live = () => ITEMS.filter(i => !removed.has(i.id) && !isCare(i));
-const inCloset = () => ITEMS.filter(i => !removed.has(i.id) && !i.virtual);   // virtual items (suit jackets worn alone) stay out of the closet
+const live = () => ITEMS.filter(i => !removed.has(i.id) && !isCare(i) && !i.activeOnly);   // activeOnly pieces show on the Active page only
+const inCloset = () => ITEMS.filter(i => !removed.has(i.id) && !i.virtual && !i.activeOnly);   // virtual items (suit jackets worn alone) stay out of the closet
 const GH = {owner: "cculton", repo: "wardrobe", branch: "main"};   // used for the raw.githubusercontent image fallback
 // Clear storage left by the old in-site add/remove + GitHub sync feature (removed Dec 2026).
 try { ["wardrobe.removed.v1", "wardrobe.pendingRemoved.v1", "wardrobe.custom.v1", "wardrobe.gh.v1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
@@ -97,13 +97,14 @@ function cardHTML(it, extra = "", badge = "") {
 /* ---------- routing ---------- */
 function route() {
   const [tab, qs] = (location.hash.slice(1) || "closet").split("?");
-  const view = ["closet","build","outfits","insights","fit","laundry","pack"].includes(tab) ? tab : "closet";
+  const view = ["closet","build","outfits","insights","fit","laundry","pack","active"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
   if (view === "pack" && qs) { importBag(new URLSearchParams(qs)); history.replaceState(null, "", "#pack"); }
   sheet(false);
   $$("dialog[open]").forEach(d => d.close());
   $$(".view").forEach(v => v.hidden = v.id !== `view-${view}`);
   $$(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === view));
+  { const t = $(".tabs"), a = $(".tabs a.on"); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - t.offsetLeft - (t.clientWidth - a.offsetWidth) / 2; }   // keep the current tab in view on phones
   if (view === "closet") renderCloset();
   if (view === "build") renderBuilder();
   if (view === "outfits") renderOutfits();
@@ -111,6 +112,7 @@ function route() {
   if (view === "fit") renderFit();
   if (view === "laundry") renderLaundry();
   if (view === "pack") renderPack();
+  if (view === "active") renderActive();
   window.scrollTo(0, 0);
 }
 
@@ -238,7 +240,7 @@ function lRow(it, line, extra = "") {
 const keyLine = it => { const c = effCare(it), d = CARE.details(c).filter(x => /separately|inside out|softener|bag|Reshape|Do not bleach/.test(x)); return esc([CARE.summary(c), ...d.slice(0, 2)].filter(Boolean).join(" · ")); };
 
 function renderLaundry() {
-  const pool = inCloset().filter(CARE.isLaundry);
+  const pool = ITEMS.filter(i => !removed.has(i.id) && !i.virtual && CARE.isLaundry(i));   // includes activeOnly pieces: they still get washed
   const groups = [...new Set(pool.map(i => i.group))].sort((a, b) => GROUPS.indexOf(a) - GROUPS.indexOf(b));
   if (laundryGroup !== "All" && !groups.includes(laundryGroup)) laundryGroup = "All";
   $("#laundryChips").innerHTML = ["All", ...groups].map(g => `<button class="chip ${laundryGroup === g ? "on" : ""}" data-lg="${g}">${g}<span class="n">${g === "All" ? pool.length : pool.filter(i => i.group === g).length}</span></button>`).join("");
@@ -448,7 +450,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "56";
+const VERSION = "57";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1826,11 +1828,212 @@ function bindBag() {
   });
 }
 
+/* ---------- activewear ----------
+   Separate from the closet: gear lives in data/activewear.json and is never added to ITEMS, so the builder,
+   Surprise me, Insights and style checks can't see it. Types and the kit logic are in active.js. */
+const ACT = window.WardrobeActive, KITS_KEY = "wardrobe.kits.v1", RUNS_KEY = "wardrobe.runsWarm.v1";
+const AW_SWATCH = {red: "#b3262e", orange: "#e0762c", yellow: "#e8c93a", pink: "#e29ab0", purple: "#6a4c93", multi: "linear-gradient(135deg,#d9534f,#f0ad4e,#5cb85c,#4d7ab3)"};
+let GEAR = [], GEAR_BY = {}, awData = null;
+const aw = {tab: "wear", activity: "All", plan: null, loc: null, forecast: null, picks: {}, result: null, status: "", run: 0, kits: []};
+const awSw = i => `<span class="swatch" style="background:${i.hex || AW_SWATCH[i.colorFamily] || SWATCH[i.colorFamily] || "#ccc"}"></span>`;
+const deg = n => `${Math.round(n)}°`;
+const clock = hm => { const [h, m] = hm.split(":").map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`; };
+const localISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayName = iso => { const t = localISO(); return iso === t ? "Today" : iso === ACT.addDays(t, 1) ? "Tomorrow" : new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", {weekday: "long"}); };
+const runsWarm = () => { try { const v = localStorage.getItem(RUNS_KEY); if (v !== null) return +v; } catch (e) {} return awData?.prefs?.runsWarm ?? 0; };
+const usesMiles = a => a === "run" || a === "bike";
+
+function loadActive(d) {
+  awData = d;
+  GEAR = d ? ACT.gear(d, BY_ID) : [];
+  GEAR_BY = Object.fromEntries(GEAR.map(i => [i.id, i]));
+  aw.plan = {activity: "run", miles: 5, minutes: null, effort: "easy", date: ACT.addDays(localISO(), 1), time: "06:30"};
+  aw.loc = {...getLoc()};
+  try { aw.kits = JSON.parse(localStorage.getItem(KITS_KEY)) || []; } catch (e) { aw.kits = []; }
+}
+async function awForecast() {
+  const L = aw.loc, key = L.q + (L.lat ?? "");
+  if (aw.forecast && aw.forecast.key === key && Date.now() - aw.forecast.at < 1800000) return aw.forecast.data;
+  if (L.lat == null) Object.assign(L, await geocode(L.q));
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,cloud_cover&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=8`);
+  if (!r.ok) throw new Error("network");
+  const data = await r.json();
+  aw.forecast = {key: L.q + L.lat, at: Date.now(), data};
+  return data;
+}
+async function awRecommend() {
+  const n = ++aw.run; aw.picks = {}; aw.result = null; aw.status = "Checking the hourly forecast…"; renderWear();
+  let status = "", result = null;
+  try {
+    const forecast = aw.plan.activity === "gym" ? null : await awForecast();
+    result = ACT.recommend({plan: aw.plan, forecast, items: GEAR, prefs: {...awData.prefs, runsWarm: runsWarm()}});
+    if (!result) status = "That time isn't in the 8-day forecast. Pick another day or time.";
+  } catch (e) { status = e.message === "not found" ? `Couldn't find "${aw.loc.q}". Try City, ST.` : "Couldn't get the forecast. Check your connection and try again."; }
+  if (n !== aw.run) return;   // a newer request has started
+  aw.result = result; aw.status = status; renderWear();
+}
+const awItem = s => { const p = aw.picks[s.slot]; return p === "none" ? null : p ? GEAR_BY[p] : s.item; };
+const gearThumb = i => i.photo ? img(i) : `<div class="ph">No photo yet</div>`;
+const gearName = i => [i.brand, i.name].filter(Boolean).join(" ");
+function planLine(p = aw.plan) {
+  const size = usesMiles(p.activity) && p.miles ? `${p.miles} mi` : p.activity === "gym" ? "" : `${ACT.duration(p)} min`;
+  const effort = p.activity === "run" || p.activity === "bike" ? `, ${ACT.EFFORTS[p.effort].toLowerCase()}` : "";
+  return `${[size, ACT.ACTIVITIES[p.activity].replace(/^(Run|Bike|Ski|Kickball)$/, w => size ? w.toLowerCase() : w)].filter(Boolean).join(" ")}${effort} · ${dayName(p.date)} ${clock(p.time)}`;
+}
+function weatherLine(c) {
+  if (!c) return "Indoors, so this is your standard class kit.";
+  const bits = [Math.abs(c.temp0 - c.temp1) < 1.5 ? `${deg(c.temp0)} the whole time` : `${deg(c.temp0)} at the start, ${deg(c.temp1)} by the finish`];
+  if (Math.abs(c.feels - (c.temp0 + c.temp1) / 2) >= 3) bits.push(`feels like ${deg(c.feels)}`);
+  bits.push(`wind ${Math.round(c.wind)} mph`, c.snow ? "snow likely" : `${Math.round(c.chance)}% chance of rain`);
+  if (c.dark >= 10) bits.push(c.dark >= c.minutes - 1 ? "dark the whole time" : `dark for the ${c.darkFirst ? "first" : "last"} ${c.dark} min`);
+  return bits.join(" · ");
+}
+function renderPlan() {
+  const p = aw.plan, seg = (attr, opts, cur) => Object.entries(opts).map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${String(cur) === k ? "on" : ""}">${l}</button>`).join("");
+  $("#awActivity").innerHTML = seg("act", {...ACT.ACTIVITIES, gym: "OTF / gym"}, p.activity);
+  $("#awEffort").innerHTML = seg("effort", ACT.EFFORTS, p.effort);
+  $("#awRuns").innerHTML = [[-5, "Cold"], [0, "Average"], [5, "Hot"]].map(([v, l]) => `<button type="button" data-runs="${v}" class="${runsWarm() === v ? "on" : ""}">${l}</button>`).join("");
+  const days = Array.from({length: 7}, (_, n) => ACT.addDays(localISO(), n));
+  if (!days.includes(p.date)) days.push(p.date);
+  $("#awDate").innerHTML = days.map(d => `<option value="${d}" ${d === p.date ? "selected" : ""}>${dayName(d)}</option>`).join("");
+  $("#awTime").value = p.time; $("#awLoc").value = aw.loc.q;
+  const miles = usesMiles(p.activity) && !p.minutes;
+  $("#awSizeLab").textContent = miles ? "Miles" : "Minutes";
+  $("#awSize").value = miles ? p.miles || "" : ACT.duration(p);
+  $("#awSizeRow").hidden = p.activity === "gym"; $("#awEffortRow").hidden = !usesMiles(p.activity);
+  $("#awWhereRow").hidden = p.activity === "gym"; $("#awRunsRow").hidden = p.activity === "gym";
+}
+function renderWear() {
+  renderPlan();
+  const r = aw.result;
+  if (!r) { $("#awResult").innerHTML = `<p class="empty">${esc(aw.status)}</p>`; return; }
+  const shown = r.slots.filter(s => awItem(s) || (!s.optional && aw.picks[s.slot] !== "none"));
+  const off = r.slots.filter(s => !shown.includes(s) && (s.item || aw.picks[s.slot] === "none"));
+  const missing = shown.filter(s => !awItem(s)).length, has = shown.length - missing;
+  $("#awResult").innerHTML = `<div class="aw-head"><div><h2>${esc(planLine())}</h2><p>${esc(weatherLine(r.conditions))}</p>
+      ${r.conditions ? `<p class="aw-dress">Dress as if it's <b>${deg(r.dress)}</b>${aw.plan.activity === "run" ? ", since you'll warm up as you run" : ""}.</p>` : ""}</div>
+      <button class="btn primary" id="awSave" ${has ? "" : "disabled"}>Save kit</button></div>
+    <div class="aw-kit">${shown.map(s => {
+      const i = awItem(s);
+      return i ? `<button class="aw-card" data-slot="${esc(s.slot)}"><span class="s-lab">${esc(s.slot)}${s.optional ? " · optional" : ""}</span><span class="aw-img">${gearThumb(i)}</span>
+          <span class="aw-nm">${esc(gearName(i))}</span><span class="aw-why">${i.color ? awSw(i) + esc(i.color) : ""}</span>${s.why ? `<span class="aw-why">${esc(s.why)}</span>` : ""}</button>`
+        : `<button class="aw-card none" data-slot="${esc(s.slot)}"><span class="s-lab">${esc(s.slot)}</span><span class="aw-img"><span class="aw-want">${esc(ACT.label(s.types[0]))}</span></span><span class="aw-why">${esc(s.why || "")}</span><span class="aw-why">Not in your gear yet</span></button>`;
+    }).join("")}</div>
+    ${off.length ? `<p class="aw-off">Left off: ${off.map(s => `<button data-restore="${esc(s.slot)}">${esc(s.slot)}</button>`).join(" ")}</p>` : ""}
+    ${missing ? `<p class="aw-note">${has ? "Dashed cards are what the weather calls for, but nothing in your gear fits them yet." : "This is what the weather calls for. Pieces will fill in once your gear is added."}</p>` : `<p class="aw-note">Tap a piece to swap it or leave it off.</p>`}`;
+}
+function openSwap(slot) {
+  const s = aw.result?.slots.find(x => x.slot === slot); if (!s) return;
+  const cats = new Set(s.types.map(ACT.category)), cur = awItem(s);
+  const best = ACT.options(s, GEAR, aw.result.conditions, aw.plan), rest = GEAR.filter(i => cats.has(ACT.category(i.type)) && !best.includes(i));
+  const card = i => gearCard(i, "swap", cur && cur.id === i.id ? "sel" : "");
+  const d = $("#itemDialog");
+  d.innerHTML = `<button class="close-x" aria-label="Close">×</button><div class="aw-swap" data-swap-slot="${esc(slot)}"><h2>${esc(slot)}</h2>
+    ${best.length ? `<div class="picker-grid">${best.map(card).join("")}</div>` : `<p class="picker-hint">Nothing in your gear fits this yet. Looking for: ${esc(s.types.map(ACT.label).join(", ").toLowerCase())}.</p>`}
+    ${rest.length ? `<h3 class="sub-title">Other ${esc([...cats].join(" and ").toLowerCase())}</h3><div class="picker-grid">${rest.map(card).join("")}</div>` : ""}
+    <div class="sheet-actions"><button class="btn" data-swap="none">Leave it off</button></div></div>`;
+  d.showModal();
+}
+function gearCard(i, attr = "gear", cls = "") {
+  return `<button class="card ${cls}" data-${attr}="${i.id}"><div class="thumb">${gearThumb(i)}${i.qty ? `<span class="badge">×${i.qty}</span>` : ""}</div>
+    <div class="meta"><div class="brand">${esc(i.brand || ACT.label(i.type))}</div><div class="nm">${esc(i.name)}</div><div class="cl">${i.color ? awSw(i) + esc(i.color) : ""}${i.size ? ` · ${esc(i.size)}` : ""}</div></div></button>`;
+}
+function renderGear() {
+  const of = a => GEAR.filter(i => a === "All" || i.activities.includes(a));
+  $("#awChips").innerHTML = ["All", ...Object.keys(ACT.ACTIVITIES)].map(a => `<button class="chip ${aw.activity === a ? "on" : ""}" data-awact="${a}">${esc(ACT.ACTIVITIES[a] || a)}<span class="n">${of(a).length}</span></button>`).join("");
+  const list = of(aw.activity), types = Object.keys(ACT.TYPES);
+  $("#awGear").innerHTML = ACT.CATEGORIES.map(c => {
+    const L = list.filter(i => ACT.category(i.type) === c).sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type) || shade(b) - shade(a));
+    return L.length ? `<div class="group-block"><div class="group-title"><h2>${esc(c)}</h2><span>${L.length}</span></div><div class="grid">${L.map(i => gearCard(i)).join("")}</div></div>` : "";
+  }).join("") || `<p class="empty">No ${aw.activity === "All" ? "" : `${esc(ACT.ACTIVITIES[aw.activity].toLowerCase())} `}gear yet.</p>`;
+}
+function openGear(id) {
+  const i = GEAR_BY[id]; if (!i) return;
+  const d = $("#itemDialog");
+  d.innerHTML = `<button class="close-x" aria-label="Close">×</button><div class="sheet-body"><div class="sheet-img">${i.photo ? `<img src="${esc(i.photo)}" alt="${esc(gearName(i))}">` : `<div class="ph">No photo yet</div>`}</div>
+    <div class="sheet-info"><div><div class="meta" style="padding:0"><div class="brand">${esc(ACT.category(i.type))} · ${esc(ACT.label(i.type))}</div></div><h2>${esc(gearName(i))}</h2></div>
+    <dl class="kv"><dt>Id</dt><dd><code>${esc(i.id)}</code></dd>${i.color ? `<dt>Color</dt><dd>${awSw(i)}${esc(i.color)}</dd>` : ""}${i.size ? `<dt>Size</dt><dd>${esc(i.size)}</dd>` : ""}${i.qty ? `<dt>Have</dt><dd>${i.qty}</dd>` : ""}
+      ${i.use?.length ? `<dt>For</dt><dd>${esc(i.use.map(u => ACT.SHOE_USES[u]).join(", "))}</dd>` : ""}${i.temp ? `<dt>Best at</dt><dd>${i.temp[0]}–${i.temp[1]}°F</dd>` : ""}${i.fabric ? `<dt>Fabric</dt><dd>${esc(i.fabric)}</dd>` : ""}</dl>
+    <div class="tags">${i.activities.map(a => `<span class="tag">${esc(ACT.ACTIVITIES[a])}</span>`).join("")}${i.rain ? `<span class="tag season">Rain</span>` : ""}${i.reflective ? `<span class="tag season">Reflective</span>` : ""}</div>
+    ${i.note ? `<div class="note">${esc(i.note)}</div>` : ""}${i.shared && !i.activeOnly ? `<div class="note">Also in your main closet.</div>` : ""}</div></div>`;
+  d.showModal();
+}
+function renderKits() {
+  $("#awKits").innerHTML = aw.kits.length ? `<div class="outfit-grid">${aw.kits.map(k => {
+    const items = k.items.map(x => GEAR_BY[x.id]).filter(Boolean);
+    return `<article class="ocard"><div class="collage">${items.slice(0, 6).map(i => `<div>${gearThumb(i)}</div>`).join("")}</div><div class="ocard-body"><h3>${esc(k.name)}</h3>
+      <div class="list">${esc(k.weather)}</div><div class="list">${esc(items.map(gearName).join(", "))}</div>
+      <div class="ocard-actions"><button class="btn" data-kit-rename="${esc(k.id)}">Rename</button><button class="btn ghost danger" data-kit-del="${esc(k.id)}">Delete</button></div></div></article>`;
+  }).join("")}</div>` : `<p class="empty">No saved kits yet. Get a suggestion, then tap Save kit.</p>`;
+}
+const persistKits = () => { try { localStorage.setItem(KITS_KEY, JSON.stringify(aw.kits)); return true; } catch (e) { toast("Couldn't save in this browser"); return false; } };
+function saveKit() {
+  const r = aw.result, items = r.slots.map(s => ({slot: s.slot, id: awItem(s)?.id})).filter(x => x.id);
+  const p = aw.plan, c = r.conditions, size = usesMiles(p.activity) && p.miles ? `${p.miles} mi ` : "";
+  aw.kits.unshift({id: `k${Date.now().toString(36)}`, name: `${size}${size ? ACT.ACTIVITIES[p.activity].toLowerCase() : ACT.ACTIVITIES[p.activity]}${c ? ` at ${deg(c.feels)}` : ""}`, weather: c ? weatherLine(c) : "Indoors", activity: p.activity, items});
+  if (persistKits()) toast("Kit saved");
+}
+function renderActive() {
+  if (!awData) { $("#awStats").textContent = "Couldn't load your activewear. Refresh to try again."; $$(".aw-pane").forEach(p => p.hidden = true); return; }
+  const own = GEAR.filter(i => !i.shared).length, sh = GEAR.length - own;
+  $("#awStats").textContent = !own ? `${sh} pieces from your main inventory so far` : `${GEAR.length} pieces${sh ? ` · ${sh} from your main inventory` : ""}`;
+  $$("#awTabs button").forEach(b => b.classList.toggle("on", b.dataset.aw === aw.tab));
+  $$(".aw-pane").forEach(p => p.hidden = p.dataset.pane !== aw.tab);
+  if (aw.tab === "wear") { if (aw.result) renderWear(); else awRecommend(); }
+  if (aw.tab === "gear") renderGear();
+  if (aw.tab === "kits") renderKits();
+}
+function bindActive() {
+  const set = patch => { Object.assign(aw.plan, patch); awRecommend(); };
+  if (window.innerWidth > 900) $("#awPlan").open = true;
+  $("#awTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aw.tab = b.dataset.aw; renderActive(); } });
+  $("#awAsk").addEventListener("submit", e => {
+    e.preventDefault(); const q = $("#awText").value.trim(); if (!q) return;
+    const got = ACT.parse(q, localISO());
+    if (!Object.keys(got).length) return toast("Try: 8 mile run tomorrow at 6:30am");
+    const next = {...aw.plan, ...got}, act = got.activity;
+    if (act && act !== aw.plan.activity) { if (!got.effort) next.effort = "easy"; if (!got.miles) next.miles = act === "run" ? 5 : act === "bike" ? 15 : null; }
+    next.minutes = got.minutes || null; if (got.minutes && !got.miles) next.miles = null;
+    if (!next.miles && !next.minutes && usesMiles(next.activity)) next.miles = next.activity === "run" ? 5 : 15;
+    next.trail = /\btrails?\b|umstead/i.test(q);
+    aw.plan = next; $("#awText").blur(); awRecommend();
+  });
+  $("#awActivity").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.act !== aw.plan.activity) set({activity: b.dataset.act, minutes: null, trail: false, effort: "easy", time: b.dataset.act === "ski" ? "09:00" : aw.plan.time, miles: {run: 5, bike: 15}[b.dataset.act] || null}); });
+  $("#awEffort").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({effort: b.dataset.effort}); });
+  $("#awRuns").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; try { localStorage.setItem(RUNS_KEY, b.dataset.runs); } catch (err) { awData.prefs.runsWarm = +b.dataset.runs; } awRecommend(); });
+  $("#awDate").addEventListener("change", e => set({date: e.target.value}));
+  $("#awTime").addEventListener("change", e => { if (e.target.value) set({time: e.target.value}); });
+  $("#awSize").addEventListener("change", e => {
+    const v = +e.target.value, miles = usesMiles(aw.plan.activity) && !aw.plan.minutes;
+    if (!(v > 0) || v > (miles ? 150 : 720)) { renderPlan(); return toast(miles ? "Enter a distance up to 150 miles" : "Enter up to 720 minutes"); }
+    set(miles ? {miles: v} : {minutes: v});
+  });
+  $("#awLoc").addEventListener("change", e => { const q = e.target.value.trim(); if (q && q !== aw.loc.q) { aw.loc = {q}; awRecommend(); } });
+  $("#awForm").addEventListener("submit", e => { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); });
+  $("#awResult").addEventListener("click", e => {
+    if (e.target.closest("#awSave")) return saveKit();
+    const r = e.target.closest("[data-restore]"); if (r) { delete aw.picks[r.dataset.restore]; return renderWear(); }
+    const c = e.target.closest("[data-slot]"); if (c) openSwap(c.dataset.slot);
+  });
+  $("#awChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aw.activity = b.dataset.awact; renderGear(); } });
+  $("#awGear").addEventListener("click", e => { const b = e.target.closest("[data-gear]"); if (b) openGear(b.dataset.gear); });
+  $("#awKits").addEventListener("click", e => {
+    const del = e.target.closest("[data-kit-del]"), ren = e.target.closest("[data-kit-rename]");
+    if (del) { const old = aw.kits; aw.kits = old.filter(k => k.id !== del.dataset.kitDel); persistKits(); renderKits(); toast("Kit deleted", "Undo", () => { aw.kits = old; persistKits(); renderKits(); }); }
+    if (ren) { const k = aw.kits.find(x => x.id === ren.dataset.kitRename), n = prompt("Kit name", k.name); if (n && n.trim()) { k.name = n.trim(); persistKits(); renderKits(); } }
+  });
+  $("#itemDialog").addEventListener("click", e => {
+    const b = e.target.closest("[data-swap]"); if (!b) return;
+    aw.picks[b.closest("[data-swap-slot]").dataset.swapSlot] = b.dataset.swap; $("#itemDialog").close(); renderWear();
+  });
+}
+
 /* ---------- boot ---------- */
 const loadWardrobe = () => fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
 Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => []),
-    fetch(`data/measurements.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json()).catch(() => null)])
-  .then(([w, seed, meas]) => {
+    fetch(`data/measurements.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json()).catch(() => null),
+    fetch(`data/activewear.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json()).catch(() => null)])
+  .then(([w, seed, meas, active]) => {
     MEAS = meas;
     ITEMS = w.items; ITEMS.forEach(i => BY_ID[i.id] = i);
     removed = new Set(ITEMS.filter(i => i.removed).map(i => i.id));
@@ -1853,7 +2056,8 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
       return o;
     });
     if (changed) persist();
-    bind(); bindPack(); bindBag(); route();
+    loadActive(active);
+    bind(); bindPack(); bindBag(); bindActive(); route();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
   })
