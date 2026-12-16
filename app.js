@@ -67,9 +67,10 @@ function loadOutfits(seed) {
   } catch (e) {}
   return seed;
 }
+const SYNCED = new Set([LS_KEY, "wardrobe.trips.v1", "wardrobe.kits.v1", "wardrobe.careEdits.v1"]);
 // Every save goes through here. It returns whether the save worked, so only say "Saved" when it's true.
 function store(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  try { localStorage.setItem(key, JSON.stringify(value)); if (SYNCED.has(key)) window.WardrobeSync.queue(); return true; }
   catch (e) { toast("Not saved. This browser's storage is full or turned off."); return false; }
 }
 // Saves a new outfit list, or leaves the old one in place if the browser refuses.
@@ -82,9 +83,14 @@ const shortName = it => it.slot === "watch" ? `${it.brand} ${it.name.replace(/ \
   : it.slot === "socks" ? `${it.color} socks`
   : (() => { const c = it.color.split(/[,/]/)[0].trim(); return it.name.toLowerCase().includes(c.toLowerCase()) ? it.name : `${c} ${it.name}`; })();
 function img(it, cls = "") {
-  return it.photo ? `<img src="${esc(it.photo)}" alt="${esc(title(it))}" loading="lazy" class="${cls}"${it.photo.startsWith("images/") ? ` onerror="if(!this.dataset.r){this.dataset.r=1;this.src='https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/'+this.getAttribute('src')}"` : ""}>`
+  return it.photo ? `<img src="${esc(it.photo)}" alt="${esc(title(it))}" loading="lazy" class="${cls}">`
                   : `<div class="ph">No photo yet</div>`;
 }
+// If a photo won't load from the site, try GitHub's copy once.
+document.addEventListener("error", e => {
+  const t = e.target, src = t.tagName === "IMG" && t.getAttribute("src");
+  if (src && src.startsWith("images/")) t.src = `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/${src}`;
+}, true);
 function toast(msg, action, fn) {
   const t = $("#toast"); t.textContent = msg;
   if (action) { const b = document.createElement("button"); b.textContent = action; b.onclick = () => { fn(); t.classList.remove("show"); }; t.append(b); }
@@ -554,7 +560,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "67";
+const VERSION = "68";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1518,7 +1524,7 @@ function bind() {
   $("#saveOutfit").addEventListener("click", () => {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");
-    const rec = {id: b.editingId || `o${Date.now().toString(36)}`, name: b.name.trim() || "Untitled outfit", occ: b.occ, temp: b.temp, season: b.season, weather: b.weather, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
+    const rec = {id: b.editingId || newId("o"), updated: Date.now(), name: b.name.trim() || "Untitled outfit", occ: b.occ, temp: b.temp, season: b.season, weather: b.weather, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
     const had = outfits.some(o => o.id === rec.id);
     if (!setOutfits(had ? outfits.map(o => o.id === rec.id ? rec : o) : [rec, ...outfits])) return;
     b.editingId = rec.id; renderBuilder(); toast(had ? "Outfit updated" : "Outfit saved");
@@ -2311,11 +2317,89 @@ function applyRestore(useFile) {
   try { sessionStorage.setItem("wardrobe.restored", "1"); } catch (e) {}
   location.reload();   // every page re-reads its saved data
 }
+/* ---------- sync (sync.js does the work; this connects it to the site's data and the Sync & backup page) ---------- */
+let seedOutfits = [], redrawLater = false;
+const savesOnly = d => { const c = readBackup(d); return c && {outfits: c.outfits, trips: c.trips, kits: c.kits, careEdits: c.careEdits}; };
+// Re-reads everything saved in this browser (after a sync, or a change in another tab) and redraws the open page.
+function refreshSaved() {
+  const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  outfits = loadOutfits(seedOutfits); careEdits = get(CE_KEY) || {}; if (awData) aw.kits = get(KITS_KEY) || [];
+  const id = pack.id, fresh = (get(TRIPS_KEY) || []).filter(x => x && x.id).map(normTrip);
+  if (!tripUsed(pack) && !fresh.some(t => t.id === id)) fresh.push(pack);   // keep the blank trip you're on
+  trips = fresh.length ? fresh : [blankTrip()]; pack = trips.find(t => t.id === id) || trips[0];
+  redrawSaved();
+}
+function redrawSaved() {
+  const f = document.activeElement;
+  if (f && f.matches("main input:not([type=checkbox]), main textarea, main select")) { redrawLater = true; return; }   // don't redraw under your typing
+  redrawLater = false; renderSavedCount();
+  const on = v => !$(`#view-${v}`).hidden;
+  if (on("outfits")) renderOutfits(); if (on("build")) renderBuilder(); if (on("laundry")) renderLaundry(); if (on("pack")) renderPack();
+  if (on("active") && aw.tab === "kits") renderKits(); if (on("backup")) renderBackup();
+}
+// Writes several keys together: if one fails, all go back. null removes a key.
+function writeAll(values) {
+  const before = {};
+  try {
+    for (const k of Object.keys(values)) before[k] = localStorage.getItem(k);
+    for (const [k, v] of Object.entries(values)) if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    return true;
+  } catch (e) {
+    for (const [k, v] of Object.entries(before)) try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (x) {}
+    return false;
+  }
+}
+function startSync() {
+  const S = window.WardrobeSync;
+  S.start({
+    clean: savesOnly,
+    // What's saved here now. A key that's missing means "no changes", not "everything was deleted".
+    read: base => {
+      const get = (k, fallback) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; } catch (e) { return fallback; } };
+      return savesOnly({app: "wardrobe", backup: 1, outfits: get(LS_KEY, base.outfits.length ? base.outfits : seedOutfits), trips: get(TRIPS_KEY, base.trips), kits: get(KITS_KEY, base.kits), careEdits: get(CE_KEY, base.careEdits)});
+    },
+    // A device joining an existing sync: untouched starter outfits don't count as new.
+    firstBase: () => ({outfits: savesOnly({app: "wardrobe", backup: 1, outfits: seedOutfits}).outfits, trips: [], kits: [], careEdits: {}}),
+    write: (d, extra) => {
+      const w = Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, v === null ? null : JSON.stringify(v)]));
+      if (d) Object.assign(w, {[LS_KEY]: JSON.stringify(d.outfits), [TRIPS_KEY]: JSON.stringify(d.trips), [KITS_KEY]: JSON.stringify(d.kits), [CE_KEY]: JSON.stringify(d.careEdits)});
+      const ok = writeAll(w); if (ok && d) refreshSaved(); return ok;
+    },
+    status: showSync,
+  });
+  window.addEventListener("storage", e => { if (e.key === null || SYNCED.has(e.key)) refreshSaved(); });   // another tab saved something
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshSaved(); });
+  document.addEventListener("focusout", () => setTimeout(() => { if (redrawLater) redrawSaved(); }));
+  setInterval(() => { if (!$("#view-backup").hidden) showSync(S.status()); }, 20000);
+}
+function showSync(s) {
+  const on = s.state !== "off", cfg = on && window.WardrobeSync.config(), bad = s.state === "error";
+  $("#moreBtn").classList.toggle("alert", bad); $("#syncHint").textContent = bad ? "Sync needs attention" : on ? "Sync is on" : "Sync your devices or save a file";
+  $("#syncOff").hidden = on && !bad; $("#syncOn").hidden = !on; if (!on) return;   // with a bad key, the form comes back to take a new one
+  const mins = s.at ? Math.floor((Date.now() - s.at) / 60000) : null, ago = mins === null ? "" : mins < 1 ? "just now" : mins < 60 ? `${mins} min ago` : "over an hour ago";
+  $("#syncState").textContent = s.state === "busy" ? "Syncing…" : s.state === "ok" ? `Synced ${ago}` : s.message;
+  $("#syncState").classList.toggle("bad", bad); $("#syncRepo").textContent = cfg ? cfg.repo : "";
+}
+function bindSync() {
+  const S = window.WardrobeSync, owner = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "";
+  const key = new URLSearchParams({name: "Wardrobe sync", description: "Lets the wardrobe site keep saved outfits in sync", expires_in: "366", contents: "write"});
+  $("#syncKeyLink").href = `https://github.com/settings/personal-access-tokens/new?${key}`;
+  if (owner) $("#syncRepoIn").value = `${owner}/wardrobe-saves`;
+  $("#syncForm").addEventListener("submit", async e => {
+    e.preventDefault(); const b = $("#syncForm button"), m = $("#syncMsg"); b.disabled = true; m.textContent = "Connecting…";
+    try { await S.connect($("#syncRepoIn").value, $("#syncKeyIn").value); m.textContent = ""; $("#syncKeyIn").value = ""; toast("Sync is on"); }
+    catch (err) { m.textContent = err.code ? err.message : "Couldn't connect. Try again."; }
+    b.disabled = false;
+  });
+  $("#syncNow").addEventListener("click", () => S.run());
+  $("#syncStop").addEventListener("click", () => { if (confirm("Turn off sync on this device? Everything saved here stays here.")) { S.disconnect(); toast("Sync is off on this device"); } });
+}
 function renderBackup() {
   const n = {outfits: outfits.length, trips: trips.filter(tripUsed).length, kits: aw.kits.length, careEdits: Object.keys(careEdits).length, settings: 0};
   $("#backupSum").textContent = `On this device: ${tally(n) || "nothing saved yet"}, plus your settings. The file includes your weather location, so keep it to yourself.`;
 }
 function bindBackup() {
+  bindSync();
   $("#backupSave").addEventListener("click", downloadBackup);
   $("#backupLoad").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -2348,7 +2432,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
         warmth: Math.max(1.5, (st.warmth || 2) - 1), note: "The suit's jacket worn on its own as a sport coat"};
       delete j.separates; ITEMS.push(j); BY_ID[j.id] = j;
     });
-    outfits = loadOutfits(seed);
+    seedOutfits = seed; outfits = loadOutfits(seed);
     const bySeed = Object.fromEntries(seed.map(o => [o.id, o]));
     let changed = false;
     outfits = outfits.map(o => {
@@ -2361,7 +2445,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     });
     if (changed) setOutfits(outfits);
     loadActive(active);
-    bind(); bindPack(); bindBag(); bindActive(); bindBackup(); bindNav(); route();
+    bind(); bindPack(); bindBag(); bindActive(); bindBackup(); bindNav(); route(); startSync();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
   })

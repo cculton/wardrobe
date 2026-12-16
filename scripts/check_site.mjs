@@ -20,7 +20,21 @@ if (!CHROME) { console.error("Chrome not found. Set CHROME=/path/to/chrome."); p
 
 /* ---------- local server ---------- */
 const MIME = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg"};
+// A stand-in for GitHub's API, so sync can be tested with two "devices" and no real account.
+const gh = {reset() { Object.assign(this, {private: true, file: null, n: 0, key: "github_pat_test", down: false, writes: 0, stale: null}); }}; gh.reset();
+async function fakeGitHub(req, res) {
+  const path = req.url.slice("/__gh/repos/me/saves".length), send = (code, o) => res.writeHead(code, {"content-type": "application/json"}).end(JSON.stringify(o));
+  if (gh.down) return send(503, {});
+  if (req.headers.authorization !== `Bearer ${gh.key}`) return send(401, {});
+  if (!req.url.startsWith("/__gh/repos/me/saves")) return send(404, {});
+  if (!path) return send(200, {private: gh.private});
+  if (req.method === "GET") { const f = gh.stale || gh.file; gh.stale = null; return f ? send(200, {encoding: "base64", ...f}) : send(404, {}); }
+  let body = ""; for await (const c of req) body += c; const b = JSON.parse(body);
+  if ((gh.file?.sha || undefined) !== b.sha) return send(409, {});
+  gh.file = {sha: `s${++gh.n}`, content: b.content}; gh.writes++; send(200, {content: {sha: gh.file.sha}});
+}
 const server = createServer(async (req, res) => {
+  if (req.url.startsWith("/__gh/")) return fakeGitHub(req, res);
   const path = normalize(join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname)));
   if (path !== ROOT && !path.startsWith(ROOT + sep) && path !== ROOT + sep) { res.writeHead(403).end(); return; }
   try { const f = path.endsWith(sep) ? join(path, "index.html") : path, body = await readFile(f); res.writeHead(200, {"content-type": MIME[extname(f)] || "application/octet-stream"}).end(body); }
@@ -55,6 +69,7 @@ const FAKE_WEATHER = `(() => {
   const fill = v => days.map(() => v), hours = v => days.flatMap(() => Array(24).fill(v));
   window.fetch = (u, o) => {
     u = String(u);
+    if (u.startsWith("https://api.github.com/")) return real(location.origin + "/__gh/" + u.slice(23), o);
     if (!u.includes("open-meteo.com")) return real(u, o);
     if (u.includes("geocoding")) return json({results: [{name: "Raleigh", admin1: "North Carolina", country: "United States", country_code: "US", latitude: 35.78, longitude: -78.64}]});
     if (u.includes("archive")) {
@@ -393,6 +408,71 @@ await check("What to wear puts the outfit first", async () => {
   await p.click('[data-restore="Top"]'); is(await p.count('.aw-card[data-slot="Top"]') === 1, "and putting it back");
   is(!p.errors.length, "no script errors", p.errors); await p.close();
   const d = await ask(1440); is(await d.run(() => new Set([...document.querySelectorAll(".aw-card")].map(c => Math.round(c.getBoundingClientRect().top))).size) === 1, "one row on a computer"); await d.close();
+});
+
+await check("Sync keeps two devices the same without losing anything", async () => {
+  gh.reset();
+  const saves = () => JSON.parse(Buffer.from(gh.file.content, "base64").toString("utf8"));
+  const get = p => p.run(() => { const g = k => JSON.parse(localStorage.getItem(k) || "null"); return {outfits: g("wardrobe.outfits.v1"), trips: g("wardrobe.trips.v1") || [], kits: g("wardrobe.kits.v1") || [], care: g("wardrobe.careEdits.v1") || {}}; });
+  const names = async p => ((await get(p)).outfits || []).map(o => o.name), sync = p => p.run(() => window.WardrobeSync.run().then(s => s.state));
+  const connect = async (p, key = "github_pat_test") => { await p.go("#backup"); await p.run(k => { document.querySelector("#syncRepoIn").value = "me/saves"; document.querySelector("#syncKeyIn").value = k; document.querySelector("#syncForm").requestSubmit(); }, key); await p.until(() => !document.querySelector("#syncForm button").disabled); await sleep(100); };
+  const save = async (p, name, items = "top.028,bottom.048,shoes.002") => { await p.go(`#build?n=${encodeURIComponent(name)}&i=${items}`); await p.click("#saveOutfit"); };
+  const del = async (p, name) => { await p.go("#outfits"); for (let n = 0; n < 2; n++) await p.run(nm => [...document.querySelectorAll("#outfitGrid .ocard")].find(c => c.querySelector("h3").innerText === nm).querySelector('[data-act="del"]').click(), name); };
+  const phone = await open("#backup", {width: 390}), mac = await open("#backup");
+
+  // Connecting: bad keys and public repos are refused and nothing is stored
+  await connect(phone, "ghp_classic"); is(/fine-grained/.test(await phone.text("#syncMsg")), "refuses an all-access key", await phone.text("#syncMsg"));
+  await connect(phone, "github_pat_wrong"); is(/didn't accept/.test(await phone.text("#syncMsg")), "explains a bad key", await phone.text("#syncMsg"));
+  gh.private = false; await connect(phone); is(/public/.test(await phone.text("#syncMsg")) && !gh.file, "refuses a public repo"); gh.private = true;
+  is(await phone.run(() => localStorage.getItem("wardrobe.sync.v1") === null), "and keeps no key after a failed try");
+
+  // First device uploads, second device joins; both keep what they had
+  await save(phone, "Phone look"); await del(phone, "Office polo"); await save(mac, "Mac look é ″");
+  await connect(phone); is(/^Synced/.test(await phone.text("#syncState")) && saves().outfits.some(o => o.name === "Phone look"), "the first device uploads its saves", await phone.text("#syncState"));
+  await connect(mac); await sync(phone);
+  let a = await names(phone), b = await names(mac);
+  is(a.join() === b.join() && a.includes("Phone look") && a.includes("Mac look é ″"), "both devices have both outfits", [a, b]);
+  is(!b.includes("Office polo"), "a starter outfit deleted on one stays deleted", b);
+  const w = gh.writes; await sync(phone); await sync(mac); await sync(phone); is(gh.writes === w, "nothing is rewritten when nothing changed");
+
+  // Saves go up on their own, and show up without a refresh
+  await save(mac, "Auto"); await sleep(3200); is(saves().outfits.some(o => o.name === "Auto"), "a save uploads by itself");
+  await phone.go("#outfits"); await sync(phone); is(await phone.run(() => /Auto/.test(document.querySelector("#outfitGrid").innerText)), "and appears on the other device's open page");
+
+  // Deletes travel; changes made at the same moment both survive
+  await del(mac, "Auto"); await sync(mac); await sync(phone); is(!(await names(phone)).includes("Auto"), "a delete carries over");
+  await save(phone, "At once P"); await save(mac, "At once M"); await Promise.all([sync(phone), sync(mac)]); await sync(phone); await sync(mac); await sync(phone);
+  a = await names(phone); b = await names(mac); is(a.join() === b.join() && ["At once P", "At once M"].every(n => a.includes(n)), "two saves at once both survive", [a, b]);
+
+  // One trip, packed on both devices
+  await phone.go("#pack?n=LA&d=Los%20Angeles&bag=048,028,002"); await sync(phone); await sync(mac);
+  const tick = (p, id) => p.run(id => { const t = JSON.parse(localStorage.getItem("wardrobe.trips.v1")), x = t.find(t => t.name === "LA"); x.packed[id] = true; localStorage.setItem("wardrobe.trips.v1", JSON.stringify(t)); }, id);
+  await tick(phone, "048"); await tick(mac, "028"); await sync(phone); await sync(mac); await sync(phone);
+  const packed = async p => Object.keys((await get(p)).trips.find(t => t.name === "LA").packed).sort().join(); is(await packed(phone) === "028,048" && await packed(mac) === "028,048", "packing ticks from both devices are combined", [await packed(phone), await packed(mac)]);
+
+  // Trouble never deletes anything
+  const before = (await names(phone)).length, count = async () => (await names(phone)).length;
+  gh.down = true; await save(phone, "Offline"); is(await sync(phone) === "offline" && await count() === before + 1, "GitHub down: the save stays here"); gh.down = false;
+  await sync(phone); is(saves().outfits.some(o => o.name === "Offline"), "and goes up later");
+  gh.file = {sha: "x", content: Buffer.from("oops").toString("base64")}; is(await sync(phone) === "error" && await count() === before + 1, "a damaged file changes nothing");
+  gh.file = {sha: "y", content: Buffer.from('{"app":"wardrobe","backup":2}').toString("base64")}; is(await sync(phone) === "error" && await count() === before + 1, "nor does an unknown format"); gh.file = null;
+  await sync(phone); is(saves().outfits.length === before + 1 && await count() === before + 1, "a missing file is uploaded again");
+  await sync(mac); is((await names(mac)).includes("Offline"), "and the other device follows");
+  await sync(phone); await save(phone, "Fresh"); const older = gh.file; await sync(phone); gh.stale = older; await sync(phone); is((await names(phone)).includes("Fresh"), "an out-of-date answer from GitHub can't undo a save");
+  await phone.run(() => { const real = Storage.prototype.setItem; window.__real = real; Storage.prototype.setItem = function () { throw new Error("full"); }; });
+  await save(mac, "While full"); await sync(mac); is(await sync(phone) === "error" && (await names(phone)).includes("Fresh"), "a full browser keeps what it had"); await phone.run(() => { Storage.prototype.setItem = window.__real; }); await sync(phone);
+
+  // Expired key, replaced
+  gh.key = "github_pat_new"; await phone.go("#backup"); is(await sync(phone) === "error" && await phone.run(() => document.querySelector("#moreBtn").classList.contains("alert")), "an expired key is flagged"); await connect(phone, "github_pat_new");
+  is(/^Synced/.test(await phone.text("#syncState")), "and can be replaced", await phone.text("#syncMsg"));
+  is(await phone.run(() => document.documentElement.scrollWidth <= innerWidth), "fits the phone");
+
+  // The key never leaves this browser
+  await phone.run(() => { URL.createObjectURL = b => { window.__blob = b; return "#backup"; }; }); await phone.click("#backupSave");
+  is(!/github_pat/.test(await phone.run(() => window.__blob.text())) && !/github_pat/.test(JSON.stringify(saves())), "the key isn't in backups or in the synced file");
+  const n = await count(); await phone.run(() => { window.confirm = () => true; }); await phone.click("#syncStop"); is(await phone.run(() => localStorage.getItem("wardrobe.sync.v1") === null) && await count() === n, "turning sync off removes the key and keeps the saves");
+  is(!phone.errors.length && !mac.errors.length, "no script errors", [...phone.errors, ...mac.errors]);
+  await phone.close(); await mac.close();
 });
 
 /* ---------- done ---------- */

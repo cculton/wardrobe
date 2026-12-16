@@ -8,12 +8,14 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
+<!-- Only this site's own scripts run, and the page can only talk to GitHub and the weather service. This protects the sync key. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://*.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f5f2ec">
 <title>Wardrobe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=67">
+<link rel="stylesheet" href="styles.css?v=68">
 </head>
 <body>
 <header class="masthead">
@@ -33,7 +35,7 @@
   <a href="#laundry" data-tab="laundry"><b>Laundry</b><span>Wash loads and care edits</span></a>
   <a href="#fit" data-tab="fit"><b>Fit &amp; sizes</b><span>Sizes by brand, measurements, foot scan</span></a>
   <a href="#insights" data-tab="insights"><b>Insights</b><span>Balance and versatility</span></a>
-  <a href="#backup" data-tab="backup"><b>Backup &amp; restore</b><span>Move your saved data between devices</span></a>
+  <a href="#backup" data-tab="backup"><b>Sync &amp; backup</b><span id="syncHint">Sync your devices or save a file</span></a>
 </nav>
 
 <main>
@@ -168,7 +170,7 @@
     </div>
     <div class="chips" id="occChips"></div>
     <div class="outfit-grid" id="outfitGrid"></div>
-    <p class="stats foot-link">Saved outfits live in this browser. <a href="#backup">Back them up or move them to another device</a>.</p>
+    <p class="stats foot-link">Saved in this browser. <a href="#backup">Sync your devices or back up</a>.</p>
   </section>
   <!-- INSIGHTS -->
   <section id="view-insights" class="view" hidden>
@@ -198,7 +200,30 @@
   </section>
   <!-- BACKUP -->
   <section id="view-backup" class="view" hidden>
-    <div class="intro"><h1>Backup &amp; restore</h1><p class="stats">Outfits, trips, workout kits, care edits and settings are saved in this browser only. One file moves them all.</p></div>
+    <div class="intro"><h1>Sync &amp; backup</h1></div>
+    <div class="fit-card sync-card">
+      <h3>Sync your devices</h3>
+      <div id="syncOff">
+        <p>Keep outfits, trips, workout kits and care edits the same on your phone and computer. They're stored in a private GitHub repo that only you can open.</p>
+        <ol>
+          <li><a href="https://github.com/new?name=wardrobe-saves&amp;visibility=private" target="_blank" rel="noopener">Create a private repo</a> named <b>wardrobe-saves</b>. <span>First device only.</span></li>
+          <li><a id="syncKeyLink" href="#backup" target="_blank" rel="noopener">Create an access key</a>. Choose <b>Only select repositories</b>, pick <b>wardrobe-saves</b>, and check that Contents is set to <b>Read and write</b>. <span>First device only. Keep the key in your password manager.</span></li>
+          <li>Paste the key here, on each device you use.</li>
+        </ol>
+        <form id="syncForm">
+          <label>Repo<input id="syncRepoIn" class="aw-in" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username/wardrobe-saves" required></label>
+          <label>Access key<input id="syncKeyIn" class="aw-in" type="password" autocomplete="current-password" placeholder="github_pat_…" required></label>
+          <button class="btn primary">Turn on sync</button>
+        </form>
+        <p id="syncMsg" role="status"></p>
+        <p class="fine">The key is stored in this browser, so only do this on your own devices. You can delete it on GitHub at any time.</p>
+      </div>
+      <div id="syncOn" hidden>
+        <p><b id="syncState" role="status"></b></p>
+        <p>Changes save to <b id="syncRepo"></b> a few seconds after you make them. Other devices pick them up when you open or return to the site.</p>
+        <div class="aw-acts"><button class="btn" id="syncNow">Sync now</button><button class="btn ghost" id="syncStop">Turn off here</button></div>
+      </div>
+    </div>
     <div class="backup-grid">
       <div class="fit-card"><h3>Download</h3><p id="backupSum"></p><button class="btn primary" id="backupSave">Download backup</button></div>
       <div class="fit-card"><h3>Restore</h3><p>Pick a backup file. You'll see what it adds first, and nothing on this device gets deleted.</p>
@@ -353,8 +378,9 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=67"></script>
-<script src="active.js?v=67"></script>
-<script src="app.js?v=67"></script>
+<script src="care.js?v=68"></script>
+<script src="active.js?v=68"></script>
+<script src="sync.js?v=68"></script>
+<script src="app.js?v=68"></script>
 </body>
 </html>
