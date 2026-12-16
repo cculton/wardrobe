@@ -444,6 +444,23 @@
    "added": "2026-12-16",
    "reflective": true,
    "hex": "#d5ed30"
+  },
+  {
+   "id": "a025",
+   "type": "watch",
+   "brand": "Garmin",
+   "name": "Forerunner 165",
+   "color": "",
+   "colorFamily": "multi",
+   "size": "",
+   "activities": [
+    "run",
+    "gym",
+    "bike"
+   ],
+   "photo": null,
+   "added": "2026-12-16",
+   "note": "Color not yet specified."
   }
  ]
 }
