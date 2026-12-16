@@ -185,10 +185,10 @@
    "id": "a009",
    "type": "tee",
    "brand": "Under Armour",
-   "name": "Running tee with contrast seams",
+   "name": "Raid short-sleeve tee",
    "color": "Orange",
    "colorFamily": "orange",
-   "size": "",
+   "size": "M",
    "activities": [
     "run",
     "gym"
@@ -267,10 +267,10 @@
    "id": "a014",
    "type": "tee",
    "brand": "Under Armour",
-   "name": "Mesh training tee",
+   "name": "MK-1 short-sleeve tee",
    "color": "Light heather gray",
    "colorFamily": "gray",
-   "size": "",
+   "size": "M",
    "activities": [
     "run",
     "gym"
