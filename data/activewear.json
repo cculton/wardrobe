@@ -349,10 +349,10 @@
    "id": "a019",
    "type": "tee",
    "brand": "adidas",
-   "name": "Training tee",
-   "color": "Dark olive",
+   "name": "Designed for Training Workout Tee",
+   "color": "Olive Strata",
    "colorFamily": "olive",
-   "size": "",
+   "size": "M",
    "activities": [
     "run",
     "gym"
@@ -360,16 +360,16 @@
    "photo": "images/a019.webp",
    "added": "2026-12-16",
    "hex": "#675d3d",
-   "removed": true
+   "note": "Product code JI8123. Identified from adidas order, May 16, 2026."
   },
   {
    "id": "a020",
    "type": "tee",
    "brand": "adidas",
-   "name": "Training tee",
-   "color": "Light heather olive",
+   "name": "Workout Essentials Feelready T-shirt",
+   "color": "Olive Strata",
    "colorFamily": "olive",
-   "size": "",
+   "size": "M",
    "activities": [
     "run",
     "gym"
@@ -377,7 +377,7 @@
    "photo": "images/a020.webp",
    "added": "2026-12-16",
    "hex": "#9b9164",
-   "qty": 2
+   "note": "Product code KD5494. Identified from adidas order, May 16, 2026."
   },
   {
    "id": "a021",
@@ -400,17 +400,18 @@
    "id": "a022",
    "type": "tee",
    "brand": "adidas",
-   "name": "Training tee",
-   "color": "Heather charcoal",
+   "name": "Designed for Training Workout Tee",
+   "color": "Dark Grey Heather Solid Grey",
    "colorFamily": "charcoal",
-   "size": "",
+   "size": "M",
    "activities": [
     "run",
     "gym"
    ],
    "photo": "images/a022.webp",
    "added": "2026-12-16",
-   "hex": "#5d5d5d"
+   "hex": "#5d5d5d",
+   "note": "Product code IS3809. Identified from adidas order, May 16, 2026."
   },
   {
    "id": "a023",
@@ -425,16 +426,17 @@
    ],
    "photo": "images/a023.webp",
    "added": "2026-12-16",
-   "hex": "#2d2d2d"
+   "hex": "#2d2d2d",
+   "note": "Product SKU LC2177800018. Confirmed from Salomon receipt, September 14, 2025."
   },
   {
    "id": "a024",
    "type": "reflective",
    "brand": "Noxgear",
-   "name": "Illuminated reflective running vest",
+   "name": "Tracer2 illuminated reflective running vest",
    "color": "Neon yellow",
    "colorFamily": "yellow",
-   "size": "",
+   "size": "M/L",
    "activities": [
     "run"
    ],
