@@ -476,10 +476,11 @@
     "run",
     "gym"
    ],
-   "photo": null,
+   "photo": "images/a026.webp",
    "added": "2026-12-16",
    "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets.",
-   "qty": 6
+   "qty": 6,
+   "hex": "#1f1f21"
   },
   {
    "id": "a027",
@@ -493,9 +494,10 @@
     "run",
     "gym"
    ],
-   "photo": null,
+   "photo": "images/a027.webp",
    "added": "2026-12-16",
-   "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets."
+   "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets.",
+   "hex": "#3d3d3d"
   },
   {
    "id": "a028",
@@ -509,9 +511,10 @@
     "run",
     "gym"
    ],
-   "photo": null,
+   "photo": "images/a028.webp",
    "added": "2026-12-16",
-   "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets."
+   "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets.",
+   "hex": "#4f5140"
   },
   {
    "id": "a029",
@@ -519,15 +522,16 @@
    "brand": "CRZ YOGA",
    "name": "Linerless workout shorts (5″)",
    "color": "Melanite",
-   "colorFamily": "gray",
+   "colorFamily": "charcoal",
    "size": "M",
    "activities": [
     "run",
     "gym"
    ],
-   "photo": null,
+   "photo": "images/a029.webp",
    "added": "2026-12-16",
-   "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets."
+   "note": "5″ inseam; linerless, lightweight, quick-drying, with pockets.",
+   "hex": "#283336"
   },
   {
    "id": "a030",
@@ -543,7 +547,8 @@
    ],
    "photo": null,
    "added": "2026-12-16",
-   "note": "7″ inseam; linerless, lightweight, quick-drying, with pockets."
+   "note": "7″ inseam; linerless, lightweight, quick-drying, with pockets. Returned.",
+   "removed": true
   }
  ]
 }
