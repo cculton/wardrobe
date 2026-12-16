@@ -339,7 +339,7 @@ await check("Workout kits have an AI image prompt", async () => {
   const grab = `Object.defineProperty(navigator, "clipboard", {value: {writeText: async t => { window.__copied = t; }}});`;
   const p = await open("#active", {width: 390, init: grab}), copied = () => p.run(() => window.__copied || "");
   await p.until(() => !!document.querySelector("#awPrompt")); await p.click("#awPrompt"); await sleep(100);
-  const t = await copied(), gear = await p.run(() => [...document.querySelectorAll("#awResult .aw-card:not(.none) img")].map(i => i.getAttribute("src")));
+  const t = await copied(), gear = await p.run(() => [...document.querySelectorAll("#awResult [data-slot] img")].map(i => i.getAttribute("src")));
   is(gear.length > 3 && gear.every(g => t.includes(g)), "lists every piece in the kit with its photo link", gear);
   is((t.match(/\[ID /g) || []).length === gear.length && !/undefined|null|NaN/.test(t), "and nothing else", t);
   is(/Reference-Photo-Face/.test(t) && /Activity: Run/.test(t), "uses the reference photos and the workout");
@@ -375,6 +375,24 @@ await check("Gear is laid out like the Closet", async () => {
   await p.click("#awFilter [data-awact=bike]"); is(await vis(p, "#awFilterOn"), "a filter shows its dot");
   await p.run(() => history.back()); await sleep(400); is(await vis(p, "#awAsk"), "Back again returns to What to wear");
   is(await p.run(() => document.documentElement.scrollWidth <= innerWidth) && !p.errors.length, "fits the phone, no errors", p.errors); await p.close();
+});
+
+await check("What to wear puts the outfit first", async () => {
+  const cold = FAKE_WEATHER.replace("temperature_2m: hours(50), apparent_temperature: hours(50)", "temperature_2m: hours(32), apparent_temperature: hours(27)");
+  const ask = async width => { const p = await open("#active", {width, init: cold}); await p.until(() => !!document.querySelector(".aw-card"));
+    await p.type("#awText", "8 mile run tomorrow at 6:30am"); await p.click("#awAsk .btn"); await p.until(() => /8 mi run/.test(document.querySelector("#awSum h2")?.innerText) && !!document.querySelector(".aw-card")); return p; };
+  const p = await ask(390), cards = await p.run(() => [...document.querySelectorAll(".aw-card")].map(c => [c.querySelector("img") ? 1 : 0, c.getBoundingClientRect().bottom]));
+  is(cards.length >= 5 && cards.every(c => c[0]), "only pieces you own get a card", cards);
+  is(Math.max(...cards.map(c => c[1])) < 760, "the whole outfit fits one phone screen", cards);
+  is(/Beanie/.test(await p.text("#awResult")) && await p.count(".aw-miss") >= 2, "missing gear is one line");
+  is(await p.count('.aw-card[data-slot="Watch"], .aw-card[data-slot="Carry"]') === 0 && await p.count(".aw-pill") >= 2, "watch and belt sit in the compact row");
+  const vis = s => p.run(s => !!document.querySelector(s)?.getClientRects().length, s);
+  is(!await vis("#awPlan") && !await vis("#awStats"), "settings start folded"); await p.click("#awAdjust"); is(await vis("#awPlan") && await vis("#awLoc"), "Adjust opens them");
+  await p.click("#awEffort [data-effort=workout]"); await p.until(() => !!document.querySelector(".aw-card")); is(await vis("#awPlan"), "and they stay open while you change things");
+  await p.click('.aw-card[data-slot="Top"]'); await p.click('#itemDialog [data-swap="none"]'); is(await p.count('.aw-card[data-slot="Top"]') === 0 && await p.count('[data-restore="Top"]') === 1, "leaving a piece off works");
+  await p.click('[data-restore="Top"]'); is(await p.count('.aw-card[data-slot="Top"]') === 1, "and putting it back");
+  is(!p.errors.length, "no script errors", p.errors); await p.close();
+  const d = await ask(1440); is(await d.run(() => new Set([...document.querySelectorAll(".aw-card")].map(c => Math.round(c.getBoundingClientRect().top))).size) === 1, "one row on a computer"); await d.close();
 });
 
 /* ---------- done ---------- */

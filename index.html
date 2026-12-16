@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=66">
+<link rel="stylesheet" href="styles.css?v=67">
 </head>
 <body>
 <header class="masthead">
@@ -311,8 +311,8 @@
       <div class="seg" id="awTabs" role="group" aria-label="Activewear sections"><button data-aw="wear">What to wear</button><button data-aw="gear">Gear</button><button data-aw="kits">Saved kits</button></div></div>
     <div class="aw-pane" data-pane="wear" hidden>
       <form class="aw-ask" id="awAsk" autocomplete="off"><input id="awText" aria-label="What are you doing?" placeholder="8 mile run tomorrow at 6:30am" enterkeyhint="go"><button class="btn primary">Suggest<span class="aw-long"> a kit</span></button></form>
-      <div class="aw-layout">
-        <details class="aw-plan" id="awPlan"><summary>Adjust the plan</summary>
+      <div id="awSum" aria-live="polite"></div>
+      <div class="aw-plan" id="awPlan" hidden>
           <form class="aw-form" id="awForm" autocomplete="off">
             <div class="aw-row"><span class="cond-lab">Activity</span><div class="seg small aw-wrap" id="awActivity" role="group" aria-label="Activity"></div></div>
             <div class="aw-row" id="awEffortRow"><span class="cond-lab">Effort</span><div class="seg small" id="awEffort" role="group" aria-label="Effort"></div></div>
@@ -321,9 +321,8 @@
             <div class="aw-row"><label class="cond-lab" for="awTime">Start</label><input class="aw-in" id="awTime" type="time"></div>
             <div class="aw-row" id="awWhereRow"><label class="cond-lab" for="awLoc">Where</label><input class="aw-in" id="awLoc" placeholder="City, ST"></div>
             <div class="aw-row" id="awRunsRow"><span class="cond-lab">I tend to feel</span><div class="seg small" id="awRuns" role="group" aria-label="I tend to feel cold, average or hot"></div></div>
-          </form></details>
-        <div id="awResult" aria-live="polite"></div>
-      </div>
+          </form></div>
+      <div id="awResult"></div>
     </div>
     <div class="aw-pane" data-pane="gear" hidden>
       <div class="toolbar">
@@ -354,8 +353,8 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=66"></script>
-<script src="active.js?v=66"></script>
-<script src="app.js?v=66"></script>
+<script src="care.js?v=67"></script>
+<script src="active.js?v=67"></script>
+<script src="app.js?v=67"></script>
 </body>
 </html>

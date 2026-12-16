@@ -554,7 +554,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "66";
+const VERSION = "67";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -2029,25 +2029,41 @@ function renderWorkoutPlan() {
   $("#awSizeRow").hidden = p.activity === "gym"; $("#awEffortRow").hidden = !usesMiles(p.activity);
   $("#awWhereRow").hidden = p.activity === "gym"; $("#awRunsRow").hidden = p.activity === "gym";
 }
+// One line of weather for the summary. Saved kits and the AI prompt use the fuller weatherLine().
+function weatherBits(c) {
+  const bits = [], mid = (c.temp0 + c.temp1) / 2;
+  if (Math.abs(c.feels - mid) >= 3) bits.push(`Feels like ${deg(c.feels)}`);
+  bits.push(c.snow ? "Snow likely" : c.wet ? `Rain likely (${Math.round(c.chance)}%)` : c.chance >= 20 ? `${Math.round(c.chance)}% chance of rain` : "Dry");
+  if (c.wind >= 10) bits.push(`Wind ${Math.round(c.wind)} mph`);
+  if (c.dark >= 10) bits.push(c.dark >= c.minutes - 1 ? "Dark the whole time" : `Dark ${c.darkFirst ? "first" : "last"} ${c.dark} min`);
+  return bits.join(" · ");
+}
+// Things you carry or strap on, shown in a compact row under the clothes. Everything else gets a photo card.
+const ACCESSORY = new Set(["Watch", "Carry", "Water", "Heart rate", "Bag", "Light", "Lights", "Skis"]);
+const shortGear = i => i.short || i.name.replace(/\s*\([^)]*\)/g, "");
 function renderWear() {
   renderWorkoutPlan();
-  const r = aw.result;
-  if (!r) { $("#awResult").innerHTML = `<p class="empty">${esc(aw.status)}</p>`; return; }
-  const shown = r.slots.filter(s => awItem(s) || (!s.optional && aw.picks[s.slot] !== "none"));
-  const off = r.slots.filter(s => !shown.includes(s) && (s.item || aw.picks[s.slot] === "none"));
-  const missing = shown.filter(s => !awItem(s)).length, has = shown.length - missing;
-  $("#awResult").innerHTML = `<div class="aw-head"><div><h2>${esc(planLine())}</h2><p>${esc(weatherLine(r.conditions))}</p>
-      ${r.conditions ? `<p class="aw-dress">Dress as if it's <b>${deg(r.dress)}</b>${aw.plan.activity === "run" ? ", since you'll warm up as you run" : ""}.</p>` : ""}</div>
-      <div class="aw-acts"><button class="btn" id="awPrompt" ${has ? "" : "disabled"} title="Copy a prompt for an image model to show this kit on you">Copy AI prompt</button>
-      <button class="btn primary" id="awSave" ${has ? "" : "disabled"}>Save kit</button></div></div>
-    <div class="aw-kit">${shown.map(s => {
-      const i = awItem(s);
-      return i ? `<button class="aw-card" data-slot="${esc(s.slot)}"><span class="s-lab">${esc(s.slot)}${s.optional ? " · optional" : ""}</span><span class="aw-img">${gearThumb(i)}</span>
-          <span class="aw-nm">${esc(gearName(i))}</span><span class="aw-why">${i.color ? awSw(i) + esc(i.color) : ""}</span>${s.why ? `<span class="aw-why">${esc(s.why)}</span>` : ""}</button>`
-        : `<button class="aw-card none" data-slot="${esc(s.slot)}"><span class="s-lab">${esc(s.slot)}</span><span class="aw-img"><span class="aw-want">${esc(ACT.label(s.types[0]))}</span></span><span class="aw-why">${esc(s.why || "")}</span><span class="aw-why">Not in your gear yet</span></button>`;
-    }).join("")}</div>
-    ${off.length ? `<p class="aw-off">Left off: ${off.map(s => `<button data-restore="${esc(s.slot)}">${esc(s.slot)}</button>`).join(" ")}</p>` : ""}
-    ${missing ? `<p class="aw-note">${has ? "Dashed cards are what the weather calls for, but nothing in your gear fits them yet." : "This is what the weather calls for. Pieces will fill in once your gear is added."}</p>` : `<p class="aw-note">Tap a piece to swap it or leave it off.</p>`}`;
+  const r = aw.result, c = r?.conditions;
+  const adjust = `<button class="btn aw-adjust" id="awAdjust" aria-controls="awPlan" aria-expanded="${!$("#awPlan").hidden}">Adjust</button>`;
+  const span = c && (Math.abs(c.temp0 - c.temp1) < 1.5 ? `${deg(c.temp0)}F` : `${deg(c.temp0)} → ${deg(c.temp1)}F`);
+  $("#awSum").innerHTML = `<div class="aw-head"><h2>${esc(planLine())}</h2>${adjust}
+      ${!r ? `<p>${esc(aw.status)}</p>` : c ? `<p><b>${span}</b> <span>${esc(weatherBits(c))}</span></p><p>Dress for ${deg(r.dress)}${aw.plan.activity === "run" ? " once you're warmed up" : ""}.</p>` : `<p>Indoors, so weather doesn't matter.</p>`}</div>`;
+  if (!r) { $("#awResult").innerHTML = ""; return; }
+  const shown = r.slots.filter(s => awItem(s)), missing = r.slots.filter(s => !awItem(s) && !s.optional && aw.picks[s.slot] !== "none");
+  const off = r.slots.filter(s => !awItem(s) && (s.item || aw.picks[s.slot] === "none"));
+  const core = shown.filter(s => !ACCESSORY.has(s.slot)), extra = shown.filter(s => ACCESSORY.has(s.slot));
+  const row = (label, html) => `<div class="aw-line"><b>${label}</b><div>${html}</div></div>`;
+  $("#awResult").innerHTML = `${core.length ? `<div class="aw-kit" style="--n:${core.length > 7 ? Math.ceil(core.length / 2) : core.length}">${core.map(s => {
+      const i = awItem(s), color = (i.color || "").split(" / ")[0];
+      return `<button class="aw-card" data-slot="${esc(s.slot)}" aria-label="${esc(`${s.slot}: ${gearName(i)}${i.color ? `, ${i.color}` : ""}. Swap`)}"><span class="aw-img">${gearThumb(i)}</span>
+        <span class="aw-nm">${esc(shortGear(i))}</span><span class="aw-why">${esc([color, s.optional && "optional"].filter(Boolean).join(" · "))}</span></button>`;
+    }).join("")}</div>` : `<p class="empty">Nothing in your gear fits this workout yet.</p>`}
+    ${extra.length ? row("Also bring", extra.map(s => `<button class="aw-pill" data-slot="${esc(s.slot)}"><span class="aw-mini">${gearThumb(awItem(s))}</span>${esc(shortGear(awItem(s)))}</button>`).join("")) : ""}
+    ${missing.length ? row("Missing gear", missing.map(s => `<button class="aw-miss" data-slot="${esc(s.slot)}" title="${esc(s.why || "")}">${esc(ACT.label(s.types[0]))}</button>`).join("")) : ""}
+    ${off.length ? row("Left off", off.map(s => `<button class="aw-miss" data-restore="${esc(s.slot)}" aria-label="Put back: ${esc(s.slot)}">${esc(s.slot)} +</button>`).join("")) : ""}
+    ${shown.length ? `<div class="aw-acts"><button class="btn primary" id="awSave">Save kit</button>
+      <button class="btn" id="awPrompt" title="Copy a prompt for an image model to show this kit on you">Copy AI prompt</button></div>
+    <p class="aw-note">Tap any piece to swap it, leave it off or see why it's here.</p>` : ""}`;
 }
 function openSwap(slot) {
   const s = aw.result?.slots.find(x => x.slot === slot); if (!s) return;
@@ -2055,7 +2071,7 @@ function openSwap(slot) {
   const best = ACT.options(s, GEAR, aw.result.conditions, aw.plan), rest = GEAR.filter(i => cats.has(ACT.category(i.type)) && !best.includes(i));
   const card = i => gearCard(i, "swap", cur && cur.id === i.id ? "sel" : "");
   const d = $("#itemDialog");
-  d.innerHTML = `<button class="close-x" aria-label="Close">×</button><div class="aw-swap" data-swap-slot="${esc(slot)}"><h2>${esc(slot)}</h2>
+  d.innerHTML = `<button class="close-x" aria-label="Close">×</button><div class="aw-swap" data-swap-slot="${esc(slot)}"><h2>${esc(slot)}</h2>${s.why ? `<p class="aw-reason">${esc(s.why)}</p>` : ""}
     ${best.length ? `<div class="picker-grid">${best.map(card).join("")}</div>` : `<p class="picker-hint">Nothing in your gear fits this yet. Looking for: ${esc(s.types.map(ACT.label).join(", ").toLowerCase())}.</p>`}
     ${rest.length ? `<h3 class="sub-title">Other ${esc([...cats].join(" and ").toLowerCase())}</h3><div class="picker-grid">${rest.map(card).join("")}</div>` : ""}
     <div class="sheet-actions"><button class="btn" data-swap="none">Leave it off</button></div></div>`;
@@ -2126,9 +2142,10 @@ async function copyKitPrompt(k) {
   try { await navigator.clipboard.writeText(t); toast("Prompt copied"); } catch (e) { prompt("Copy this prompt:", t); }
 }
 function renderActive() {
-  if (!awData) { $("#awStats").textContent = "Couldn't load your activewear. Refresh to try again."; $$(".aw-pane").forEach(p => p.hidden = true); return; }
+  if (!awData) { $("#awStats").hidden = false; $("#awStats").textContent = "Couldn't load your activewear. Refresh to try again."; $$(".aw-pane").forEach(p => p.hidden = true); return; }
   const own = GEAR.filter(i => !i.shared).length, sh = GEAR.length - own;
   $("#awStats").textContent = !own ? `${sh} pieces from your main inventory so far` : `${GEAR.length} pieces${sh ? ` · ${sh} from your main inventory` : ""}`;
+  $("#awStats").hidden = aw.tab !== "gear";
   $$("#awTabs button").forEach(b => b.classList.toggle("on", b.dataset.aw === aw.tab));
   $$(".aw-pane").forEach(p => p.hidden = p.dataset.pane !== aw.tab);
   if (aw.tab === "wear") { if (aw.result) renderWear(); else awRecommend(); }
@@ -2137,7 +2154,6 @@ function renderActive() {
 }
 function bindActive() {
   const set = patch => { Object.assign(aw.plan, patch); awRecommend(); };
-  if (window.innerWidth > 900) $("#awPlan").open = true;
   $("#awTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.aw !== aw.tab) { history.pushState(null, "", `#active${b.dataset.aw === "wear" ? "" : `?${b.dataset.aw}`}`); route(); } });
   $("#awAsk").addEventListener("submit", e => {
     e.preventDefault(); const q = $("#awText").value.trim(); if (!q) return;
@@ -2162,6 +2178,10 @@ function bindActive() {
   });
   $("#awLoc").addEventListener("change", e => { const q = e.target.value.trim(); if (q && q !== aw.loc.q) { aw.loc = {q}; awRecommend(); } });
   $("#awForm").addEventListener("submit", e => { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); });
+  $("#awSum").addEventListener("click", e => {
+    const b = e.target.closest("#awAdjust"); if (!b) return;
+    const p = $("#awPlan"); p.hidden = !p.hidden; b.setAttribute("aria-expanded", !p.hidden);
+  });
   $("#awResult").addEventListener("click", e => {
     if (e.target.closest("#awSave")) return saveKit();
     if (e.target.closest("#awPrompt")) return copyKitPrompt(currentKit());

@@ -36,7 +36,7 @@ const category = t => TYPES[t] ? TYPES[t][1] : "Equipment";
 /* ---------- validation ---------- */
 const COLORS = ["brown","tan","white","black","navy","gray","charcoal","olive","green","burgundy","salmon","coral","gold","lightblue","blue","silver","red","orange","yellow","pink","purple","multi"];
 const REQ = {id: "string", type: "string", brand: "string", name: "string", color: "string", colorFamily: "string", size: "string", activities: "array"};
-const OPT = {qty: "number", use: "array", temp: "array", rain: "true", reflective: "true", favorite: "true", fabric: "string", note: "string", source: "string", hex: "string", added: "string", removed: "true"};
+const OPT = {short: "string", qty: "number", use: "array", temp: "array", rain: "true", reflective: "true", favorite: "true", fabric: "string", note: "string", source: "string", hex: "string", added: "string", removed: "true"};
 const typeOf = v => v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
 const isTemp = t => Array.isArray(t) && t.length === 2 && t.every(Number.isFinite) && t[0] < t[1];
 // opts: {mainById, photoExists(path)}
@@ -68,7 +68,7 @@ function validate(d, {mainById = {}, photoExists = () => true} = {}) {
     const w = `shared ${s && s.id}`;
     if (typeOf(s) !== "object") return err(`${w}: not an object`);
     if (!mainById[s.id]) err(`${w}: no item with that id in wardrobe.json`);
-    for (const k of Object.keys(s)) if (!["id", "type", "activities", "temp", "use", "favorite"].includes(k)) err(`${w}: "${k}" isn't allowed here; edit the piece in wardrobe.json`);
+    for (const k of Object.keys(s)) if (!["id", "type", "short", "activities", "temp", "use", "favorite"].includes(k)) err(`${w}: "${k}" isn't allowed here; edit the piece in wardrobe.json`);
     if (!Array.isArray(s.activities)) err(`${w}: activities must be an array`);
     common(s, w);
   });

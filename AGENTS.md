@@ -240,7 +240,7 @@ Required: `id, type, brand, name, color, colorFamily, size, activities, photo`. 
 | `activities` | One or more of `run, gym` (Orangetheory too)`, bike, kickball, ski`. A piece is only suggested for the activities listed |
 | `colorFamily` | The closet's list plus `red, orange, yellow, pink, purple, multi` |
 
-Optional: `qty` (whole number above 1, for interchangeable duplicates kept as one entry) · `use` (shoes only: any of `easy, long, speed, race`) · `temp` (`[low, high]`, the feels-like °F range the owner likes it in; only from him) · `rain`, `reflective`, `favorite` (`true` or absent) · `fabric`, `note`, `source`, `hex`, `added`, `removed`.
+Optional: `short` (2–3 word name for the What to wear cards, e.g. "Thermal mock neck"; also allowed in `shared`; add one whenever `name` is long) · `qty` (whole number above 1, for interchangeable duplicates kept as one entry) · `use` (shoes only: any of `easy, long, speed, race`) · `temp` (`[low, high]`, the feels-like °F range the owner likes it in; only from him) · `rain`, `reflective`, `favorite` (`true` or absent) · `fabric`, `note`, `source`, `hex`, `added`, `removed`.
 
 - **Pieces used both ways** keep their one entry in `wardrobe.json`. Add `{ "id": "149", "type": "cap", "activities": ["run", "gym"] }` to `shared`. Edit their details in `wardrobe.json` only.
 - **Removing:** `"removed": true`, as in the closet.
