@@ -151,7 +151,7 @@ The warmth scale is additive: an outfit's warmth is the sum of its pieces, compa
 Every item with a photo gets a `hex`: its main color estimated from the photo. The closet's color sort runs on it (perceived lightness, dark → light or the reverse), and the item details show it. Black, charcoal and navy items are held in fixed bands so they always sort black → charcoal → navy, whatever their photos say.
 
 - After adding or replacing a photo: `python3 scripts/photo_hex.py <id> --write` (or `--all --write` for every item missing one).
-- If the estimate is clearly off from the real garment, or breaks one of the owner's sort rules, set `hex` by hand (lowercase `#rrggbb`). Owner's rules so far: footwear runs espresso → brandy → mid-brown → terracotta; sweaters run black → dark brown → UNC quarter-zip → brown sweatshirt → oatmeal.
+- If the estimate is clearly off from the real garment, or breaks one of the owner's sort rules, set `hex` by hand (lowercase `#rrggbb`). Owner's rules so far: footwear runs espresso → brandy → mid-brown → terracotta; sweaters run black → dark brown → UNC quarter-zip → brown sweatshirt → oatmeal; hats run Panthers → Superlite → Dodgers → UNC.
 
 ### Choosing formality and seasons
 
