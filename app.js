@@ -8,13 +8,13 @@ const GROUPS = ["Footwear","Shirts","Pants","Shorts","Sweaters","Outerwear","Tai
 const SWATCH = {brown:"#7a5234",tan:"#c9a77c",white:"#fbfbfa",black:"#1b1b1b",navy:"#1f2b45",gray:"#a3a29e",charcoal:"#45474a",
   olive:"#6b6b3e",green:"#3e5a43",burgundy:"#6e1f2c",salmon:"#e59a83",coral:"#e2725b",gold:"#c58c2e",lightblue:"#a9c4e0",blue:"#4d7ab3",silver:"#c4c4c4"};
 const SLOTS = [
-  {key:"hat",    label:"Hats",            accept:["extra"], storage:"extra", sub:"Hats"},
-  {key:"outer",  label:"Outerwear",       accept:["outer"]},
-  {key:"jacket", label:"Jacket / Suit",   accept:["jacket","suit"]},
-  {key:"mid",    label:"Sweater / Hoodie",accept:["mid"]},
+  {key:"hat",    label:"Hats",            add:"Hat", tile:"Hat",            accept:["extra"], storage:"extra", sub:"Hats"},
+  {key:"outer",  label:"Outerwear",       tile:"Outer", accept:["outer"]},
+  {key:"jacket", label:"Jacket / Suit",   tile:"Jacket", accept:["jacket","suit"]},
+  {key:"mid",    label:"Sweater / Hoodie",add:"Sweater", tile:"Sweater", accept:["mid"]},
   {key:"top",    label:"Shirt",           accept:["top"]},
   {key:"tie",    label:"Tie",             accept:["tie"]},
-  {key:"bottom", label:"Pants / Shorts",  accept:["bottom"]},
+  {key:"bottom", label:"Pants / Shorts",  tile:"Pants", accept:["bottom"]},
   {key:"belt",   label:"Belt",            accept:["belt"]},
   {key:"shoes",  label:"Shoes",           accept:["shoes"]},
   {key:"socks",  label:"Socks",           accept:["socks"]},
@@ -441,7 +441,8 @@ function setSheet(el, cls, open) {
 }
 const sheet = open => setSheet($(".picker"), "sheet-open", open);
 
-const CORE = ["top", "bottom", "shoes"];
+const CORE = ["top", "bottom", "shoes"], LAYERS = ["hat", "outer", "jacket", "mid"], FINISH = ["tie", "belt", "socks", "watch", "extra"];
+const BODY_ORDER = [...LAYERS, ...CORE, ...FINISH];   // Build and Saved outfits both read in this order
 const coreDone = (b = state.build) => { const I = itemsOf(b); return !!(I.top && (I.bottom || isSuit(b.items)) && I.shoes); };
 const renderSavedCount = () => $$("[data-saved-n]").forEach(x => x.textContent = outfits.length || "");
 function renderBuilder() {
@@ -460,22 +461,25 @@ function renderBuilder() {
   renderWx();
   $("#saveOutfit").textContent = b.editingId ? "Update outfit" : "Save outfit";
 
-  // Shirt, pants and shoes are always shown as big tiles. Anything else you've added sits below them,
-  // and empty optional slots are small "+" buttons.
+  // The board reads top down in three bands: hat and layers, then shirt/pants/shoes (always big tiles), then finishing
+  // touches. Added pieces are photo tiles; empty optional slots are small "+" buttons in the band where they'll land.
   const isFilled = s => slotItems(s, b.items).length > 0;
   const tile = s => {
-    if (s.key === "bottom" && isSuit()) return `<div class="slot filled locked"><div class="s-lab">${s.label}</div><div class="s-img">${img(BY_ID[b.items.jacket])}</div><div class="s-nm">Suit trousers</div></div>`;
+    if (s.key === "bottom" && isSuit()) return `<div class="slot filled locked"><div class="s-lab">${s.tile}</div><div class="s-img">${img(BY_ID[b.items.jacket])}</div><div class="s-nm">Suit trousers</div></div>`;
     const list = slotItems(s, b.items), filled = list.length > 0;
     const pic = filled ? (list.length > 1 ? `<span class="s-multi">${list.map(i => `<span>${img(i)}</span>`).join("")}</span>` : img(list[0])) : `<span class="s-plus">+</span>`;
     const kept = filled && b.auto && !b.auto.includes(s.storage || s.key), nm = list.map(shortName).join(" + ");
+    const lab = filled && list[0].group === "Shorts" ? "Shorts" : filled && list[0].slot === "suit" ? "Suit" : s.tile || s.label;
     return `<div class="slot ${filled ? "filled" : ""} ${kept ? "kept" : ""} ${state.active === s.key ? "active" : ""}" data-slot="${s.key}">
-      <button class="s-main" aria-label="${esc(filled ? `${s.label}: ${nm}. Change` : `Add ${s.label.toLowerCase()}`)}"><span class="s-lab">${s.label}</span><span class="s-img">${pic}</span><span class="s-nm">${esc(nm)}</span></button>
+      <button class="s-main" aria-label="${esc(filled ? `${s.label}: ${nm}. Change` : `Add ${s.label.toLowerCase()}`)}"><span class="s-lab">${lab}</span><span class="s-img">${pic}</span><span class="s-nm">${esc(nm)}</span></button>
       ${filled ? `<button class="rm" data-rm="${s.key}" aria-label="Remove ${esc(nm)}">×</button>` : ""}</div>`;
   };
-  const rest = SLOTS.filter(s => !CORE.includes(s.key)), added = rest.filter(isFilled), open = rest.filter(s => !isFilled(s));
-  $("#slots").innerHTML = `<div class="slots core">${CORE.map(k => tile(SLOTS.find(s => s.key === k))).join("")}</div>
-    ${added.length ? `<div class="slots more">${added.map(tile).join("")}</div>` : ""}
-    <div class="slot-adds" role="group" aria-label="Add more">${open.map(s => `<button class="chip ${state.active === s.key ? "on" : ""}" data-slot="${s.key}">+ ${s.label}</button>`).join("")}</div>`;
+  const band = (name, keys) => {
+    const L = keys.map(k => SLOTS.find(s => s.key === k)), added = L.filter(isFilled), open = L.filter(s => !isFilled(s));
+    return `<div class="band">${added.length ? `<div class="slots more">${added.map(tile).join("")}</div>` : ""}
+      ${open.length ? `<div class="slot-adds" role="group" aria-label="Add ${name}">${open.map(s => `<button class="chip ${state.active === s.key ? "on" : ""}" data-slot="${s.key}">+ ${s.add || s.label}</button>`).join("")}</div>` : ""}</div>`;
+  };
+  $("#slots").innerHTML = `${band("layers", LAYERS)}<div class="slots core">${CORE.map(k => tile(SLOTS.find(s => s.key === k))).join("")}</div>${band("finishing touches", FINISH)}`;
 
   // One main button at a time: suggest, then complete, then save.
   const any = Object.keys(b.items).length > 0, done = coreDone(b);
@@ -560,7 +564,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "68";
+const VERSION = "69";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1086,11 +1090,12 @@ function renderOutfits() {
     return `<button class="chip ${state.outfitOcc === o ? "on" : ""}" data-occ="${o}">${o[0].toUpperCase() + o.slice(1)}<span class="n">${n}</span></button>`;
   }).join("");
   const list = outfits.filter(o => state.outfitOcc === "all" || o.occ === state.outfitOcc);
-  const order = ["outer","jacket","mid","top","tie","bottom","shoes","belt","watch","extra","socks"];
+  // Which six photos to show when there are more: the essentials and layers first. They still appear in body order.
+  const worth = ["top", "bottom", "shoes", "jacket", "outer", "mid", "hat", "tie", "belt", "watch", "socks", "extra"];
   $("#outfitGrid").innerHTML = list.length ? list.map(o => {
-    const I = itemsOf(o);
-    const pieces = order.flatMap(k => [I[k]].flat()).filter(Boolean);
-    const pics = pieces.filter(p => p.photo).slice(0, 6);
+    const rows = BODY_ORDER.flatMap(k => slotItems(SLOTS.find(s => s.key === k), o.items).map(p => ({k, p}))), pieces = rows.map(r => r.p);
+    const shown = new Set(rows.filter(r => r.p.photo).sort((a, b) => worth.indexOf(a.k) - worth.indexOf(b.k)).slice(0, 6));
+    const pics = rows.filter(r => shown.has(r)).map(r => r.p);
     while (pics.length < 3 || (pics.length > 3 && pics.length < 6)) pics.push(null);
     return `<article class="ocard" data-oid="${esc(o.id)}">
       <div class="collage">${pics.map(p => `<div>${p ? img(p) : ""}</div>`).join("")}</div>

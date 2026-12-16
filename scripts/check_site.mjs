@@ -323,7 +323,7 @@ await check("Phone navigation and closet categories", async () => {
 await check("Build moves from suggest to complete to save", async () => {
   const p = await open("#build", {width: 390}), vis = s => p.run(s => !!document.querySelector(s)?.getClientRects().length, s);
   const main = () => p.run(() => [...document.querySelectorAll(".board-actions .primary")].filter(b => b.getClientRects().length).map(b => b.innerText).join());
-  is(await p.count("#slots .core .slot") === 3 && await p.text("#slots .slot-adds .chip") === "+ Hats", "three main tiles, with Hats first among the extras");
+  is(await p.count("#slots .core .slot") === 3 && await p.text("#slots .slot-adds .chip") === "+ Hat", "three main tiles, with Hat first");
   is(await main() === "Suggest an outfit", "empty: suggest", await main()); is(!await vis("#copyMockup"), "no AI prompt button yet");
   is(await p.run(() => document.querySelector(".picker").inert), "the closed picker can't be reached by keyboard");
   await p.click('#slots [data-slot="bottom"] .s-main'); is(await p.run(() => !document.querySelector(".picker").inert && document.querySelector(".picker").contains(document.activeElement)), "opening it moves focus in");
@@ -473,6 +473,21 @@ await check("Sync keeps two devices the same without losing anything", async () 
   const n = await count(); await phone.run(() => { window.confirm = () => true; }); await phone.click("#syncStop"); is(await phone.run(() => localStorage.getItem("wardrobe.sync.v1") === null) && await count() === n, "turning sync off removes the key and keeps the saves");
   is(!phone.errors.length && !mac.errors.length, "no script errors", [...phone.errors, ...mac.errors]);
   await phone.close(); await mac.close();
+});
+
+await check("Outfits read top down", async () => {
+  const order = "hat,outer,jacket,mid,top,bottom,shoes,tie,belt,socks,watch,extra";
+  const p = await open("#build", {width: 390}), slots = () => p.run(() => [...document.querySelectorAll("#slots [data-slot]")].map(e => e.dataset.slot).join());
+  is(await slots() === order, "an empty outfit runs from hat to finishing touches", await slots());
+  await p.go("#build?n=Layers&i=extra.147,outer.057,jacket.072,mid.074,top.028,tie.081,bottom.048,shoes.005,belt.009,socks.140,watch.094");
+  is(await slots() === order && await p.count("#slots .slot.filled") === 11, "so does a full one", await slots());
+  const hit = await p.run(() => [...document.querySelectorAll("#slots .slot.filled")].filter(s => { const x = s.querySelector(".rm"); if (!x) return false; const r = document.createRange(); r.selectNodeContents(s.querySelector(".s-lab")); const a = r.getBoundingClientRect(), b = x.getBoundingClientRect(); return a.right > b.left && a.bottom > b.top && a.top < b.bottom; }).map(s => s.dataset.slot));
+  is(!hit.length, "labels clear the remove button", hit);
+  await p.click("#saveOutfit"); await p.go("#outfits");
+  const pics = await p.run(() => [...document.querySelectorAll("#outfitGrid .ocard:first-child .collage img")].map(i => i.getAttribute("src").match(/\/(\w+)\./)[1]).join());
+  is(pics === "057,072,074,028,048,005", "a saved outfit shows its six main pieces in the same order", pics);
+  is(/^Carolina blue UNC cap/.test(await p.text("#outfitGrid .ocard:first-child .list")), "and lists them from the hat down", await p.text("#outfitGrid .ocard:first-child .list"));
+  is(!p.errors.length, "no script errors", p.errors); await p.close();
 });
 
 /* ---------- done ---------- */
