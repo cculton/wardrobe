@@ -162,15 +162,23 @@ function subgroups(list) {
   return [...map.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
 }
 const vBadge = i => state.sort === "versatile" && !unscored(i) ? `${versatility().score[i.id].toLocaleString()} outfits` : "";
+// Search: every word has to match, in any order. An id ("048" or "#48") matches only that piece.
+function matchesSearch(i, text) {
+  return text.trim().toLowerCase().split(/\s+/).filter(Boolean).every(w => {
+    if (w[0] === "#" && w.length > 1) return i.id === w.slice(1).padStart(3, "0");
+    const hay = [i.brand, i.name, i.color, i.sub, i.group].join(" ").toLowerCase();
+    return i.id === w || hay.includes(w) || (w.length > 3 && w.endsWith("s") && hay.includes(w.slice(0, -1)));   // "chinos" finds "chino"
+  });
+}
 function renderCloset() {
   const counts = {casual:0, work:0, dressy:0};
-  live().forEach(i => i.formality.forEach(f => counts[f]++));
+  const worn = inCloset().filter(i => !isCare(i));
+  worn.forEach(i => i.formality.forEach(f => counts[f]++));
   const care = inCloset().filter(isCare).length;
-  $("#stats").textContent = `${live().length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy${care ? ` · ${care} care item${care > 1 ? "s" : ""}` : ""}`;
+  $("#stats").textContent = `${worn.length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy${care ? ` · ${care} care item${care > 1 ? "s" : ""}` : ""}`;
 
-  const q = state.q.trim().toLowerCase();
   const match = i => (state.use === "all" || (i.formality || []).includes(state.use)) &&
-    (!q || [i.brand, i.name, i.color, i.sub, i.group].join(" ").toLowerCase().includes(q));
+    matchesSearch(i, state.q);
   const pool = inCloset().filter(match);
 
   const chips = ["All", ...GROUPS];
@@ -203,7 +211,7 @@ function openItem(id) {
     <div class="sheet-info">
       <div><div class="meta" style="padding:0"><div class="brand">${esc(it.group)} · ${esc(it.sub)}</div></div>
       <h2>${esc(title(it))}</h2></div>
-      <dl class="kv">${it.color ? `<dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>` : ""}
+      <dl class="kv"><dt>Id</dt><dd><code>#${esc(it.id)}</code></dd>${it.color ? `<dt>Color</dt><dd>${sw(it)}${esc(it.color)}</dd>` : ""}
         ${it.hex ? `<dt>Hex</dt><dd><span class="hex-chip" style="background:${esc(it.hex)}"></span><code>${esc(it.hex)}</code> <span class="muted">est. from photo</span></dd>` : ""}
         ${it.size ? `<dt>Size</dt><dd>${esc(it.size)}</dd>` : ""}
         ${it.fabric ? `<dt>Fabric</dt><dd>${esc(it.fabric)}</dd>` : ""}
@@ -213,7 +221,7 @@ function openItem(id) {
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
       ${careBlock(it)}
       ${!it.photo ? `<div class="note">No reference photo found yet.</div>` : ""}
-      ${isCare(it) ? "" : `<div class="sheet-actions"><button class="btn primary" data-build="${it.id}">Build with this</button></div>`}
+      ${isCare(it) || it.activeOnly ? "" : `<div class="sheet-actions"><button class="btn primary" data-build="${it.id}">Build with this</button></div>`}
     </div>
   </div>`;
   d.showModal();
@@ -456,7 +464,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "61";
+const VERSION = "62";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -481,7 +489,7 @@ function comfort(T, occ = "casual") {
 }
 function warmthOf(b) { return Object.values(itemsOf(b)).flat().filter(Boolean).reduce((a, i) => a + (i.warmth || 0), 0); }
 function tempBand(T) { return T <= 32 ? "Freezing" : T <= 45 ? "Cold" : T <= 58 ? "Chilly" : T <= 70 ? "Mild" : T <= 82 ? "Warm" : "Hot"; }
-function hasCore(I) { const suit = I.jacket?.slot === "suit"; return !!((I.top || suit) && (I.bottom || suit)); }
+function hasCore(I) { const suit = I.jacket?.slot === "suit"; return !!(I.top && (I.bottom || suit)); }
 function renderWarmth() {
   const b = state.build, I = itemsOf(b);
   if (!hasCore(I)) { $("#warmth").innerHTML = ""; return; }
@@ -605,7 +613,7 @@ function checks(b = state.build) {
       (W - c.hi > 2.5 ? warn : tip)(`Too warm for ${T}°F: ${fix}.`);
     } else if (!out.some(([l]) => l !== "good")) good(`Right weight for ${T}°F.`);
   }
-  const core = (top || suit) && (bottom || suit) && shoes;
+  const core = top && (bottom || suit) && shoes;
   if (!core) out.push(["tip", `Add ${[!top && "a shirt", !(bottom || suit) && "pants", !shoes && "shoes"].filter(Boolean).join(", ")} for a full check.`]);
   else if (!out.some(([l]) => l === "warn" || l === "tip")) good("Clean. Nothing clashing.");
   return out;
@@ -948,9 +956,10 @@ function toQuery(o) {
 function loadFromQuery(p) {
   const items = {};
   (p.get("i") || "").split(",").filter(Boolean).forEach(pair => {
-    const [k, v] = pair.split(".");
-    if (!SLOTS.some(s => s.key === k) || !v) return;
-    items[k] = k === "extra" ? v.split("-").filter(id => BY_ID[id]) : (BY_ID[v] ? v : undefined);
+    const [k, v] = pair.split("."), slot = SLOTS.find(s => s.key === k);
+    if (!slot || !v) return;
+    const ok = id => BY_ID[id] && !BY_ID[id].activeOnly && slot.accept.includes(BY_ID[id].slot);   // no workout-only pieces or wrong slots
+    items[k] = k === "extra" ? v.split("-").filter(ok) : (ok(v) ? v : undefined);
     if (!items[k] || (Array.isArray(items[k]) && !items[k].length)) delete items[k];
   });
   let t = parseInt(p.get("t"), 10);
@@ -1734,8 +1743,7 @@ function renderBagPicker() {
   const groups = GROUPS.filter(g => pool.some(i => i.group === g));
   if (!groups.includes(bagGroup)) bagGroup = "All";
   $("#bagChips").innerHTML = ["All", ...groups].map(g => `<button class="chip${g === bagGroup ? " on" : ""}" data-g="${g}">${g}</button>`).join("");
-  const q = bagQ.trim().toLowerCase();
-  const list = sortItems(pool.filter(i => (bagGroup === "All" || i.group === bagGroup) && (!q || `${i.brand} ${i.name} ${i.color} ${i.sub} ${i.group}`.toLowerCase().includes(q))), "default");
+  const list = sortItems(pool.filter(i => (bagGroup === "All" || i.group === bagGroup) && matchesSearch(i, bagQ)), "default");
   const st = $("#bagGrid").scrollTop;
   $("#bagGrid").innerHTML = list.length ? list.map(i => cardHTML(i, pack.items[i.id] ? "sel" : "", pack.items[i.id] === "wear" ? "Wearing" : pack.items[i.id] ? "In bag" : "")).join("")
     : `<p class="picker-hint">No matches.</p>`;

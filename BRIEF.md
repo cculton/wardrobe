@@ -245,7 +245,7 @@ Run these instead of estimating. From the repo root, count active wearable piece
 ```bash
 node -e '
 const w=require("./data/wardrobe.json");
-const L=w.items.filter(i=>!i.removed&&i.group!=="Care");
+const L=w.items.filter(i=>!i.removed&&!i.activeOnly&&i.group!=="Care");
 const by=(k)=>L.reduce((a,i)=>([].concat(i[k]).forEach(v=>a[v]=(a[v]||0)+1),a),{});
 console.log("updated",w.updated,"active",L.length);
 console.log(by("group"));console.log(by("formality"));console.log(by("seasons"));console.log(by("colorFamily"));'

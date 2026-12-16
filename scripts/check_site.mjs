@@ -193,6 +193,46 @@ await check("A failed save never claims it worked", async () => {
   await ok.close();
 });
 
+await check("Closet search finds ids and words in any order", async () => {
+  const p = await open("#closet"), ids = () => p.run(() => [...document.querySelectorAll("#closetGrid .card")].map(c => c.dataset.id));
+  for (const q of ["048", "#048", "#48"]) { await p.type("#search", q); const got = await ids(); is(got.join() === "048", `"${q}" finds only #048`, got); }
+  for (const q of ["olive 770", "770 olive", "olive chinos"]) { await p.type("#search", q); const got = await ids(); is(got.includes("048"), `"${q}" finds #048`, got); }
+  await p.type("#search", "zzz"); is(await p.count("#closetGrid .card") === 0, "nonsense finds nothing");
+  await p.close();
+});
+
+await check("Closet counts real pieces only", async () => {
+  const p = await open("#closet");
+  const want = await p.run(async () => { const w = await (await fetch("data/wardrobe.json")).json(); return w.items.filter(i => !i.removed && !i.activeOnly && i.group !== "Care").length; });
+  is((await p.text("#stats")).startsWith(`${want} pieces`), `says ${want} pieces`, await p.text("#stats"));
+  await p.close();
+});
+
+await check("An outfit without a shirt isn't called clean", async () => {
+  const p = await open("#build?i=jacket.078,shoes.001"), t = await p.text("#checks");
+  is(/Add a shirt/.test(t) && !/Clean/.test(t), "a suit and shoes asks for a shirt", t);
+  await p.go("#build?i=jacket.078,top.028,shoes.001"); is(!/for a full check/.test(await p.text("#checks")), "with a shirt, nothing is missing");
+  await p.close();
+});
+
+await check("Workout-only pieces stay out of regular outfits", async () => {
+  const p = await open("#build?i=socks.118,top.028,shoes.028");
+  is(await p.count("#slots .slot.filled") === 1, "a link can't add running socks, or a shirt as shoes", await p.text("#slots"));
+  await p.go("#laundry"); await p.click('#laundryBody .lrow[data-id="118"]');
+  is(await p.count("#itemDialog [data-build]") === 0, "no Build button on running socks");
+  await p.close();
+});
+
+await check("Running shoes are ranked by what they're for", async () => {
+  const p = await open("#active");
+  const top = await p.run(() => { const c = window.WardrobeActive, shoe = (name, use) => ({id: name, name, type: "run-shoes", activities: ["run"], ...(use ? {use} : {})});
+    const items = [shoe("speed", ["speed"]), shoe("any"), shoe("easy", ["easy"])], best = (l, effort) => c.options({types: ["run-shoes"]}, l, null, {activity: "run", effort, miles: 5}).map(i => i.name).join();
+    return [best(items, "easy"), best(items, "workout")]; });
+  is(top[0] === "easy,any,speed", "easy run: easy shoe, then all-purpose, then speed shoe", top[0]);
+  is(top[1].startsWith("speed,any"), "workout: speed shoe first", top[1]);
+  await p.close();
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });

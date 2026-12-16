@@ -266,7 +266,7 @@ function options(want, items, c, plan) {
     if (isTemp(it.temp) && c) s += c.feels >= it.temp[0] && c.feels <= it.temp[1] ? 6 : -Math.min(25, Math.min(Math.abs(c.feels - it.temp[0]), Math.abs(c.feels - it.temp[1])) + 5);
     if (c && c.wet && it.rain) s += 5;
     if (c && c.dark >= 10 && it.reflective) s += 4;
-    if (plan.activity === "run" && category(it.type) === "Shoes" && it.use) s += it.use.includes(use) ? 8 : it.use.includes("race") && use !== "race" ? -8 : 0;
+    if (plan.activity === "run" && category(it.type) === "Shoes" && it.use) s += it.use.includes(use) ? 8 : it.use.includes("race") ? -8 : -4;   // right use, then no stated use, then wrong use
     return s;
   };
   return items.filter(i => want.types.includes(i.type) && i.activities.includes(plan.activity)).map(i => [score(i), i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
