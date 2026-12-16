@@ -44,8 +44,9 @@ Most requests will be "add this piece", "remove that piece" or "fix this item". 
 | `scripts/care_profile.mjs` | Prints the owner's laundry routine, or how a possible purchase fits it (`--candidate '<json>'`) |
 | `index.html`, `styles.css`, `app.js` | The site. `app.js` holds the style checks (`checks()`), the Surprise-me generator (`generate()`), the joke-outfit themes behind *Make it weird* (`WEIRD`, which breaks the style rules on purpose), the temperature model (`comfort()`), the Insights page (`versatility()` scores how many clean outfits each piece makes using `checks()` and `colorPenalty()`; `TARGET` holds the owner's casual/work/dressy split, 75/15/10) the Fit page (`renderFit()`) and the Pack page (Plan → Bag → Pack: `packPrompt()` builds the AI packing-list prompt, `importBag()` loads `#pack?...&bag=&wear=` links, and saved trips with their bags and checklists live in localStorage under `wardrobe.trips.v1`). The site is read-only: it never writes to the repo |
 | `scripts/validate.mjs` | Validator + formatter for both data files (Node 18+, no installs) |
+| `scripts/check_site.mjs` | Opens the site in headless Chrome and checks all eight pages and the main workflows (Node 22+ and Chrome, no installs) |
 | `scripts/add_photo.py` | Converts any image into `images/<id>.webp` with the site's standard framing: background trimmed, garment centered on a 720×720 white square (needs Pillow). `--all` re-frames every photo |
-| `.github/workflows/validate.yml` | Runs the validator on every push and PR |
+| `.github/workflows/validate.yml` | Runs the validator and the site check on every push and PR |
 
 ---
 
@@ -300,7 +301,8 @@ Only when asked. Then:
 - `GROUPS` and `SWATCH` in `app.js` must match `GROUPS` and `COLOR_FAMILIES` in `scripts/validate.mjs` (the validator checks this).
 - **Keep the site hidden from search engines.** Every HTML page keeps the `robots`/`googlebot`/`bingbot` noindex meta tags and `<meta name="referrer" content="no-referrer">`; external links use `rel="noopener noreferrer nofollow"`. Don't add a sitemap, analytics, social/Open Graph tags, or links to the site from public pages.
 - No build tools, frameworks or npm dependencies. Keep it plain files that GitHub Pages serves directly.
-- Test locally before pushing: `python3 -m http.server 8000`, open `http://localhost:8000`, check the closet, build an outfit, hit both Surprise buttons, and look for console errors.
+- **Run `node scripts/check_site.mjs` before pushing any site change; it must print `OK`.** When you add or fix a workflow, add a check for it there.
+- Also look at it yourself: `python3 -m http.server 8000`, open `http://localhost:8000`, check the closet, build an outfit, hit both Surprise buttons, and look for console errors.
 
 ## Before you push: checklist
 
@@ -309,4 +311,5 @@ Only when asked. Then:
 - [ ] New item ids are unique, new photos exist at `images/<id>.webp`
 - [ ] `"updated"` is today
 - [ ] `node scripts/validate.mjs` prints `OK`
+- [ ] For site changes, `node scripts/check_site.mjs` prints `OK`
 - [ ] Commit message says what changed, in plain words

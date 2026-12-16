@@ -227,6 +227,9 @@ try {
   if (g && JSON.stringify(JSON.parse(g[1])) !== JSON.stringify(GROUPS)) err("GROUPS in app.js and scripts/validate.mjs differ");
   const sw = app.match(/const SWATCH = \{([^}]*)\}/);
   if (sw) { const keys = [...sw[1].matchAll(/(\w+):"/g)].map(m => m[1]); if (keys.join() !== COLOR_FAMILIES.join()) err("SWATCH keys in app.js and COLOR_FAMILIES in scripts/validate.mjs differ"); }
+  // A second function with the same name silently replaces the first (this once blanked the Pack page).
+  const fns = [...app.matchAll(/^(?:async )?function ([\w$]+)/gm)].map(m => m[1]), dup = [...new Set(fns.filter((n, i) => fns.indexOf(n) !== i))];
+  if (dup.length) err(`app.js defines these functions twice: ${dup.join(", ")}`);
   const v = app.match(/const VERSION = "(\d+)"/)?.[1], html = readFileSync(join(ROOT, "index.html"), "utf8");
   const hv = [...html.matchAll(/\?v=(\d+)/g)].map(m => m[1]);
   if (!v || hv.length < 2 || hv.some(x => x !== v)) err(`VERSION in app.js (${v}) must match every ?v= in index.html (${hv.join(", ")})`);

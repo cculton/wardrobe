@@ -1,4 +1,4 @@
-name: Validate wardrobe data
+name: Validate wardrobe data and site
 on:
   push:
     branches: [main]
@@ -6,9 +6,11 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: node scripts/validate.mjs
+      - run: node scripts/check_site.mjs

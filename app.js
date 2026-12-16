@@ -450,7 +450,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "57";
+const VERSION = "58";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1472,7 +1472,7 @@ function pkSeg(id, key) {
   const n = PK_OPTS[key].length; $(`#${id}`).style.setProperty("--cols", n === 4 ? 2 : n);
   $(`#${id}`).innerHTML = PK_OPTS[key].map(([v, l]) => `<button type="button" data-v="${v}" class="${pack[key] === v ? "on" : ""}">${esc(l)}</button>`).join("");
 }
-function renderPlan() {
+function renderTripPlan() {
   $("#pkDest").value = pack.dest; $("#pkStart").value = pack.start; $("#pkEndDate").value = pack.end; $("#pkNotes").value = pack.notes;
   $("#pkStart").min = todayISO(); $("#pkEndDate").min = pack.start || todayISO();
   $("#pkActs").innerHTML = PK_ACTS.map(([v, l]) => `<button type="button" class="chip${pack.acts.includes(v) ? " on" : ""}" data-v="${v}" aria-pressed="${pack.acts.includes(v)}">${esc(l)}</button>`).join("");
@@ -1686,7 +1686,7 @@ function renderPack() {
   $$("#pkSteps button").forEach(b => b.classList.toggle("on", b.dataset.step === pkStep));
   $("#pkPlan").hidden = pkStep !== "plan"; $("#pkBagView").hidden = pkStep !== "bag"; $("#pkCheckView").hidden = pkStep !== "check";
   bagSheet(false);
-  if (pkStep === "plan") renderPlan();
+  if (pkStep === "plan") renderTripPlan();
   if (pkStep === "bag") renderBag();
   if (pkStep === "check") renderChecklist();
 }
@@ -1888,7 +1888,7 @@ function weatherLine(c) {
   if (c.dark >= 10) bits.push(c.dark >= c.minutes - 1 ? "dark the whole time" : `dark for the ${c.darkFirst ? "first" : "last"} ${c.dark} min`);
   return bits.join(" · ");
 }
-function renderPlan() {
+function renderWorkoutPlan() {
   const p = aw.plan, seg = (attr, opts, cur) => Object.entries(opts).map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${String(cur) === k ? "on" : ""}">${l}</button>`).join("");
   $("#awActivity").innerHTML = seg("act", {...ACT.ACTIVITIES, gym: "OTF / gym"}, p.activity);
   $("#awEffort").innerHTML = seg("effort", ACT.EFFORTS, p.effort);
@@ -1904,7 +1904,7 @@ function renderPlan() {
   $("#awWhereRow").hidden = p.activity === "gym"; $("#awRunsRow").hidden = p.activity === "gym";
 }
 function renderWear() {
-  renderPlan();
+  renderWorkoutPlan();
   const r = aw.result;
   if (!r) { $("#awResult").innerHTML = `<p class="empty">${esc(aw.status)}</p>`; return; }
   const shown = r.slots.filter(s => awItem(s) || (!s.optional && aw.picks[s.slot] !== "none"));
@@ -2005,7 +2005,7 @@ function bindActive() {
   $("#awTime").addEventListener("change", e => { if (e.target.value) set({time: e.target.value}); });
   $("#awSize").addEventListener("change", e => {
     const v = +e.target.value, miles = usesMiles(aw.plan.activity) && !aw.plan.minutes;
-    if (!(v > 0) || v > (miles ? 150 : 720)) { renderPlan(); return toast(miles ? "Enter a distance up to 150 miles" : "Enter up to 720 minutes"); }
+    if (!(v > 0) || v > (miles ? 150 : 720)) { renderWorkoutPlan(); return toast(miles ? "Enter a distance up to 150 miles" : "Enter up to 720 minutes"); }
     set(miles ? {miles: v} : {minutes: v});
   });
   $("#awLoc").addEventListener("change", e => { const q = e.target.value.trim(); if (q && q !== aw.loc.q) { aw.loc = {q}; awRecommend(); } });
