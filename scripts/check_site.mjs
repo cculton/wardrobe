@@ -233,6 +233,56 @@ await check("Running shoes are ranked by what they're for", async () => {
   await p.close();
 });
 
+await check("Backup moves everything to another device", async () => {
+  // Catch the download instead of saving a file.
+  const grab = `URL.createObjectURL = b => { window.__blob = b; return "#outfits"; };`;
+  const backup = async p => { await p.go("#outfits"); await p.click("#backupSave"); return p.run(() => window.__blob.text()); };
+  const restore = async (p, text, pick) => {
+    await p.go("#outfits");
+    await p.run(t => { const dt = new DataTransfer(); dt.items.add(new File([t], "b.json", {type: "application/json"})); const i = document.querySelector("#backupLoad"); i.files = dt.files; i.dispatchEvent(new Event("change", {bubbles: true})); }, text);
+    await sleep(200);
+    if (pick === undefined) return;
+    await p.click(`[data-restore-go="${pick}"]`); await sleep(500); await p.until(() => !!document.querySelector(".tabs a.on")); await sleep(250);
+  };
+  const saved = p => p.run(() => { const g = k => JSON.parse(localStorage.getItem(k) || "null"); return {outfits: g("wardrobe.outfits.v1") || [], trips: g("wardrobe.trips.v1") || [], kits: g("wardrobe.kits.v1") || [], care: g("wardrobe.careEdits.v1") || {}, units: localStorage.getItem("wardrobe.units.v1")}; });
+
+  const a = await open("#build?n=Office&o=work&s=fall&t=60&w=clear&i=top.028,bottom.048,shoes.002", {init: grab});
+  await a.click("#saveOutfit");
+  await a.go("#pack?n=LA&d=Los%20Angeles&bag=048,028&wear=002&x=Charger"); await a.click('#pkSteps [data-step="check"]'); await a.click("#ckList input");
+  await a.go("#laundry"); await a.click("#laundryBody .lrow"); await a.click("[data-care-edit]");
+  await a.run(() => { const f = document.querySelector("[data-care-form]"); f.elements.wash.value = "hand"; f.elements.note.value = "test"; f.requestSubmit(); }); await a.run(() => document.querySelector("#itemDialog").close());
+  await a.go("#active"); await a.until(() => !!document.querySelector("#awSave")); await a.click("#awSave");
+  await a.go("#fit"); await a.click('#unitToggle [data-unit="cm"]');
+  const file = await backup(a), from = await saved(a);
+
+  const b = await open("#outfits", {init: grab, width: 390});
+  await restore(b, file, "mine");
+  is(await b.text("#toast") === "Backup restored", "says it's restored", await b.text("#toast"));
+  let got = await saved(b);
+  is(got.outfits.some(o => o.name === "Office"), "outfits came over");
+  const trip = got.trips.find(t => t.name === "LA");
+  is(got.trips.length === 1 && trip?.items["002"] === "wear" && trip.extras[0]?.text === "Charger" && Object.keys(trip.packed).length === 1, "the trip came over with its bag, extras and ticks", got.trips);
+  is(got.kits.length === 1 && Object.keys(got.care).length === 1 && got.units === "cm", "kits, care edits and settings came over", got);
+  await restore(b, file); is(/already here/.test(await b.text("#toast")), "the same file again changes nothing", await b.text("#toast"));
+
+  // The same outfit edited on one device: the choice decides which version stays.
+  const newer = JSON.parse(file); newer.outfits.find(o => o.name === "Office").name = "Office v2";
+  await restore(b, JSON.stringify(newer), "mine"); got = await saved(b); is(got.outfits.some(o => o.name === "Office") && !got.outfits.some(o => o.name === "Office v2"), "keep this device's version");
+  await restore(b, JSON.stringify(newer), "file"); got = await saved(b); is(got.outfits.some(o => o.name === "Office v2") && got.outfits.length === from.outfits.length, "use the backup's version, without a duplicate");
+
+  // Old outfit-only exports still load; other files are refused; a failed write changes nothing.
+  await restore(b, JSON.stringify([{id: "old1", name: "Old export", occ: "casual", items: {top: "028"}}]), "mine"); is((await saved(b)).outfits.some(o => o.name === "Old export"), "an old outfits export loads");
+  await restore(b, '{"hello": 1}'); is(/isn't a wardrobe backup/.test(await b.text("#toast")), "other files are refused");
+  const before = JSON.stringify(await saved(b));
+  newer.outfits[0].name = "Half written"; newer.kits[0].name = "Half written";
+  await b.run(() => { const real = Storage.prototype.setItem; let n = 0; Storage.prototype.setItem = function (k, v) { if (++n === 2) throw new Error("full"); return real.call(this, k, v); }; });
+  await restore(b, JSON.stringify(newer), "file");
+  is(/^Not restored/.test(await b.text("#toast")) && JSON.stringify(await saved(b)) === before, "a failed restore puts everything back", await b.text("#toast"));
+  for (const [tab, sel] of Object.entries(PAGES)) { if (tab === "pack") continue; await b.go(`#${tab}`); is(await b.until(s => document.querySelector(s)?.offsetParent != null, sel), `${tab} still works with restored data`); }
+  is(!a.errors.length && !b.errors.length, "no script errors", [...a.errors, ...b.errors]);
+  await a.close(); await b.close();
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });

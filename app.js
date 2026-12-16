@@ -464,7 +464,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "62";
+const VERSION = "63";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -995,7 +995,7 @@ function renderOutfits() {
     const pieces = order.flatMap(k => [I[k]].flat()).filter(Boolean);
     const pics = pieces.filter(p => p.photo).slice(0, 6);
     while (pics.length < 3 || (pics.length > 3 && pics.length < 6)) pics.push(null);
-    return `<article class="ocard" data-oid="${o.id}">
+    return `<article class="ocard" data-oid="${esc(o.id)}">
       <div class="collage">${pics.map(p => `<div>${p ? img(p) : ""}</div>`).join("")}</div>
       <div class="ocard-body"><div class="meta" style="padding:0"><div class="brand">${esc(o.occ)}${o.season ? ` · ${o.season}` : ""}${o.temp != null ? ` · ${o.temp}°F` : ""}${o.weather && o.weather !== "clear" ? ` · ${o.weather}` : ""}</div></div>
         <h3>${esc(o.name || "Untitled outfit")}</h3>
@@ -1433,23 +1433,6 @@ function bind() {
       if (btn.dataset.armed) { if (setOutfits(outfits.filter(x => x !== o))) { renderOutfits(); toast("Deleted"); } }
       else { btn.dataset.armed = 1; btn.textContent = "Confirm delete"; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = "Delete"; } }, 3000); }
     }
-  });
-  $("#exportOutfits").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(outfits, null, 1)], {type: "application/json"});
-    const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(blob), download: "outfits.json"});
-    a.click(); URL.revokeObjectURL(a.href);
-  });
-  $("#importOutfits").addEventListener("change", async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const data = JSON.parse(await f.text());
-      if (!Array.isArray(data)) throw 0;
-      const ids = new Set(outfits.map(o => o.id));
-      const add = data.filter(o => o && typeof o === "object" && o.items && typeof o.items === "object" && !Array.isArray(o.items) && !ids.has(o.id))
-        .map(o => ({...o, id: String(o.id || `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`), name: String(o.name || "Untitled outfit"), occ: LEVEL[o.occ] !== undefined ? o.occ : "casual"}));
-      if (setOutfits([...add, ...outfits])) { renderOutfits(); toast(`Imported ${add.length} outfit${add.length === 1 ? "" : "s"}`); }
-    } catch (err) { toast("That file isn't an outfits export"); }
-    e.target.value = "";
   });
 }
 
@@ -2059,6 +2042,128 @@ function bindActive() {
   });
 }
 
+/* ---------- backup & restore: everything this browser has saved, in one file ----------
+   File: {app: "wardrobe", backup: 1, exported, outfits, trips, kits, careEdits, settings}. Old exports (a plain list of outfits) still load.
+   Restoring only adds or updates. It never deletes anything, and if any write fails it puts everything back. */
+const SETTINGS = [MODE_KEY, "wardrobe.sort.v2", "wardrobe.subgroups.v2", UNIT_KEY, LOC_KEY, RUNS_KEY];
+const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const cleanId = x => typeof x === "string" && /^[\w:-]{1,60}$/.test(x);
+const tripUsed = t => !!(t.name || t.dest || t.start || t.end || t.notes || t.acts.length || Object.keys(t.items).length || t.extras.length);
+function makeBackup() {
+  const settings = {};
+  for (const k of SETTINGS) { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; }
+  return {app: "wardrobe", backup: 1, exported: new Date().toISOString(), outfits, trips: trips.filter(tripUsed), kits: aw.kits, careEdits, settings};
+}
+function downloadBackup() {
+  let data; try { data = makeBackup(); } catch (e) { return toast("Can't read this browser's storage"); }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: "application/json"}));
+  Object.assign(document.createElement("a"), {href: url, download: `wardrobe-backup-${localISO()}.json`}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// Checks a file and returns only the parts that are safe to load, or null if it isn't one of ours.
+function readBackup(d) {
+  if (Array.isArray(d)) d = {outfits: d};
+  else if (!isObj(d) || d.app !== "wardrobe" || d.backup !== 1) return null;
+  const list = x => Array.isArray(x) ? x.filter(isObj) : [];
+  const okItems = items => Object.fromEntries(Object.entries(items).map(([k, v]) => [k, Array.isArray(v) ? v.filter(cleanId) : v])
+    .filter(([k, v]) => SLOTS.some(s => s.key === k) && (Array.isArray(v) ? k === "extra" && v.length : cleanId(v))));
+  const out = {
+    outfits: list(d.outfits).filter(o => isObj(o.items)).map(o => {
+      const r = {...o, id: cleanId(o.id) ? o.id : newId("o"), name: String(o.name || "Untitled outfit").slice(0, 60), occ: LEVEL[o.occ] !== undefined ? o.occ : "casual", items: okItems(o.items)};
+      if (!SEASONS.includes(r.season)) delete r.season;
+      if (!WEATHER.includes(r.weather)) delete r.weather;
+      if (!Number.isFinite(r.temp)) delete r.temp;
+      return r;
+    }),
+    trips: list(d.trips).filter(t => cleanId(t.id)).map(t => {
+      const r = normTrip(t);
+      for (const k of ["name", "dest", "start", "end", "notes"]) r[k] = String(r[k] ?? "");
+      for (const k of ["dress", "travel", "bag", "laundry"]) if (!PK_OPTS[k].some(([v]) => v === r[k])) r[k] = PK_DEFAULT[k];
+      r.items = Object.fromEntries(Object.entries(isObj(r.items) ? r.items : {}).filter(([id, w]) => cleanId(id) && (w === "bag" || w === "wear")));
+      r.extras = list(r.extras).filter(x => cleanId(x.id)).map(x => ({...x, text: String(x.text || "").slice(0, 80)}));
+      if (!isObj(r.packed)) r.packed = {};
+      return r;
+    }).filter(tripUsed),
+    kits: list(d.kits).filter(k => cleanId(k.id) && Array.isArray(k.items)).map(k => ({...k, name: String(k.name || "Kit"), weather: String(k.weather || ""), items: list(k.items).filter(x => cleanId(x.id))})),
+    careEdits: Object.fromEntries(Object.entries(isObj(d.careEdits) ? d.careEdits : {}).filter(([id, e]) => {
+      if (!BY_ID[id] || !isObj(e) || !("care" in e)) return false;
+      if (e.care === null) return true;
+      const bad = []; try { CARE.validate(e.care, id, m => bad.push(m)); } catch (x) { return false; }
+      return !bad.length;
+    })),
+    settings: Object.fromEntries(Object.entries(isObj(d.settings) ? d.settings : {}).filter(([k, v]) => SETTINGS.includes(k) && typeof v === "string" && v.length < 400)),
+  };
+  if (LOC_KEY in out.settings) { try { const l = JSON.parse(out.settings[LOC_KEY]); if (!isObj(l) || !(l.q || l.name)) throw 0; } catch (e) { delete out.settings[LOC_KEY]; } }
+  if (RUNS_KEY in out.settings && !["-5", "0", "5"].includes(out.settings[RUNS_KEY])) delete out.settings[RUNS_KEY];
+  return out;
+}
+// Same content, whatever order the keys are in.
+const stable = x => JSON.stringify(x, (k, v) => isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
+function planRestore(b) {
+  const plan = {add: {}, differ: {}, data: b};
+  for (const [k, cur] of [["outfits", outfits], ["trips", trips], ["kits", aw.kits]]) {
+    const have = new Map(cur.map(x => [x.id, x]));
+    plan.add[k] = b[k].filter(x => !have.has(x.id)).length;
+    plan.differ[k] = b[k].filter(x => have.has(x.id) && stable(have.get(x.id)) !== stable(x)).length;
+  }
+  plan.add.careEdits = Object.keys(b.careEdits).filter(id => !(id in careEdits)).length;
+  plan.differ.careEdits = Object.keys(b.careEdits).filter(id => id in careEdits && stable(careEdits[id]) !== stable(b.careEdits[id])).length;
+  const now = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  plan.add.settings = Object.keys(b.settings).filter(k => now(k) === null).length;
+  plan.differ.settings = Object.keys(b.settings).filter(k => now(k) !== null && now(k) !== b.settings[k]).length;
+  return plan;
+}
+const KIND = {outfits: ["outfit", "outfits"], trips: ["trip", "trips"], kits: ["workout kit", "workout kits"], careEdits: ["care edit", "care edits"], settings: ["setting", "settings"]};
+const tally = o => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `${n} ${KIND[k][n === 1 ? 0 : 1]}`).join(", ");
+let restoring = null;
+function openRestore(b) {
+  const p = restoring = planRestore(b), add = tally(p.add), diff = tally(p.differ), d = $("#itemDialog");
+  if (!add && !diff) { restoring = null; return toast("Everything in that file is already here"); }
+  d.innerHTML = `<button class="close-x" aria-label="Close">×</button><div class="restore"><h2>Restore backup</h2>
+    ${add ? `<p><b>New here:</b> ${add}</p>` : ""}${diff ? `<p><b>Different from what's here:</b> ${diff}. Which version do you want to keep?</p>` : ""}
+    <p class="muted">Nothing on this device gets deleted.</p>
+    <div class="sheet-actions">${diff ? `<button class="btn primary" data-restore-go="file">Use the backup's version</button><button class="btn" data-restore-go="mine">Keep this device's version</button>`
+      : `<button class="btn primary" data-restore-go="mine">Restore</button>`}<button class="btn ghost" data-restore-go="">Cancel</button></div></div>`;
+  d.showModal();
+}
+function applyRestore(useFile) {
+  const b = restoring.data;
+  const merge = (cur, inc) => {
+    const ids = new Set(cur.map(x => x.id)), next = new Map(inc.map(x => [x.id, x]));
+    return [...[...next.values()].filter(x => !ids.has(x.id)), ...cur.map(x => useFile && next.has(x.id) ? next.get(x.id) : x)];
+  };
+  const writes = {[LS_KEY]: JSON.stringify(merge(outfits, b.outfits)), [KITS_KEY]: JSON.stringify(merge(aw.kits, b.kits)),
+    [CE_KEY]: JSON.stringify(useFile ? {...careEdits, ...b.careEdits} : {...b.careEdits, ...careEdits})};
+  if (b.trips.length) writes[TRIPS_KEY] = JSON.stringify(merge(trips.filter(tripUsed), b.trips));
+  const before = {};
+  try {
+    for (const [k, v] of Object.entries(b.settings)) if (useFile || localStorage.getItem(k) === null) writes[k] = v;
+    for (const k of Object.keys(writes)) before[k] = localStorage.getItem(k);
+    for (const [k, v] of Object.entries(writes)) localStorage.setItem(k, v);
+  } catch (e) {
+    for (const [k, v] of Object.entries(before)) try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (x) {}
+    return toast("Not restored. This browser's storage is full or turned off.");
+  }
+  try { sessionStorage.setItem("wardrobe.restored", "1"); } catch (e) {}
+  location.reload();   // every page re-reads its saved data
+}
+function bindBackup() {
+  $("#backupSave").addEventListener("click", downloadBackup);
+  $("#backupLoad").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    let b = null; try { b = readBackup(JSON.parse(await f.text())); } catch (err) {}
+    e.target.value = "";
+    if (b) openRestore(b); else toast("That file isn't a wardrobe backup");
+  });
+  $("#itemDialog").addEventListener("click", e => {
+    const x = e.target.closest("[data-restore-go]"); if (!x) return;
+    $("#itemDialog").close();
+    if (x.dataset.restoreGo && restoring) applyRestore(x.dataset.restoreGo === "file");
+    restoring = null;
+  });
+  try { if (sessionStorage.getItem("wardrobe.restored")) { sessionStorage.removeItem("wardrobe.restored"); toast("Backup restored"); } } catch (e) {}
+}
+
 /* ---------- boot ---------- */
 const loadWardrobe = () => fetch(`data/wardrobe.json?t=${Date.now()}`, {cache: "no-store"}).then(r => r.json());
 Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r.json()).catch(() => []),
@@ -2088,7 +2193,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     });
     if (changed) setOutfits(outfits);
     loadActive(active);
-    bind(); bindPack(); bindBag(); bindActive(); route();
+    bind(); bindPack(); bindBag(); bindActive(); bindBackup(); route();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
   })

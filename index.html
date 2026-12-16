@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=62">
+<link rel="stylesheet" href="styles.css?v=63">
 </head>
 <body>
 <header class="masthead">
@@ -153,8 +153,10 @@
     <div class="chips" id="occChips"></div>
     <div class="outfit-grid" id="outfitGrid"></div>
     <div class="data-actions">
-      <button class="btn ghost" id="exportOutfits">Export outfits</button>
-      <label class="btn ghost">Import outfits<input type="file" id="importOutfits" accept="application/json" hidden></label>
+      <div class="backup-txt"><h2>Backup</h2><p>One file with your outfits, trips, workout kits, care edits and settings. Use it to move them to another device.</p></div>
+      <button class="btn" id="backupSave">Download backup</button>
+      <label class="btn ghost" for="backupLoad">Restore backup</label>
+      <input type="file" id="backupLoad" class="file-in" accept=".json,application/json" aria-label="Restore backup">
     </div>
   </section>
   <!-- INSIGHTS -->
@@ -309,8 +311,8 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=62"></script>
-<script src="active.js?v=62"></script>
-<script src="app.js?v=62"></script>
+<script src="care.js?v=63"></script>
+<script src="active.js?v=63"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>

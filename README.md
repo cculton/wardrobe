@@ -9,7 +9,7 @@ A personal closet inventory and outfit builder. Static site (plain HTML/CSS/JS, 
 - **Conditions**: occasion, season (defaults to the current one), location, weather (clear/rain/snow) and temperature. Location auto-fills today's forecast (avg temp + conditions) and limits the slider to the range seen in that season there over the last 10 years (Open-Meteo, no key). Every piece has a `warmth` score; outfits outside the comfortable range for the temperature get flagged.
 - **Active**: workout gear, kept separate from the closet. Type "8 mile run tomorrow at 6:30am" and it picks a kit from the hourly forecast.
 - **Fit**: body and garment measurements, foot scan, Proper Cloth profile (from `data/measurements.json`), plus sizes that fit, built live from the closet. Inches or cm.
-- **Outfits**: saved in the browser (localStorage). *Copy link* moves an outfit between devices; Export/Import backs them all up.
+- **Outfits**: saved in the browser (localStorage). *Copy link* moves one outfit to another device. *Download backup* / *Restore backup* (bottom of the page) covers everything saved in the browser: outfits, trips, workout kits, care edits and settings.
 
 ## Adding and removing pieces
 
