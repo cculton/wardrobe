@@ -200,8 +200,8 @@
   {
    "id": "a010",
    "type": "tee",
-   "brand": "",
-   "name": "Performance crewneck tee",
+   "brand": "Peak Velocity",
+   "name": "VXE short-sleeve quick-dry loose-fit tee",
    "color": "Blue",
    "colorFamily": "blue",
    "size": "",
@@ -211,7 +211,8 @@
    ],
    "photo": "images/a010.webp",
    "added": "2026-12-16",
-   "hex": "#31618b"
+   "hex": "#31618b",
+   "fabric": "100% polyester"
   },
   {
    "id": "a011",
@@ -283,8 +284,8 @@
   {
    "id": "a015",
    "type": "base-top",
-   "brand": "",
-   "name": "Mock-neck long-sleeve athletic top",
+   "brand": "Peak Velocity",
+   "name": "Thermal long-sleeve mock-neck athletic-fit top",
    "color": "Black",
    "colorFamily": "black",
    "size": "",
@@ -295,12 +296,13 @@
    "photo": "images/a015.webp",
    "added": "2026-12-16",
    "hex": "#1c1a19",
-   "note": "Light fleece interior."
+   "note": "Light fleece interior.",
+   "fabric": "93% polyester / 7% spandex"
   },
   {
    "id": "a016",
    "type": "longsleeve",
-   "brand": "",
+   "brand": "Peak Velocity",
    "name": "Long-sleeve athletic crewneck",
    "color": "Black",
    "colorFamily": "black",
