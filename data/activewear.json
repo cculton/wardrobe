@@ -61,7 +61,8 @@
    ],
    "photo": "images/a001.webp",
    "added": "2026-12-16",
-   "hex": "#1e1e20"
+   "hex": "#1e1e20",
+   "note": "Full length, from waist through the ankle."
   },
   {
    "id": "a002",
@@ -77,15 +78,16 @@
    ],
    "photo": "images/a002.webp",
    "added": "2026-12-16",
-   "hex": "#7c7978"
+   "hex": "#7c7978",
+   "note": "Full length, from waist through the ankle."
   },
   {
    "id": "a003",
    "type": "tights",
    "brand": "Nike",
    "name": "Pro tights",
-   "color": "Light heather gray",
-   "colorFamily": "gray",
+   "color": "Heathered white",
+   "colorFamily": "white",
    "size": "",
    "activities": [
     "run",
@@ -93,7 +95,8 @@
    ],
    "photo": "images/a003.webp",
    "added": "2026-12-16",
-   "hex": "#c5c1bd"
+   "hex": "#c4c2bf",
+   "note": "Cropped length; ends a couple of inches above the ankle."
   },
   {
    "id": "a004",
@@ -109,7 +112,8 @@
    ],
    "photo": "images/a004.webp",
    "added": "2026-12-16",
-   "hex": "#232325"
+   "hex": "#232325",
+   "note": "Full length, from waist through the ankle."
   },
   {
    "id": "a005",
@@ -125,7 +129,8 @@
    ],
    "photo": "images/a005.webp",
    "added": "2026-12-16",
-   "hex": "#ede0cb"
+   "hex": "#f0f0f2",
+   "note": "Cropped length; ends a couple of inches above the ankle."
   },
   {
    "id": "a006",
@@ -141,7 +146,7 @@
    ],
    "photo": "images/a006.webp",
    "added": "2026-12-16",
-   "hex": "#a69e97"
+   "hex": "#a29e9b"
   },
   {
    "id": "a007",
@@ -158,12 +163,12 @@
    "photo": "images/a007.webp",
    "added": "2026-12-16",
    "qty": 2,
-   "hex": "#1f1e1f"
+   "hex": "#171717"
   },
   {
    "id": "a008",
    "type": "socks",
-   "brand": "Balega",
+   "brand": "Jogology",
    "name": "No-show running socks",
    "color": "Slate gray / lime",
    "colorFamily": "gray",
@@ -174,7 +179,7 @@
    ],
    "photo": "images/a008.webp",
    "added": "2026-12-16",
-   "hex": "#767c8b"
+   "hex": "#6b6f7b"
   },
   {
    "id": "a009",
@@ -190,7 +195,7 @@
    ],
    "photo": "images/a009.webp",
    "added": "2026-12-16",
-   "hex": "#fa2a02"
+   "hex": "#f42902"
   },
   {
    "id": "a010",
@@ -206,7 +211,7 @@
    ],
    "photo": "images/a010.webp",
    "added": "2026-12-16",
-   "hex": "#366893"
+   "hex": "#31618b"
   },
   {
    "id": "a011",
@@ -222,7 +227,8 @@
    ],
    "photo": "images/a011.webp",
    "added": "2026-12-16",
-   "hex": "#4f5765"
+   "hex": "#4f5765",
+   "removed": true
   },
   {
    "id": "a012",
@@ -238,7 +244,8 @@
    ],
    "photo": "images/a012.webp",
    "added": "2026-12-16",
-   "hex": "#212122"
+   "hex": "#1d1d1d",
+   "qty": 2
   },
   {
    "id": "a013",
@@ -254,7 +261,7 @@
    ],
    "photo": "images/a013.webp",
    "added": "2026-12-16",
-   "hex": "#1f1c1d"
+   "hex": "#171717"
   },
   {
    "id": "a014",
@@ -270,7 +277,8 @@
    ],
    "photo": "images/a014.webp",
    "added": "2026-12-16",
-   "hex": "#aeafac"
+   "hex": "#b2b2b2",
+   "qty": 2
   },
   {
    "id": "a015",
@@ -286,7 +294,8 @@
    ],
    "photo": "images/a015.webp",
    "added": "2026-12-16",
-   "hex": "#211d1c"
+   "hex": "#1c1a19",
+   "note": "Light fleece interior."
   },
   {
    "id": "a016",
@@ -302,13 +311,14 @@
    ],
    "photo": "images/a016.webp",
    "added": "2026-12-16",
-   "hex": "#1c1a19"
+   "hex": "#191919",
+   "note": "Light fleece interior."
   },
   {
    "id": "a017",
    "type": "midlayer",
-   "brand": "",
-   "name": "Textured half-zip running top",
+   "brand": "lululemon",
+   "name": "Textured quarter-zip running top",
    "color": "Charcoal",
    "colorFamily": "charcoal",
    "size": "",
@@ -318,13 +328,13 @@
    ],
    "photo": "images/a017.webp",
    "added": "2026-12-16",
-   "hex": "#292828"
+   "hex": "#252525"
   },
   {
    "id": "a018",
-   "type": "earband",
-   "brand": "",
-   "name": "Running ear warmer",
+   "type": "run-belt",
+   "brand": "FlipBelt",
+   "name": "Running belt",
    "color": "Black",
    "colorFamily": "black",
    "size": "",
@@ -333,7 +343,7 @@
    ],
    "photo": "images/a018.webp",
    "added": "2026-12-16",
-   "hex": "#2f2b2b"
+   "hex": "#3a3f40"
   },
   {
    "id": "a019",
@@ -349,14 +359,15 @@
    ],
    "photo": "images/a019.webp",
    "added": "2026-12-16",
-   "hex": "#675d3d"
+   "hex": "#675d3d",
+   "removed": true
   },
   {
    "id": "a020",
    "type": "tee",
    "brand": "adidas",
    "name": "Training tee",
-   "color": "Heather olive",
+   "color": "Light heather olive",
    "colorFamily": "olive",
    "size": "",
    "activities": [
@@ -365,12 +376,13 @@
    ],
    "photo": "images/a020.webp",
    "added": "2026-12-16",
-   "hex": "#a2956c"
+   "hex": "#9b9164",
+   "qty": 2
   },
   {
    "id": "a021",
    "type": "tee",
-   "brand": "",
+   "brand": "adidas",
    "name": "Raglan performance tee",
    "color": "Dark charcoal",
    "colorFamily": "charcoal",
@@ -381,7 +393,8 @@
    ],
    "photo": "images/a021.webp",
    "added": "2026-12-16",
-   "hex": "#3d3e40"
+   "hex": "#37393b",
+   "note": "Original logo has worn off."
   },
   {
    "id": "a022",
@@ -397,7 +410,7 @@
    ],
    "photo": "images/a022.webp",
    "added": "2026-12-16",
-   "hex": "#626262"
+   "hex": "#5d5d5d"
   },
   {
    "id": "a023",
