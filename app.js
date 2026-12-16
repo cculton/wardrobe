@@ -103,15 +103,19 @@ function cardHTML(it, extra = "", badge = "") {
 /* ---------- routing ---------- */
 function route() {
   const [tab, qs] = (location.hash.slice(1) || "closet").split("?");
-  const view = ["closet","build","outfits","insights","fit","laundry","pack","active"].includes(tab) ? tab : "closet";
+  const view = ["closet","build","outfits","insights","fit","laundry","pack","active","backup"].includes(tab) ? tab : "closet";
   if (view === "build" && qs) { loadFromQuery(new URLSearchParams(qs)); history.replaceState(null, "", "#build"); }
   if (view === "pack" && qs) { importBag(new URLSearchParams(qs)); history.replaceState(null, "", "#pack"); }
   sheet(false);
   $$("dialog[open]").forEach(d => d.close());
   $$(".view").forEach(v => v.hidden = v.id !== `view-${view}`);
-  $$(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === view));
-  { const t = $(".tabs"), a = $(".tabs a.on"); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - t.offsetLeft - (t.clientWidth - a.offsetWidth) / 2; }   // keep the current tab in view on phones
-  if (view === "closet") renderCloset();
+  // Saved outfits sit under Build; everything that isn't a main tab sits under More.
+  const main = view === "outfits" ? "build" : ["closet","build","active","pack"].includes(view) ? view : "more";
+  $$(".tabs [data-tab]").forEach(a => { const on = a.dataset.tab === main; a.classList.toggle("on", on); if (a.tagName === "A") on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  $$("#moreMenu a").forEach(a => a.dataset.tab === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $$("[popover]").forEach(m => { if (m.matches(":popover-open")) m.hidePopover(); });
+  if (view === "closet") { if (!qs && !history.state?.key) state.q = $("#search").value = "";   // a fresh visit to Closet starts clean
+    const c = new URLSearchParams(qs).get("c") || ""; state.showAll = c === "all"; state.group = GROUPS.find(g => g.toLowerCase() === c) || "All"; renderCloset(); }
   if (view === "build") renderBuilder();
   if (view === "outfits") renderOutfits();
   if (view === "insights") renderInsights();
@@ -119,7 +123,34 @@ function route() {
   if (view === "laundry") renderLaundry();
   if (view === "pack") renderPack();
   if (view === "active") renderActive();
-  window.scrollTo(0, 0);
+  if (view === "backup") renderBackup();
+  // New pages start at the top; Back and Forward return to where you were.
+  const key = history.state?.key;
+  if (!key) { pageKey = `p${Date.now()}${Math.random()}`; history.replaceState({key: pageKey}, ""); } else pageKey = key;
+  window.scrollTo(0, key ? scrolls.get(key) || 0 : 0);
+  syncPressed();
+}
+let pageKey = "";
+const scrolls = new Map();
+// Tells screen readers which filter or option is on (the "on" class only shows it visually).
+const syncPressed = () => $$(".seg button, .chip:not([data-new])").forEach(b => b.setAttribute("aria-pressed", b.classList.contains("on")));
+function bindNav() {
+  history.scrollRestoration = "manual";
+  window.addEventListener("scroll", () => { if (pageKey) scrolls.set(pageKey, window.scrollY); }, {passive: true});
+  document.addEventListener("click", () => setTimeout(syncPressed));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($(".picker").classList.contains("open")) sheet(false); if ($("#bagPicker").classList.contains("open")) bagSheet(false); } });
+  window.matchMedia("(max-width:900px)").addEventListener("change", () => { sheet(false); bagSheet(false); });
+  // Menus: a sheet on phones (CSS), under their button on wider screens.
+  $$("[popovertarget]").forEach(btn => {
+    const m = $("#" + btn.getAttribute("popovertarget"));
+    m.addEventListener("beforetoggle", e => {
+      if (e.newState !== "open") return;
+      const r = btn.getBoundingClientRect(), up = r.top > window.innerHeight * .6;
+      m.style.setProperty("--right", `${Math.max(12, document.documentElement.clientWidth - r.right)}px`);
+      m.style.setProperty("--top", up ? "auto" : `${r.bottom + 8}px`); m.style.setProperty("--bottom", up ? `${window.innerHeight - r.top + 8}px` : "auto");
+    });
+    m.addEventListener("click", e => { if (e.target.closest("a, button")) m.hidePopover(); });
+  });
 }
 
 /* ---------- closet ---------- */
@@ -170,24 +201,34 @@ function matchesSearch(i, text) {
     return i.id === w || hay.includes(w) || (w.length > 3 && w.endsWith("s") && hay.includes(w.slice(0, -1)));   // "chinos" finds "chino"
   });
 }
+// Photo for a category tile: a mid-tone piece without a logo, work-appropriate when there is one.
+function cover(list) {
+  const plain = list.filter(i => !i.logo), smart = plain.filter(i => (i.formality || []).includes("work"));
+  const L = sortItems(smart.length ? smart : plain.length ? plain : list, "color");
+  return L[Math.floor(L.length / 2)];
+}
 function renderCloset() {
-  const counts = {casual:0, work:0, dressy:0};
-  const worn = inCloset().filter(i => !isCare(i));
-  worn.forEach(i => i.formality.forEach(f => counts[f]++));
-  const care = inCloset().filter(isCare).length;
-  $("#stats").textContent = `${worn.length} pieces · ${counts.casual} casual · ${counts.work} work · ${counts.dressy} dressy${care ? ` · ${care} care item${care > 1 ? "s" : ""}` : ""}`;
+  const all = inCloset(), care = all.filter(isCare).length;
+  $("#stats").textContent = `${all.length - care} pieces${care ? ` · ${care} care items` : ""}`;
 
-  const match = i => (state.use === "all" || (i.formality || []).includes(state.use)) &&
-    matchesSearch(i, state.q);
-  const pool = inCloset().filter(match);
+  const fits = i => (state.use === "all" || (i.formality || []).includes(state.use)) && matchesSearch(i, state.q);
+  const pool = all.filter(fits), count = g => pool.filter(i => i.group === g).length;
+  $("#filterOn").hidden = state.use === "all";
 
-  const chips = ["All", ...GROUPS];
-  $("#groupChips").innerHTML = chips.map(g => {
-    const n = g === "All" ? pool.length : pool.filter(i => i.group === g).length;
-    return `<button class="chip ${state.group === g ? "on" : ""}" data-g="${g}">${g}<span class="n">${n}</span></button>`;
-  }).join("");
+  // Sidebar (desktop)
+  const link = (g, n, on) => `<a href="#closet?c=${g.toLowerCase()}"${on ? ` aria-current="true"` : ""}>${g}<span>${n}</span></a>`;
+  $("#groupNav").innerHTML = link("All", pool.length, state.group === "All") + GROUPS.map(g => link(g, count(g), state.group === g)).join("");
 
-  if (!chips.includes(state.group)) state.group = "All";
+  // Category tiles (phones), until there's a category, a search or "Show all"
+  const browse = mobile() && state.group === "All" && !state.showAll && !state.q.trim();
+  $("#view-closet").classList.toggle("browse", browse);
+  if (browse) {
+    $("#closetGrid").innerHTML = `<div class="browse-head"><h2>Browse</h2><a href="#closet?c=all">Show all ${pool.length}</a></div>
+      <div class="cats">${GROUPS.filter(count).map(g => { const c = cover(pool.filter(i => i.group === g && i.photo));
+        return `<a class="cat" href="#closet?c=${g.toLowerCase()}"><span class="cat-img">${c ? img(c) : ""}</span><span class="cat-nm">${g}<small>${count(g)}</small></span></a>`; }).join("")}</div>`;
+    return;
+  }
+
   const groups = state.group === "All" ? GROUPS : [state.group];
   const html = groups.map(g => {
     const list = sortItems(pool.filter(i => i.group === g));
@@ -198,7 +239,10 @@ function renderCloset() {
       : `<div class="grid">${list.map(i => cardHTML(i, "", vBadge(i))).join("")}</div>`;
     return `<div class="group-block"><div class="group-title"><h2>${g}</h2><span>${list.length}</span></div>${body}</div>`;
   }).join("");
-  $("#closetGrid").innerHTML = html || `<p class="empty">Nothing matches.</p>`;
+  const back = `<a class="back" href="#closet">‹ All categories</a>`;
+  const elsewhere = state.group === "All" ? 0 : pool.length;
+  $("#closetGrid").innerHTML = (state.group !== "All" || state.showAll ? back : "") + (html || `<div class="empty"><p>Nothing${state.group === "All" ? "" : ` in ${state.group}`} matches.</p>
+    ${elsewhere ? `<a class="btn" href="#closet?c=all">Show ${elsewhere} in other categories</a> ` : ""}<button class="btn" data-clear>Clear search and filters</button></div>`);
 }
 
 function openItem(id) {
@@ -237,7 +281,8 @@ const setCareEdits = next => { if (!store(CE_KEY, next)) return false; careEdits
 const careOf = it => it.id in careEdits && "care" in careEdits[it.id] ? careEdits[it.id].care : it.care;
 const careEdited = it => it.id in careEdits;
 const effCare = it => CARE.effective(it, careOf(it));   // label/maker first, fabric fills the gaps
-let laundryGroup = "All";
+let laundryGroup = "All", laundryQ = "";
+const openLoads = new Set();
 const srcPill = c => c ? `<span class="src src-${c.source}">${esc(CARE.SOURCE_LABEL[c.source] || "Not verified")}</span>` : `<span class="src src-none">No care info</span>`;
 
 const effPills = it => { const e = effCare(it), l = careOf(it);
@@ -258,7 +303,8 @@ function renderLaundry() {
   const groups = [...new Set(pool.map(i => i.group))].sort((a, b) => GROUPS.indexOf(a) - GROUPS.indexOf(b));
   if (laundryGroup !== "All" && !groups.includes(laundryGroup)) laundryGroup = "All";
   $("#laundryChips").innerHTML = ["All", ...groups].map(g => `<button class="chip ${laundryGroup === g ? "on" : ""}" data-lg="${g}">${g}<span class="n">${g === "All" ? pool.length : pool.filter(i => i.group === g).length}</span></button>`).join("");
-  const items = pool.filter(i => laundryGroup === "All" || i.group === laundryGroup);
+  const items = pool.filter(i => (laundryGroup === "All" || i.group === laundryGroup) && matchesSearch(i, laundryQ));
+  const narrowed = laundryGroup !== "All" || laundryQ.trim();   // when you're looking for something, every load is open
   const known = items.filter(i => CARE.sectionOf(effCare(i)) !== "unknown").length;
   $("#laundryStats").textContent = `${items.length} washable pieces${items.length - known ? ` · ${items.length - known} unknown` : ""}`;
 
@@ -272,6 +318,9 @@ function renderLaundry() {
   const washOf = c => !c || CARE.missing(c).length ? "unknown" : c.wash === "dry-clean" || c.wash === "no-wash" ? "dry-clean" : c.wash === "hand" ? "hand" : c.temp;
   const dryOf = c => c.dry === "tumble" ? ({low: "low", medium: "medium", high: "high", none: "noheat"}[c.heat] || "medium") : c.dry === "flat" ? "flat" : "hang";
   const extras = c => [c.cycle === "gentle" ? "gentle cycle" : null, ...(c.flags || []).filter(f => ["wash-separately", "inside-out"].includes(f)).map(f => CARE.FLAGS[f].toLowerCase())].filter(Boolean);
+  const load = (key, name, list, line) => `<details class="load" data-load="${key}" ${narrowed || openLoads.has(key) ? "open" : ""}>
+    <summary><b>${name}</b><span class="n">${list.length}</span><span class="load-pics" aria-hidden="true">${list.slice(0, 4).map(it => `<span>${img(it)}</span>`).join("")}</span></summary>
+    <div class="lrows">${list.map(it => lRow(it, line(it))).join("")}</div></details>`;
   const buckets = {};
   items.forEach(it => { const c = effCare(it), w = washOf(c); (buckets[w] = buckets[w] || []).push(it); });
 
@@ -280,13 +329,12 @@ function renderLaundry() {
     if (k === "unknown") return `<section class="lsec unknown"><details><summary><h2>${label}</h2><span class="n">${list.length}</span></summary>
       <div class="lrows">${list.map(it => lRow(it, "")).join("")}</div></details></section>`;
     if (k === "dry-clean") return `<section class="lsec"><div class="lsec-head"><h2>${label}</h2><span class="n">${list.length}</span></div>
-      <div class="lrows">${list.map(it => lRow(it, "")).join("")}</div></section>`;
+      ${load(k, "Take to the cleaner", list, () => "")}</section>`;
     const byDry = {}; list.forEach(it => { const d = dryOf(effCare(it)); (byDry[d] = byDry[d] || []).push(it); });
     return `<section class="lsec"><div class="lsec-head"><h2>${label}</h2><span class="n">${list.length}</span></div>
-      ${DRY.filter(([d]) => byDry[d]).map(([d, dl]) => `<div class="load"><div class="load-head"><b>${dl}</b><span class="n">${byDry[d].length}</span></div>
-        <div class="lrows">${byDry[d].map(it => lRow(it, esc(extras(effCare(it)).join(" · ")))).join("")}</div></div>`).join("")}</section>`;
+      ${DRY.filter(([d]) => byDry[d]).map(([d, dl]) => load(`${k}-${d}`, dl, byDry[d], it => esc(extras(effCare(it)).join(" · ")))).join("")}</section>`;
   }).join("");
-  $("#laundryBody").innerHTML = banner + (html || `<p class="empty">Nothing in this category.</p>`);
+  $("#laundryBody").innerHTML = banner + (html || `<p class="empty">Nothing matches.</p>`);
 }
 
 function careBlock(it) {
@@ -371,13 +419,26 @@ function setItem(it) {
 const isSuit = (items = state.build.items) => BY_ID[items.jacket]?.slot === "suit";
 const nextEmpty = items => FLOW.find(k => !items[k] && !(k === "bottom" && isSuit(items)));
 const mobile = () => window.innerWidth <= 900;
-function sheet(open) { $(".picker").classList.toggle("open", open); document.body.classList.toggle("sheet-open", open); }
+// Bottom sheets on phones and tablets (the item pickers in Build and Pack). While closed they're inert, so
+// keyboards and screen readers skip them; while open, Escape closes them and focus goes back where it was.
+let sheetFrom = null;
+function setSheet(el, cls, open) {
+  const was = el.classList.contains("open");
+  el.classList.toggle("open", open); document.body.classList.toggle(cls, open);
+  el.inert = mobile() && !open;
+  if (open && !was) { sheetFrom = el.matches(".picker") ? state.active : document.activeElement?.id || null; $(".sheet-close", el).focus({preventScroll: true}); }
+  if (!open && was && sheetFrom) { const t = $(`#slots [data-slot="${sheetFrom}"]`) || document.getElementById(sheetFrom); (t?.matches("button") ? t : t && $("button", t))?.focus({preventScroll: true}); sheetFrom = null; }
+}
+const sheet = open => setSheet($(".picker"), "sheet-open", open);
 
+const CORE = ["top", "bottom", "shoes"];
+const coreDone = (b = state.build) => { const I = itemsOf(b); return !!(I.top && (I.bottom || isSuit(b.items)) && I.shoes); };
+const renderSavedCount = () => $$("[data-saved-n]").forEach(x => x.textContent = outfits.length || "");
 function renderBuilder() {
   const b = state.build;
   $(".builder").classList.toggle("open-mode", openMode);
   $$("#modeSeg button").forEach(x => x.classList.toggle("on", (x.dataset.mode === "open") === openMode));
-  $("#surpriseAll").textContent = openMode ? "⚄ Surprise me" : "⚅ Surprise me: anything";
+  $("#surpriseAll").textContent = openMode ? "Surprise me" : "Surprise me: anything";
   $("#surpriseAll").title = openMode ? "Random outfit from the whole wardrobe, built around any pieces you picked" : "Random conditions and a random outfit";
   $("#outfitName").value = b.name;
   $$("#occasion button").forEach(x => x.classList.toggle("on", x.dataset.occ === b.occ));
@@ -389,35 +450,54 @@ function renderBuilder() {
   renderWx();
   $("#saveOutfit").textContent = b.editingId ? "Update outfit" : "Save outfit";
 
-  $("#slots").innerHTML = SLOTS.map(s => {
-    if (s.key === "bottom" && isSuit()) {
-      const suit = BY_ID[b.items.jacket];
-      return `<div class="slot filled locked"><div class="s-lab">${s.label}</div><div class="s-img">${img(suit)}</div><div class="s-nm">Suit trousers</div></div>`;
-    }
-    const list = slotItems(s, b.items);
-    const filled = list.length > 0;
-    const pic = filled ? (list.length > 1 ? `<div style="display:flex;width:100%">${list.map(i => `<div style="flex:1">${img(i)}</div>`).join("")}</div>` : img(list[0])) : `<span class="s-plus">+</span>`;
-    const kept = filled && b.auto && !b.auto.includes(s.storage || s.key);
-    return `<button class="slot ${filled ? "filled" : ""} ${kept ? "kept" : ""} ${state.active === s.key ? "active" : ""}" data-slot="${s.key}">
-      <div class="s-lab">${s.label}</div><div class="s-img">${pic}</div>
-      <div class="s-nm">${filled ? esc(list.map(shortName).join(" + ")) : ""}</div>
-      ${filled ? `<span class="rm" data-rm="${s.key}" role="button" aria-label="Remove">×</span>` : ""}</button>`;
-  }).join("");
+  // Shirt, pants and shoes are always shown as big tiles. Anything else you've added sits below them,
+  // and empty optional slots are small "+" buttons.
+  const isFilled = s => slotItems(s, b.items).length > 0;
+  const tile = s => {
+    if (s.key === "bottom" && isSuit()) return `<div class="slot filled locked"><div class="s-lab">${s.label}</div><div class="s-img">${img(BY_ID[b.items.jacket])}</div><div class="s-nm">Suit trousers</div></div>`;
+    const list = slotItems(s, b.items), filled = list.length > 0;
+    const pic = filled ? (list.length > 1 ? `<span class="s-multi">${list.map(i => `<span>${img(i)}</span>`).join("")}</span>` : img(list[0])) : `<span class="s-plus">+</span>`;
+    const kept = filled && b.auto && !b.auto.includes(s.storage || s.key), nm = list.map(shortName).join(" + ");
+    return `<div class="slot ${filled ? "filled" : ""} ${kept ? "kept" : ""} ${state.active === s.key ? "active" : ""}" data-slot="${s.key}">
+      <button class="s-main" aria-label="${esc(filled ? `${s.label}: ${nm}. Change` : `Add ${s.label.toLowerCase()}`)}"><span class="s-lab">${s.label}</span><span class="s-img">${pic}</span><span class="s-nm">${esc(nm)}</span></button>
+      ${filled ? `<button class="rm" data-rm="${s.key}" aria-label="Remove ${esc(nm)}">×</button>` : ""}</div>`;
+  };
+  const rest = SLOTS.filter(s => !CORE.includes(s.key)), added = rest.filter(isFilled), open = rest.filter(s => !isFilled(s));
+  $("#slots").innerHTML = `<div class="slots core">${CORE.map(k => tile(SLOTS.find(s => s.key === k))).join("")}</div>
+    ${added.length ? `<div class="slots more">${added.map(tile).join("")}</div>` : ""}
+    <div class="slot-adds" role="group" aria-label="Add more">${open.map(s => `<button class="chip ${state.active === s.key ? "on" : ""}" data-slot="${s.key}">+ ${s.label}</button>`).join("")}</div>`;
+
+  // One main button at a time: suggest, then complete, then save.
+  const any = Object.keys(b.items).length > 0, done = coreDone(b);
+  $("#completeOutfit").hidden = done; $("#completeOutfit").textContent = any ? "Complete outfit" : "Suggest an outfit";
+  $("#saveOutfit").hidden = !done;
+  $("#tryAnother").hidden = !done || !!b.editingId || !(b.auto || []).length;
+  $("#copyMockup").hidden = !done;
+  $("#surprise").hidden = openMode;
+  $("#saveDraft").hidden = !any || done; $("#saveDraft").textContent = b.editingId ? "Update as is" : "Save unfinished outfit";
+  $("#shareOutfit").hidden = $("#clearOutfit").hidden = !any;
+  $(".mockup").hidden = !done;
+  renderSavedCount();
 
   renderChecks();
   renderMockup();
   renderPicker();
 }
 
+let pickerFor = "";
 function renderPicker() {
   const s = SLOTS.find(x => x.key === state.active);
   $("#pickerTitle").textContent = s ? s.label : "Pick a slot";
   if (!s) { $("#pickerGrid").innerHTML = ""; return; }
   const fit = !openMode && $("#fitOccasion").checked, occ = state.build.occ;
   const sea = state.build.season;
-  const list = sortItems(live().filter(i => slotMatches(s, i) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea))))));
+  if (pickerFor !== s.key) { pickerFor = s.key; $("#pickerSearch").value = ""; }
+  const q = $("#pickerSearch").value;
+  $("#pickerSearch").placeholder = `Search ${s.label.toLowerCase()}`;
+  const list = sortItems(live().filter(i => slotMatches(s, i) && matchesSearch(i, q) && (!fit || (i.formality.includes(occ) && (!sea || i.seasons.includes(sea))))));
   const cur = slotItems(s).map(i => i.id);
   $("#pickerGrid").innerHTML = list.length ? list.map(i => cardHTML(i, cur.includes(i.id) ? "sel" : "")).join("")
+    : q.trim() ? `<p class="picker-hint">Nothing matches "${esc(q.trim())}".</p>`
     : `<p class="picker-hint">Nothing in this slot fits a ${sea} ${occ} outfit. Untick "Fits occasion" to see everything.</p>`;
 }
 
@@ -464,7 +544,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "63";
+const VERSION = "64";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -983,6 +1063,7 @@ async function copyLink(o) {
 
 /* ---------- outfits ---------- */
 function renderOutfits() {
+  renderSavedCount();
   const occs = ["all","casual","work","dressy"];
   $("#occChips").innerHTML = occs.map(o => {
     const n = o === "all" ? outfits.length : outfits.filter(x => x.occ === o).length;
@@ -1042,9 +1123,9 @@ function sizeTable() {
     });
     const list = Object.values(rows).sort((a, b) => a.brand.localeCompare(b.brand) || a.size.localeCompare(b.size));
     if (!list.length) return "";
-    return `<div class="fit-card"><h3>${label}</h3><div class="size-list">${list.map(r => `<div class="size-row">
-      <div class="size-head"><b>${esc(r.brand)}</b><span class="size-pill">${esc(r.size)}</span></div>
-      <div class="size-items">${r.items.map(i => `<a href="#closet" data-open="${i.id}">${esc(shortName(i))}</a>${i.note && i.note.length <= 24 ? ` <span class="muted">(${esc(i.note.toLowerCase())})</span>` : ""}`).join(" · ")}</div></div>`).join("")}</div></div>`;
+    return `<div class="fit-card" id="size-${label.split(" ")[0].toLowerCase()}"><h3>${label}</h3><div class="size-list">${list.map(r => `<details class="size-row">
+      <summary class="size-head"><b>${esc(r.brand)}</b><span class="size-pill">${esc(r.size)}</span></summary>
+      <div class="size-items">${r.items.map(i => `<a href="#closet" data-open="${i.id}">${esc(shortName(i))}</a>${i.note && i.note.length <= 24 ? ` <span class="muted">(${esc(i.note.toLowerCase())})</span>` : ""}`).join(" · ")}</div></details>`).join("")}</div></div>`;
   }).join("");
 }
 function traitBar(t) {
@@ -1057,30 +1138,31 @@ function measureCard(title, rows, sub) {
   return `<div class="fit-card"><h3>${esc(title)}</h3>${sub ? `<p class="fit-sub">${sub}</p>` : ""}
     <dl class="mlist">${rows.map(r => `<div><dt>${esc(r.label)}</dt><dd>${fmtMeasure(r)}</dd></div>`).join("")}</dl></div>`;
 }
+const fitOpen = new Set();
 function renderFit() {
   $$("#unitToggle button").forEach(b => b.classList.toggle("on", b.dataset.unit === units));
   if (!MEAS) { $("#fitBody").innerHTML = `<p class="empty">Couldn't load measurements.</p>`; return; }
   const M = MEAS;
   $("#fitStats").textContent = `Updated ${monthYear(M.updated)}`;
   const f = M.feet, pc = M.properCloth;
+  // Reference sections stay folded; the buttons at the top jump to a section and open it.
+  const sec = (id, name, sub, html) => `<details class="fit-sec" id="fit-${id}" ${fitOpen.has(id) ? "open" : ""}><summary class="fit-h">${name}${sub ? ` <span>${sub}</span>` : ""}</summary>${html}</details>`;
+  const jumps = [["size-footwear", "Shoes"], ["size-shirts", "Shirts"], ["size-pants", "Pants"], ["size-tailoring", "Jackets & suits"], ["size-sweaters", "Sweaters & outerwear"], ["size-belts", "Belts"], ["fit-body", "Body"], ["fit-garments", "Garments"], ...(f ? [["fit-feet", "Foot scan"]] : []), ...(pc ? [["fit-proper", "Proper Cloth"]] : [])];
   $("#fitBody").innerHTML = `
+    <div class="chips jumps" role="group" aria-label="Jump to">${jumps.map(([id, l]) => `<button class="chip" data-new data-jump="${id}">${l}</button>`).join("")}</div>
     ${M.summary?.length ? `<div class="fit-summary"><h2>At a glance</h2><ul>${M.summary.map(x => `<li><b>${esc(x.label)}</b><span>${esc(x.text)}</span></li>`).join("")}</ul></div>` : ""}
     ${M.notes?.length ? `<div class="fit-notes">${M.notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
-    <h2 class="fit-h">Body</h2>
-    <div class="fit-grid">${measureCard(M.body.title, M.body.rows, esc(M.body.source))}
-      ${M.fitRules?.length ? `<div class="fit-card"><h3>How things should fit</h3><ul class="rules">${M.fitRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}</div>
-    <h2 class="fit-h">Garment measurements <span>laid flat, what fits well</span></h2>
-    <div class="fit-grid">${M.garments.map(g => measureCard(g.title, g.rows)).join("")}</div>
-    <h2 class="fit-h">Sizes that fit <span>from your closet</span></h2>
+    <h2 class="fit-h" id="fit-sizes">Sizes by brand <span>from your closet. Tap a size to see the pieces</span></h2>
     <div class="fit-grid wide">${sizeTable()}</div>
-    ${f ? `<h2 class="fit-h">Feet <span>${esc(f.source)} · ${monthYear(f.date)}</span></h2>
-    <div class="fit-grid">
+    ${sec("body", "Body and fit rules", "", `    <div class="fit-grid">${measureCard(M.body.title, M.body.rows, esc(M.body.source))}
+      ${M.fitRules?.length ? `<div class="fit-card"><h3>How things should fit</h3><ul class="rules">${M.fitRules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}</div>`)}
+    ${sec("garments", "Garment measurements", "laid flat, what fits well", `    <div class="fit-grid">${M.garments.map(g => measureCard(g.title, g.rows)).join("")}</div>`)}
+    ${f ? sec("feet", "Foot scan", `${esc(f.source)} · ${monthYear(f.date)}`, `    <div class="fit-grid">
       <div class="fit-card"><h3>Scanned size</h3><div class="foot-size"><div><b>${esc(f.size.left)}</b><span>Left</span></div><div><b>${esc(f.size.right)}</b><span>Right</span></div></div>
         <p class="fit-sub">US men's. Your shoes run from ${(() => { const s = live().filter(i => i.slot === "shoes" && i.size).map(i => parseFloat(i.size)).filter(n => !isNaN(n)); return s.length ? `${Math.min(...s)} to ${Math.max(...s)}` : "n/a"; })()} depending on the brand.</p></div>
       <div class="fit-card span2"><h3>Shape <span class="legend"><i class="mk l">L</i> left <i class="mk r">R</i> right</span></h3>${f.traits.map(traitBar).join("")}</div>
-    </div>` : ""}
-    ${pc ? `<h2 class="fit-h">Proper Cloth profile <span>${monthYear(pc.date)}</span></h2>
-    <div class="fit-grid">${measureCard("Saved sizes", pc.sizes)}${measureCard("Estimated body measurements", pc.estimated, "Proper Cloth's estimates from the sizes above")}</div>` : ""}`;
+    </div>`) : ""}
+    ${pc ? sec("proper", "Proper Cloth profile", monthYear(pc.date), `    <div class="fit-grid">${measureCard("Saved sizes", pc.sizes)}${measureCard("Estimated body measurements", pc.estimated, "Proper Cloth's estimates from the sizes above")}</div>`) : ""}`;
 }
 
 /* ---------- insights: versatility + use-case balance ---------- */
@@ -1288,9 +1370,20 @@ function bind() {
     const b = e.target.closest("button"); if (!b) return;
     state.use = b.dataset.use; $$("#useFilter button").forEach(x => x.classList.toggle("on", x === b)); renderCloset();
   });
-  $("#groupChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.group = c.dataset.g; renderCloset(); } });
-  $("#closetGrid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openItem(c.dataset.id); });
+  $("#closetGrid").addEventListener("click", e => {
+    const c = e.target.closest(".card"); if (c) return openItem(c.dataset.id);
+    if (e.target.closest("[data-clear]")) {
+      state.q = $("#search").value = ""; state.use = "all"; $$("#useFilter button").forEach(x => x.classList.toggle("on", x.dataset.use === "all")); renderCloset();
+    }
+  });
+  $("#filterBtn").addEventListener("click", () => { const open = $("#filters").classList.toggle("open"); $("#filterBtn").setAttribute("aria-expanded", open); });
+  window.matchMedia("(max-width:900px)").addEventListener("change", () => { if (!$("#view-closet").hidden) renderCloset(); });
   $("#laundryChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { laundryGroup = c.dataset.lg; renderLaundry(); } });
+  $("#laundrySearch").addEventListener("input", e => { laundryQ = e.target.value; renderLaundry(); });
+  $("#laundryBody").addEventListener("toggle", e => {   // remember which loads you opened, but not ones a search opened
+    const k = e.target.dataset?.load; if (!k || laundryGroup !== "All" || laundryQ.trim()) return;
+    if (e.target.open) openLoads.add(k); else openLoads.delete(k);
+  }, true);
   $("#laundryBody").addEventListener("click", e => {
     const r = e.target.closest(".lrow"); if (r) return openItem(r.dataset.id);
     if (e.target.closest("#copyCareEdits")) {
@@ -1344,7 +1437,7 @@ function bind() {
       } else delete state.build.items[storage];
       state.active = slot.key; return renderBuilder();
     }
-    const s = e.target.closest(".slot[data-slot]"); if (!s) return;
+    const s = e.target.closest("[data-slot]"); if (!s) return;
     state.active = s.dataset.slot; renderBuilder();
     if (mobile()) { sheet(true); $("#pickerGrid").scrollTop = 0; }
   });
@@ -1353,6 +1446,7 @@ function bind() {
     const it = BY_ID[c.dataset.id]; setItem(it); renderBuilder();
     if (mobile() && slotFor(it) !== "extra") sheet(false);
   });
+  $("#pickerSearch").addEventListener("input", renderPicker);
   $("#closePicker").addEventListener("click", () => sheet(false));
   $("#sheetScrim").addEventListener("click", () => sheet(false));
   $("#fitOccasion").addEventListener("change", renderPicker);
@@ -1405,6 +1499,10 @@ function bind() {
     try { localStorage.setItem(MODE_KEY, openMode ? "open" : "guided"); } catch (err) {}
     renderBuilder();
   });
+  // Completing keeps every piece that's already there and only fills the gaps.
+  $("#completeOutfit").addEventListener("click", () => { state.build.auto = []; surprise(openMode); });
+  $("#tryAnother").addEventListener("click", () => surprise(openMode));
+  $("#saveDraft").addEventListener("click", () => $("#saveOutfit").click());
   $("#saveOutfit").addEventListener("click", () => {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");
@@ -1420,7 +1518,9 @@ function bind() {
     if (e.target.closest("[data-more]")) { insAll = !insAll; renderLineup(); return; }
     const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); }
   });
-  $("#fitBody").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
+  $("#fitBody").addEventListener("toggle", e => { const m = e.target.id?.match(/^fit-(.+)/); if (m) e.target.open ? fitOpen.add(m[1]) : fitOpen.delete(m[1]); }, true);
+  $("#fitBody").addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if (j) { const t = document.getElementById(j.dataset.jump); if (t) { if (t.tagName === "DETAILS") t.open = true; t.scrollIntoView(); } return; }
+    const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); openItem(a.dataset.open); } });
   $("#occChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { state.outfitOcc = c.dataset.occ; renderOutfits(); } });
   $("#outfitGrid").addEventListener("click", e => {
     const btn = e.target.closest("[data-act]"); if (!btn) return;
@@ -1732,7 +1832,7 @@ function renderBagPicker() {
     : `<p class="picker-hint">No matches.</p>`;
   $("#bagGrid").scrollTop = st;
 }
-function bagSheet(open) { $("#bagPicker").classList.toggle("open", open); document.body.classList.toggle("bag-open", open); }
+const bagSheet = open => setSheet($("#bagPicker"), "bag-open", open);
 function toggleBagItem(id) {
   if (pack.items[id]) { delete pack.items[id]; delete pack.packed[id]; } else pack.items[id] = "bag";
   saveTrips();
@@ -2147,6 +2247,10 @@ function applyRestore(useFile) {
   try { sessionStorage.setItem("wardrobe.restored", "1"); } catch (e) {}
   location.reload();   // every page re-reads its saved data
 }
+function renderBackup() {
+  const n = {outfits: outfits.length, trips: trips.filter(tripUsed).length, kits: aw.kits.length, careEdits: Object.keys(careEdits).length, settings: 0};
+  $("#backupSum").textContent = `On this device: ${tally(n) || "nothing saved yet"}, plus your settings. The file includes your weather location, so keep it to yourself.`;
+}
 function bindBackup() {
   $("#backupSave").addEventListener("click", downloadBackup);
   $("#backupLoad").addEventListener("change", async e => {
@@ -2193,7 +2297,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
     });
     if (changed) setOutfits(outfits);
     loadActive(active);
-    bind(); bindPack(); bindBag(); bindActive(); bindBackup(); route();
+    bind(); bindPack(); bindBag(); bindActive(); bindBackup(); bindNav(); route();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
   })

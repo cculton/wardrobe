@@ -93,7 +93,7 @@ async function open(hash = "", {width = 1280, init = ""} = {}) {
     go: async h => { await run(h => { location.hash = h; }, h); await sleep(150); },
     reload: async () => { await cmd("Page.reload"); await sleep(300); await ready(); },
     close: () => send("Target.disposeBrowserContext", {browserContextId})};
-  const ready = async () => { if (!await until(() => document.readyState === "complete" && !!document.querySelector(".tabs a.on"))) throw new Error("The site didn't start"); await sleep(250); };
+  const ready = async () => { if (!await until(() => document.readyState === "complete" && !!document.querySelector(".tabs .on"))) throw new Error("The site didn't start"); await sleep(250); };
   await cmd("Page.navigate", {url: URL_ + hash}); await ready();
   return p;
 }
@@ -108,14 +108,16 @@ async function check(name, fn) {
 }
 
 // What each page must show once it has loaded.
-const PAGES = {closet: "#closetGrid .card", build: "#slots .slot", outfits: "#outfitGrid .ocard", insights: "#insLineup > *", laundry: "#laundryBody .lrow", fit: "#fitBody > *", pack: "#pkActs button", active: "#awResult .aw-card"};
+const PAGES = {closet: "#closetGrid .card, #closetGrid .cat", build: "#slots .slot", active: "#awResult .aw-card", pack: "#pkActs button", outfits: "#outfitGrid .ocard", laundry: "#laundryBody .load", fit: "#size-footwear", insights: "#insLineup > *", backup: "#backupSave"};
 const packPlan = p => p.run(() => ({acts: document.querySelectorAll("#pkActs button").length, groups: ["pkDress", "pkTravel", "pkBag", "pkLaundry"].map(id => document.querySelectorAll(`#${id} button`).length)}));
 
-for (const width of [390, 1280]) await check(`All eight pages load at ${width}px`, async () => {
+for (const width of [390, 1280]) await check(`Every page loads at ${width}px`, async () => {
   const p = await open("", {width});
   for (const [tab, sel] of Object.entries(PAGES)) {
-    await p.click(`.tabs a[data-tab=${tab}]`);
-    is(await p.until((t, s) => !document.querySelector(`#view-${t}`).hidden && document.querySelector(s)?.offsetParent != null, tab, sel), `${tab} shows its content`);
+    await p.click(tab === "outfits" ? '#view-build .subnav [href="#outfits"]' : `[data-tab=${tab}]`);
+    if (tab === "closet") await p.go("#closet");
+    is(await p.until((t, s) => !document.querySelector(`#view-${t}`).hidden && [...document.querySelectorAll(s)].some(e => e.getClientRects().length), tab, sel), `${tab} shows its content`);
+    is(await p.run(() => document.querySelectorAll(".tabs .on").length === 1), `${tab} highlights one tab`);
     is(await p.run(() => document.documentElement.scrollWidth <= window.innerWidth), `${tab} fits the screen width`);
   }
   is(!p.errors.length, "no script errors", p.errors);
@@ -236,13 +238,13 @@ await check("Running shoes are ranked by what they're for", async () => {
 await check("Backup moves everything to another device", async () => {
   // Catch the download instead of saving a file.
   const grab = `URL.createObjectURL = b => { window.__blob = b; return "#outfits"; };`;
-  const backup = async p => { await p.go("#outfits"); await p.click("#backupSave"); return p.run(() => window.__blob.text()); };
+  const backup = async p => { await p.go("#backup"); await p.click("#backupSave"); return p.run(() => window.__blob.text()); };
   const restore = async (p, text, pick) => {
-    await p.go("#outfits");
+    await p.go("#backup");
     await p.run(t => { const dt = new DataTransfer(); dt.items.add(new File([t], "b.json", {type: "application/json"})); const i = document.querySelector("#backupLoad"); i.files = dt.files; i.dispatchEvent(new Event("change", {bubbles: true})); }, text);
     await sleep(200);
     if (pick === undefined) return;
-    await p.click(`[data-restore-go="${pick}"]`); await sleep(500); await p.until(() => !!document.querySelector(".tabs a.on")); await sleep(250);
+    await p.click(`[data-restore-go="${pick}"]`); await sleep(500); await p.until(() => !!document.querySelector(".tabs .on")); await sleep(250);
   };
   const saved = p => p.run(() => { const g = k => JSON.parse(localStorage.getItem(k) || "null"); return {outfits: g("wardrobe.outfits.v1") || [], trips: g("wardrobe.trips.v1") || [], kits: g("wardrobe.kits.v1") || [], care: g("wardrobe.careEdits.v1") || {}, units: localStorage.getItem("wardrobe.units.v1")}; });
 
@@ -278,9 +280,59 @@ await check("Backup moves everything to another device", async () => {
   await b.run(() => { const real = Storage.prototype.setItem; let n = 0; Storage.prototype.setItem = function (k, v) { if (++n === 2) throw new Error("full"); return real.call(this, k, v); }; });
   await restore(b, JSON.stringify(newer), "file");
   is(/^Not restored/.test(await b.text("#toast")) && JSON.stringify(await saved(b)) === before, "a failed restore puts everything back", await b.text("#toast"));
-  for (const [tab, sel] of Object.entries(PAGES)) { if (tab === "pack") continue; await b.go(`#${tab}`); is(await b.until(s => document.querySelector(s)?.offsetParent != null, sel), `${tab} still works with restored data`); }
+  for (const [tab, sel] of Object.entries(PAGES)) { if (tab === "pack") continue; await b.go(`#${tab}`); is(await b.until(s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length), sel), `${tab} still works with restored data`); }
   is(!a.errors.length && !b.errors.length, "no script errors", [...a.errors, ...b.errors]);
   await a.close(); await b.close();
+});
+
+await check("Phone navigation and closet categories", async () => {
+  const p = await open("", {width: 390}), vis = s => p.run(s => !!document.querySelector(s)?.getClientRects().length, s);
+  is(await p.count("#closetGrid .cat") === 12 && await p.count("#closetGrid .card") === 0, "opens on 12 category tiles");
+  is(await p.run(() => document.documentElement.scrollHeight < 2000), "without a long scroll");
+  is(await p.run(() => { const r = document.querySelector(".tabs").getBoundingClientRect(); return Math.round(r.bottom) === innerHeight && [...document.querySelectorAll(".tabs a, .tabs button")].every(b => b.getBoundingClientRect().height >= 44); }), "the bar sits at the bottom with 44px targets");
+  await p.run(() => scrollTo(0, 300)); await sleep(100);
+  await p.click('.cat[href="#closet?c=pants"]'); await sleep(200);
+  is(await p.text(".group-title h2") === "Pants" && await p.run(() => scrollY === 0), "a tile opens its category at the top");
+  await p.run(() => history.back()); await sleep(300);
+  is(await p.count("#closetGrid .cat") === 12 && await p.run(() => Math.abs(scrollY - 300) < 5), "Back returns to the same spot", await p.run(() => scrollY));
+  await p.type("#search", "navy"); is(await p.count("#closetGrid .card") > 5, "searching from the tiles shows pieces");
+  await p.type("#search", ""); is(await p.count("#closetGrid .cat") === 12, "clearing brings the tiles back");
+  await p.go("#closet?c=belts"); await p.type("#search", "polo"); is(/other categories/.test(await p.text("#closetGrid")), "offers matches in other categories");
+  await p.type("#search", "zzz"); await p.click("[data-clear]"); is(await p.count("#closetGrid .card") > 0, "clear resets the search");
+  is(!await vis("#filters"), "filters start folded"); await p.click("#filterBtn"); is(await vis("#filters"), "and open on tap");
+  await p.click("#moreBtn"); is(await vis("#moreMenu"), "More opens"); await p.click('#moreMenu [data-tab="laundry"]'); await sleep(200);
+  is(!await vis("#moreMenu") && await vis("#view-laundry"), "and goes to Laundry");
+  is(!p.errors.length, "no script errors", p.errors); await p.close();
+});
+
+await check("Build moves from suggest to complete to save", async () => {
+  const p = await open("#build", {width: 390}), vis = s => p.run(s => !!document.querySelector(s)?.getClientRects().length, s);
+  const main = () => p.run(() => [...document.querySelectorAll(".board-actions .primary")].filter(b => b.getClientRects().length).map(b => b.innerText).join());
+  is(await p.count("#slots .core .slot") === 3 && await p.text("#slots .slot-adds .chip") === "+ Hats", "three main tiles, with Hats first among the extras");
+  is(await main() === "Suggest an outfit", "empty: suggest", await main()); is(!await vis("#copyMockup"), "no AI prompt button yet");
+  is(await p.run(() => document.querySelector(".picker").inert), "the closed picker can't be reached by keyboard");
+  await p.click('#slots [data-slot="bottom"] .s-main'); is(await p.run(() => !document.querySelector(".picker").inert && document.querySelector(".picker").contains(document.activeElement)), "opening it moves focus in");
+  await p.run(() => document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape"}))); is(await p.run(() => !document.querySelector(".picker").classList.contains("open") && !!document.activeElement.closest('[data-slot="bottom"]')), "Escape closes it and focus returns");
+  await p.click('#slots [data-slot="bottom"]'); await p.type("#pickerSearch", "olive 770"); is(await p.count("#pickerGrid .card") === 1, "slot search works"); await p.click('#pickerGrid [data-id="048"]');
+  is(await main() === "Complete outfit", "started: complete", await main());
+  await p.click("#completeOutfit"); is(await main() === "Save outfit" && await p.run(() => !!document.querySelector('#slots [data-slot="bottom"] img[src*="048"]')), "complete keeps the chinos, then offers Save", await main());
+  is(await vis("#copyMockup") && await vis("#tryAnother"), "AI prompt and Try another appear");
+  await p.click("#tryAnother"); is(await p.run(() => !!document.querySelector('#slots [data-slot="bottom"] img[src*="048"]')), "Try another keeps the chinos");
+  await p.click("#saveOutfit"); is(await main() === "Update outfit", "saved: update", await main());
+  await p.close();
+  const q = await open("#build?i=bottom.048,top.028"); await q.click("#completeOutfit");
+  is(await q.run(() => ["048", "028"].every(id => document.querySelector(`#slots img[src*="${id}"]`))), "completing an opened link keeps its pieces"); await q.close();
+});
+
+await check("Laundry loads and Fit shortcuts", async () => {
+  const p = await open("#laundry", {width: 390}), openLoads = () => p.count("#laundryBody .load[open]");
+  is(await openLoads() === 0 && await p.run(() => document.documentElement.scrollHeight < 2200), "loads start folded");
+  await p.type("#laundrySearch", "#048"); is(await p.count("#laundryBody .lrow") === 1 && await openLoads() === 1, "search opens the right load");
+  await p.type("#laundrySearch", ""); is(await openLoads() === 0, "clearing folds them again");
+  await p.go("#fit"); await p.click('[data-jump="size-footwear"]'); await sleep(200);
+  is(await p.run(() => { const r = document.querySelector("#size-footwear").getBoundingClientRect(); return r.top >= 0 && r.top < 200; }), "Shoes jumps to shoe sizes");
+  await p.click('[data-jump="fit-proper"]'); await sleep(200); is(await p.run(() => document.querySelector("#fit-proper").open), "a reference section opens when you jump to it");
+  is(!p.errors.length, "no script errors", p.errors); await p.close();
 });
 
 /* ---------- done ---------- */

@@ -13,65 +13,74 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=63">
+<link rel="stylesheet" href="styles.css?v=64">
 </head>
 <body>
 <header class="masthead">
   <div class="masthead-inner">
     <a class="wordmark" href="#closet">Wardrobe<span class="dot">.</span></a>
     <nav class="tabs" aria-label="Sections">
-      <a href="#closet" data-tab="closet">Closet</a>
-      <a href="#build" data-tab="build">Build</a>
-      <a href="#outfits" data-tab="outfits">Outfits</a>
-      <a href="#insights" data-tab="insights">Insights</a>
-      <a href="#laundry" data-tab="laundry">Laundry</a>
-      <a href="#fit" data-tab="fit">Fit</a>
-      <a href="#pack" data-tab="pack">Pack</a>
-      <a href="#active" data-tab="active">Active</a>
+      <a href="#closet" data-tab="closet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.5V8.2c1.3-.3 2-1.200 2-2.300a2.100 2.100 0 0 0-4.200-.200M12 9.500 2.800 16.300c-.9.700-.5 1.900.6 1.900h17.200c1.100 0 1.500-1.200.6-1.900z"/></svg><span>Closet</span></a>
+      <a href="#build" data-tab="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4 3 7l1.800 4 2.200-.800V20h10v-9.800l2.200.800L21 7l-5.500-3c-.5 1.500-1.800 2.400-3.500 2.400S9 5.500 8.500 4z"/></svg><span>Build</span></a>
+      <a href="#active" data-tab="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12.500h4.300L9.500 5l5 14 2.700-6.500h4.300"/></svg><span>Active</span></a>
+      <a href="#pack" data-tab="pack"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="8" width="17" height="12" rx="2"/><path d="M8.500 8V5.500A1.500 1.500 0 0 1 10 4h4a1.500 1.500 0 0 1 1.500 1.500V8M3.500 13h17"/></svg><span>Pack</span></a>
+      <button type="button" id="moreBtn" data-tab="more" popovertarget="moreMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="dots" d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button>
     </nav>
   </div>
 </header>
 
+<nav class="menu" id="moreMenu" popover aria-label="More sections">
+  <a href="#laundry" data-tab="laundry"><b>Laundry</b><span>Wash loads and care edits</span></a>
+  <a href="#fit" data-tab="fit"><b>Fit &amp; sizes</b><span>Sizes by brand, measurements, foot scan</span></a>
+  <a href="#insights" data-tab="insights"><b>Insights</b><span>Balance and versatility</span></a>
+  <a href="#backup" data-tab="backup"><b>Backup &amp; restore</b><span>Move your saved data between devices</span></a>
+</nav>
+
 <main>
-  <!-- CLOSET -->
+  <!-- CLOSET: phones start on categories; desktop shows a category sidebar beside the grid -->
   <section id="view-closet" class="view" hidden>
-    <div class="intro intro-row">
-      <div><h1>The closet</h1><p class="stats" id="stats"></p></div>
-    </div>
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="Search brand, color, item…" autocomplete="off">
-      <label class="toggle sub-toggle"><input type="checkbox" id="subToggle"> Subgroups</label>
-      <label class="sort-ctl">Sort
-        <select id="sortBy" aria-label="Sort closet">
-          <option value="default">Default</option>
-          <option value="brand">Brand</option>
-          <option value="color">Color: dark → light</option>
-          <option value="color-light">Color: light → dark</option>
-          <option value="versatile">Most versatile</option>
-        </select>
-      </label>
-      <div class="seg" id="useFilter" role="group" aria-label="Use case">
-        <button data-use="all" class="on">All</button>
-        <button data-use="casual">Casual</button>
-        <button data-use="work">Work</button>
-        <button data-use="dressy">Dressy</button>
+    <div class="intro"><h1>Closet</h1><p class="stats" id="stats"></p></div>
+    <div class="toolbar" id="closetBar">
+      <input id="search" type="search" aria-label="Search the closet" placeholder="Search #ID, color, brand, item" autocomplete="off">
+      <button class="btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters<span class="dot-on" id="filterOn" hidden></span></button>
+      <div class="filters" id="filters">
+        <div class="seg" id="useFilter" role="group" aria-label="Use case">
+          <button data-use="all" class="on">All</button>
+          <button data-use="casual">Casual</button>
+          <button data-use="work">Work</button>
+          <button data-use="dressy">Dressy</button>
+        </div>
+        <label class="sort-ctl">Sort
+          <select id="sortBy" aria-label="Sort closet">
+            <option value="default">Default</option>
+            <option value="brand">Brand</option>
+            <option value="color">Color: dark → light</option>
+            <option value="color-light">Color: light → dark</option>
+            <option value="versatile">Most versatile</option>
+          </select>
+        </label>
+        <label class="toggle sub-toggle"><input type="checkbox" id="subToggle"> Subgroups</label>
       </div>
     </div>
-    <div class="chips" id="groupChips"></div>
-    <div id="closetGrid"></div>
+    <div class="closet-body">
+      <nav class="side" id="groupNav" aria-label="Categories"></nav>
+      <div id="closetGrid"></div>
+    </div>
   </section>
 
   <!-- BUILDER -->
   <section id="view-build" class="view" hidden>
+    <div class="intro intro-row"><h1>Build</h1>
+      <nav class="seg subnav" aria-label="Build sections"><a href="#build" class="on" aria-current="page">New outfit</a><a href="#outfits">Saved <span class="n" data-saved-n></span></a></nav></div>
     <div class="builder">
       <div class="board">
         <div class="board-head">
-          <input id="outfitName" class="name-input" placeholder="Untitled outfit" maxlength="60">
-          <div class="seg small" id="modeSeg" role="group" aria-label="Builder mode">
-            <button data-mode="open" title="Whole wardrobe, no occasion, season or weather">Open</button>
-            <button data-mode="guided" title="Filter by occasion, season and weather">Guided</button>
-          </div>
-          <button class="btn primary" id="copyMockup" title="Copy a prompt for an image model to show this outfit on you">Copy AI prompt</button>
+          <input id="outfitName" class="name-input" aria-label="Outfit name" placeholder="Untitled outfit" maxlength="60">
+          <button class="btn" id="copyMockup" title="Copy a prompt for an image model to show this outfit on you">Copy AI prompt</button>
+        </div>
+        <div class="seg small mode-seg" id="modeSeg" role="group" aria-label="Builder mode">
+          <button data-mode="open" title="Whole wardrobe, no occasion, season or weather">Style only</button>
+          <button data-mode="guided" title="Filter by occasion, season and weather">Set conditions</button>
         </div>
         <div class="conditions">
           <div class="cond">
@@ -119,12 +128,18 @@
         <div class="warmth" id="warmth"></div>
         <div class="checks" id="checks"></div>
         <div class="board-actions">
-          <button class="btn surprise" id="surprise" title="Random outfit for the conditions above">⚄ Surprise me</button>
-          <button class="btn surprise alt" id="surpriseAll" title="Random conditions and a random outfit">⚅ Surprise me: anything</button>
-          <button class="btn surprise alt" id="makeWeird" title="A deliberately ridiculous outfit from your own closet">🤪 Make it weird</button>
+          <button class="btn primary" id="completeOutfit">Suggest an outfit</button>
           <button class="btn primary" id="saveOutfit">Save outfit</button>
-          <button class="btn" id="shareOutfit">Copy link</button>
-          <button class="btn ghost" id="clearOutfit">Clear</button>
+          <button class="btn" id="tryAnother" title="Swap the suggested pieces and keep the ones you picked">Try another</button>
+          <button class="btn" id="boardMore" popovertarget="boardMenu">More</button>
+        </div>
+        <div class="menu" id="boardMenu" popover aria-label="More outfit actions">
+          <button id="surprise">Surprise me</button>
+          <button id="surpriseAll">Surprise me: anything</button>
+          <button id="makeWeird">Make it weird</button>
+          <button id="shareOutfit">Copy link</button>
+          <button id="saveDraft">Save unfinished outfit</button>
+          <button id="clearOutfit" class="danger">Start over</button>
         </div>
         <details class="mockup">
           <summary>Preview AI prompt</summary>
@@ -139,6 +154,7 @@
           <label class="toggle"><input type="checkbox" id="fitOccasion" checked> Fits occasion &amp; season</label>
           <button class="sheet-close" id="closePicker" aria-label="Close picker">Done</button>
         </div>
+        <input id="pickerSearch" type="search" class="pk-input" aria-label="Search this slot" autocomplete="off">
         <div class="picker-grid" id="pickerGrid"></div>
       </aside>
     </div>
@@ -146,18 +162,13 @@
 
   <!-- OUTFITS -->
   <section id="view-outfits" class="view" hidden>
-    <div class="intro">
-      <h1>Outfits</h1>
-      <p class="stats">Saved in this browser. Use <em>Copy link</em> to move one to another device.</p>
+    <div class="intro intro-row">
+      <h1>Saved</h1>
+      <nav class="seg subnav" aria-label="Build sections"><a href="#build">New outfit</a><a href="#outfits" class="on" aria-current="page">Saved <span class="n" data-saved-n></span></a></nav>
     </div>
     <div class="chips" id="occChips"></div>
     <div class="outfit-grid" id="outfitGrid"></div>
-    <div class="data-actions">
-      <div class="backup-txt"><h2>Backup</h2><p>One file with your outfits, trips, workout kits, care edits and settings. Use it to move them to another device.</p></div>
-      <button class="btn" id="backupSave">Download backup</button>
-      <label class="btn ghost" for="backupLoad">Restore backup</label>
-      <input type="file" id="backupLoad" class="file-in" accept=".json,application/json" aria-label="Restore backup">
-    </div>
+    <p class="stats foot-link">Saved outfits live in this browser. <a href="#backup">Back them up or move them to another device</a>.</p>
   </section>
   <!-- INSIGHTS -->
   <section id="view-insights" class="view" hidden>
@@ -169,6 +180,7 @@
   <section id="view-laundry" class="view" hidden>
     <div class="intro"><h1>Laundry &amp; care</h1><p class="stats" id="laundryStats"></p>
       <p class="lnote">From the maker when known, otherwise the fabric, otherwise what's typical for the item.</p></div>
+    <div class="toolbar"><input id="laundrySearch" type="search" class="search-in" aria-label="Search laundry" placeholder="Search #ID, color, brand, item" autocomplete="off"></div>
     <div class="chips" id="laundryChips"></div>
     <div id="laundryBody"></div>
   </section>
@@ -176,13 +188,23 @@
   <!-- FIT / MEASUREMENTS -->
   <section id="view-fit" class="view" hidden>
     <div class="intro intro-row">
-      <div><h1>Fit &amp; measurements</h1><p class="stats" id="fitStats"></p></div>
+      <div><h1>Fit &amp; sizes</h1><p class="stats" id="fitStats"></p></div>
       <div class="seg" id="unitToggle" role="group" aria-label="Units">
         <button data-unit="in" class="on">in / lb</button>
         <button data-unit="cm">cm / kg</button>
       </div>
     </div>
     <div id="fitBody"></div>
+  </section>
+  <!-- BACKUP -->
+  <section id="view-backup" class="view" hidden>
+    <div class="intro"><h1>Backup &amp; restore</h1><p class="stats">Outfits, trips, workout kits, care edits and settings are saved in this browser only. One file moves them all.</p></div>
+    <div class="backup-grid">
+      <div class="fit-card"><h3>Download</h3><p id="backupSum"></p><button class="btn primary" id="backupSave">Download backup</button></div>
+      <div class="fit-card"><h3>Restore</h3><p>Pick a backup file. You'll see what it adds first, and nothing on this device gets deleted.</p>
+        <label class="btn" for="backupLoad">Choose a file</label>
+        <input type="file" id="backupLoad" class="file-in" accept=".json,application/json" aria-label="Choose a backup file to restore"></div>
+    </div>
   </section>
   <!-- PACK -->
   <section id="view-pack" class="view" hidden>
@@ -311,8 +333,8 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=63"></script>
-<script src="active.js?v=63"></script>
-<script src="app.js?v=63"></script>
+<script src="care.js?v=64"></script>
+<script src="active.js?v=64"></script>
+<script src="app.js?v=64"></script>
 </body>
 </html>
