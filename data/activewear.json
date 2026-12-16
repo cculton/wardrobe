@@ -46,5 +46,389 @@
    ]
   }
  ],
- "items": []
+ "items": [
+  {
+   "id": "a001",
+   "type": "tights",
+   "brand": "Under Armour",
+   "name": "Compression tights (white logo)",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a001.webp",
+   "added": "2026-12-16",
+   "hex": "#1e1e20"
+  },
+  {
+   "id": "a002",
+   "type": "tights",
+   "brand": "Under Armour",
+   "name": "Compression tights",
+   "color": "Heather gray",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a002.webp",
+   "added": "2026-12-16",
+   "hex": "#7c7978"
+  },
+  {
+   "id": "a003",
+   "type": "tights",
+   "brand": "Nike",
+   "name": "Pro tights",
+   "color": "Light heather gray",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a003.webp",
+   "added": "2026-12-16",
+   "hex": "#c5c1bd"
+  },
+  {
+   "id": "a004",
+   "type": "tights",
+   "brand": "Under Armour",
+   "name": "Compression tights (silver logo)",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a004.webp",
+   "added": "2026-12-16",
+   "hex": "#232325"
+  },
+  {
+   "id": "a005",
+   "type": "base-bottom",
+   "brand": "Duofold",
+   "name": "Thermal base layer bottoms",
+   "color": "White",
+   "colorFamily": "white",
+   "size": "",
+   "activities": [
+    "run",
+    "ski"
+   ],
+   "photo": "images/a005.webp",
+   "added": "2026-12-16",
+   "hex": "#ede0cb"
+  },
+  {
+   "id": "a006",
+   "type": "socks",
+   "brand": "Balega",
+   "name": "Hidden Comfort no-show running socks",
+   "color": "Heather gray",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a006.webp",
+   "added": "2026-12-16",
+   "hex": "#a69e97"
+  },
+  {
+   "id": "a007",
+   "type": "socks",
+   "brand": "",
+   "name": "Low-cut athletic socks",
+   "color": "Black / gray",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a007.webp",
+   "added": "2026-12-16",
+   "qty": 2,
+   "hex": "#1f1e1f"
+  },
+  {
+   "id": "a008",
+   "type": "socks",
+   "brand": "Balega",
+   "name": "No-show running socks",
+   "color": "Slate gray / lime",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a008.webp",
+   "added": "2026-12-16",
+   "hex": "#767c8b"
+  },
+  {
+   "id": "a009",
+   "type": "tee",
+   "brand": "Under Armour",
+   "name": "Running tee with contrast seams",
+   "color": "Orange",
+   "colorFamily": "orange",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a009.webp",
+   "added": "2026-12-16",
+   "hex": "#fa2a02"
+  },
+  {
+   "id": "a010",
+   "type": "tee",
+   "brand": "",
+   "name": "Performance crewneck tee",
+   "color": "Blue",
+   "colorFamily": "blue",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a010.webp",
+   "added": "2026-12-16",
+   "hex": "#366893"
+  },
+  {
+   "id": "a011",
+   "type": "tee",
+   "brand": "Under Armour",
+   "name": "Raglan running tee",
+   "color": "Blue heather / gray",
+   "colorFamily": "blue",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a011.webp",
+   "added": "2026-12-16",
+   "hex": "#4f5765"
+  },
+  {
+   "id": "a012",
+   "type": "tee",
+   "brand": "Under Armour",
+   "name": "Training tee",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a012.webp",
+   "added": "2026-12-16",
+   "hex": "#212122"
+  },
+  {
+   "id": "a013",
+   "type": "tee",
+   "brand": "On",
+   "name": "Train Grow Repeat graphic tee",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a013.webp",
+   "added": "2026-12-16",
+   "hex": "#1f1c1d"
+  },
+  {
+   "id": "a014",
+   "type": "tee",
+   "brand": "Under Armour",
+   "name": "Mesh training tee",
+   "color": "Light heather gray",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a014.webp",
+   "added": "2026-12-16",
+   "hex": "#aeafac"
+  },
+  {
+   "id": "a015",
+   "type": "base-top",
+   "brand": "",
+   "name": "Mock-neck long-sleeve athletic top",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a015.webp",
+   "added": "2026-12-16",
+   "hex": "#211d1c"
+  },
+  {
+   "id": "a016",
+   "type": "longsleeve",
+   "brand": "",
+   "name": "Long-sleeve athletic crewneck",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a016.webp",
+   "added": "2026-12-16",
+   "hex": "#1c1a19"
+  },
+  {
+   "id": "a017",
+   "type": "midlayer",
+   "brand": "",
+   "name": "Textured half-zip running top",
+   "color": "Charcoal",
+   "colorFamily": "charcoal",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a017.webp",
+   "added": "2026-12-16",
+   "hex": "#292828"
+  },
+  {
+   "id": "a018",
+   "type": "earband",
+   "brand": "",
+   "name": "Running ear warmer",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run"
+   ],
+   "photo": "images/a018.webp",
+   "added": "2026-12-16",
+   "hex": "#2f2b2b"
+  },
+  {
+   "id": "a019",
+   "type": "tee",
+   "brand": "adidas",
+   "name": "Training tee",
+   "color": "Dark olive",
+   "colorFamily": "olive",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a019.webp",
+   "added": "2026-12-16",
+   "hex": "#675d3d"
+  },
+  {
+   "id": "a020",
+   "type": "tee",
+   "brand": "adidas",
+   "name": "Training tee",
+   "color": "Heather olive",
+   "colorFamily": "olive",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a020.webp",
+   "added": "2026-12-16",
+   "hex": "#a2956c"
+  },
+  {
+   "id": "a021",
+   "type": "tee",
+   "brand": "",
+   "name": "Raglan performance tee",
+   "color": "Dark charcoal",
+   "colorFamily": "charcoal",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a021.webp",
+   "added": "2026-12-16",
+   "hex": "#3d3e40"
+  },
+  {
+   "id": "a022",
+   "type": "tee",
+   "brand": "adidas",
+   "name": "Training tee",
+   "color": "Heather charcoal",
+   "colorFamily": "charcoal",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a022.webp",
+   "added": "2026-12-16",
+   "hex": "#626262"
+  },
+  {
+   "id": "a023",
+   "type": "run-vest",
+   "brand": "Salomon",
+   "name": "Active Skin 8 hydration vest",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "M",
+   "activities": [
+    "run"
+   ],
+   "photo": "images/a023.webp",
+   "added": "2026-12-16",
+   "hex": "#2d2d2d"
+  },
+  {
+   "id": "a024",
+   "type": "reflective",
+   "brand": "Noxgear",
+   "name": "Illuminated reflective running vest",
+   "color": "Neon yellow",
+   "colorFamily": "yellow",
+   "size": "",
+   "activities": [
+    "run"
+   ],
+   "photo": "images/a024.webp",
+   "added": "2026-12-16",
+   "reflective": true,
+   "hex": "#d5ed30"
+  }
+ ]
 }
