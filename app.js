@@ -67,7 +67,13 @@ function loadOutfits(seed) {
   } catch (e) {}
   return seed;
 }
-function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(outfits)); } catch (e) { toast("Couldn't save in this browser"); } }
+// Every save goes through here. It returns whether the save worked, so only say "Saved" when it's true.
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (e) { toast("Not saved. This browser's storage is full or turned off."); return false; }
+}
+// Saves a new outfit list, or leaves the old one in place if the browser refuses.
+function setOutfits(list) { if (!store(LS_KEY, list)) return false; outfits = list; return true; }
 
 /* ---------- helpers ---------- */
 const sw = it => `<span class="swatch" style="background:${it.hex || SWATCH[it.colorFamily] || "#ccc"}"></span>`;
@@ -219,7 +225,7 @@ function openItem(id) {
 const CARE = window.WardrobeCare;
 const CE_KEY = "wardrobe.careEdits.v1";
 let careEdits = (() => { try { return JSON.parse(localStorage.getItem(CE_KEY)) || {}; } catch (e) { return {}; } })();
-const saveCareEdits = () => { try { localStorage.setItem(CE_KEY, JSON.stringify(careEdits)); } catch (e) { toast("Couldn't save in this browser"); } };
+const setCareEdits = next => { if (!store(CE_KEY, next)) return false; careEdits = next; return true; };
 const careOf = it => it.id in careEdits && "care" in careEdits[it.id] ? careEdits[it.id].care : it.care;
 const careEdited = it => it.id in careEdits;
 const effCare = it => CARE.effective(it, careOf(it));   // label/maker first, fabric fills the gaps
@@ -450,7 +456,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "60";
+const VERSION = "61";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1282,7 +1288,7 @@ function bind() {
       const t = careExport();
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied. Paste it to Claude to save for good"), () => { prompt("Copy this:", t); });
     }
-    if (e.target.closest("#dropCareEdits") && confirm("Discard care edits saved on this device?")) { careEdits = {}; saveCareEdits(); renderLaundry(); }
+    if (e.target.closest("#dropCareEdits") && confirm("Discard care edits saved on this device?") && setCareEdits({})) renderLaundry();
   });
 
   const dlg = $("#itemDialog");
@@ -1293,8 +1299,9 @@ function bind() {
     const id = f.dataset.careForm, v = readCareForm(f), it = BY_ID[id];
     const e2 = {};
     if (JSON.stringify(v.care) !== JSON.stringify(it.care ?? null)) e2.care = v.care;
-    if (Object.keys(e2).length) careEdits[id] = e2; else delete careEdits[id];
-    saveCareEdits(); openItem(id); afterCare(); toast("Saved on this device");
+    const next = {...careEdits};
+    if (Object.keys(e2).length) next[id] = e2; else delete next[id];
+    if (setCareEdits(next)) { openItem(id); afterCare(); toast("Saved on this device"); }   // on failure the form stays open
   });
   dlg.addEventListener("click", e => {
     if (e.target === dlg || e.target.closest(".close-x")) return dlg.close();
@@ -1303,7 +1310,11 @@ function bind() {
     const cc = e.target.closest("[data-care-cancel]");
     if (cc) return openItem(cc.dataset.careCancel);
     const cr = e.target.closest("[data-care-reset]");
-    if (cr) { delete careEdits[cr.dataset.careReset]; saveCareEdits(); openItem(cr.dataset.careReset); afterCare(); return toast("Back to the site's data"); }
+    if (cr) {
+      const next = {...careEdits}; delete next[cr.dataset.careReset];
+      if (setCareEdits(next)) { openItem(cr.dataset.careReset); afterCare(); toast("Back to the site's data"); }
+      return;
+    }
     const bb = e.target.closest("[data-build]");
     if (bb) {
       const it = BY_ID[bb.dataset.build];
@@ -1389,9 +1400,9 @@ function bind() {
     const b = state.build;
     if (!Object.keys(b.items).length) return toast("Add some pieces first");
     const rec = {id: b.editingId || `o${Date.now().toString(36)}`, name: b.name.trim() || "Untitled outfit", occ: b.occ, temp: b.temp, season: b.season, weather: b.weather, items: JSON.parse(JSON.stringify(b.items)), updated: new Date().toISOString()};
-    const i = outfits.findIndex(o => o.id === rec.id);
-    if (i >= 0) outfits[i] = rec; else outfits.unshift(rec);
-    b.editingId = rec.id; persist(); renderBuilder(); toast(i >= 0 ? "Outfit updated" : "Outfit saved");
+    const had = outfits.some(o => o.id === rec.id);
+    if (!setOutfits(had ? outfits.map(o => o.id === rec.id ? rec : o) : [rec, ...outfits])) return;
+    b.editingId = rec.id; renderBuilder(); toast(had ? "Outfit updated" : "Outfit saved");
   });
 
   $("#unitToggle").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; units = b.dataset.unit; try { localStorage.setItem(UNIT_KEY, units); } catch (x) {} renderFit(); });
@@ -1410,7 +1421,7 @@ function bind() {
     if (act === "dup") editOutfit(o, true);
     if (act === "link") copyLink(o);
     if (act === "del") {
-      if (btn.dataset.armed) { outfits = outfits.filter(x => x !== o); persist(); renderOutfits(); toast("Deleted"); }
+      if (btn.dataset.armed) { if (setOutfits(outfits.filter(x => x !== o))) { renderOutfits(); toast("Deleted"); } }
       else { btn.dataset.armed = 1; btn.textContent = "Confirm delete"; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = "Delete"; } }, 3000); }
     }
   });
@@ -1427,7 +1438,7 @@ function bind() {
       const ids = new Set(outfits.map(o => o.id));
       const add = data.filter(o => o && typeof o === "object" && o.items && typeof o.items === "object" && !Array.isArray(o.items) && !ids.has(o.id))
         .map(o => ({...o, id: String(o.id || `o${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`), name: String(o.name || "Untitled outfit"), occ: LEVEL[o.occ] !== undefined ? o.occ : "casual"}));
-      outfits = [...add, ...outfits]; persist(); renderOutfits(); toast(`Imported ${add.length} outfit${add.length === 1 ? "" : "s"}`);
+      if (setOutfits([...add, ...outfits])) { renderOutfits(); toast(`Imported ${add.length} outfit${add.length === 1 ? "" : "s"}`); }
     } catch (err) { toast("That file isn't an outfits export"); }
     e.target.value = "";
   });
@@ -1472,7 +1483,7 @@ if (!trips.length) {
 }
 let pack = (() => { try { const id = localStorage.getItem(TRIP_ACTIVE_KEY); return trips.find(t => t.id === id) || trips[0]; } catch (e) { return trips[0]; } })();
 let pkWx = null, pkWxKey = "", pkStep = pack && Object.keys(pack.items).length ? "bag" : "plan";
-const saveTrips = () => { try { localStorage.setItem(TRIPS_KEY, JSON.stringify(trips)); localStorage.setItem(TRIP_ACTIVE_KEY, pack.id); } catch (e) { toast("Couldn't save in this browser"); } };
+const saveTrips = () => { if (!store(TRIPS_KEY, trips)) return false; try { localStorage.setItem(TRIP_ACTIVE_KEY, pack.id); } catch (e) {} return true; };
 const savePack = saveTrips;
 const tripName = t => t.name.trim() || (t.dest.trim() ? `${t.dest.split(",")[0].trim()}${t.start && ISO_RE.test(t.start) ? ` · ${pkDate(t.start, {month: "short", year: "numeric"})}` : ""}` : "Untitled trip");
 const pkHasDates = () => !!(pack.start && pack.end && pack.end > pack.start);
@@ -1679,8 +1690,8 @@ function importBag(p) {
     t = blankTrip({...fields, ...(p.get("t") ? {id: p.get("t").slice(0, 40)} : {}), items, extras: extras.map(text => ({id: newId("x"), text}))});
     trips.unshift(t);
   }
-  pack = t; pkWx = null; pkWxKey = ""; pkStep = "bag"; saveTrips();
-  toast(`Bag loaded: ${Object.keys(items).length} pieces`);
+  pack = t; pkWx = null; pkWxKey = ""; pkStep = "bag";
+  if (saveTrips()) toast(`Bag loaded: ${Object.keys(items).length} pieces`);
 }
 function renderTripChips() {
   $("#pkTrips").innerHTML = trips.map(t => { const n = bagIds(t).length;
@@ -1790,8 +1801,8 @@ function bindBag() {
     trips = trips.filter(x => x !== t);
     const filler = trips.length ? null : blankTrip();
     if (filler) trips = [filler];
-    pack = trips[Math.min(i, trips.length - 1)]; pkWx = null; pkWxKey = ""; saveTrips(); renderPack();
-    toast(`Deleted "${tripName(t)}"`, "Undo", () => {
+    pack = trips[Math.min(i, trips.length - 1)]; pkWx = null; pkWxKey = ""; const ok = saveTrips(); renderPack();
+    if (ok) toast(`Deleted "${tripName(t)}"`, "Undo", () => {
       if (filler && trips.length === 1 && trips[0] === filler && !filler.dest && !filler.name && !bagIds(filler).length) trips = [];
       trips.splice(Math.min(i, trips.length), 0, t); pack = t; pkWx = null; pkWxKey = ""; saveTrips(); renderPack();
     });
@@ -1824,8 +1835,8 @@ function bindBag() {
   });
   $("#bagClear").addEventListener("click", () => {
     const keep = {items: pack.items, extras: pack.extras, packed: pack.packed}, t = pack;
-    pack.items = {}; pack.extras = []; pack.packed = {}; saveTrips(); renderBag();
-    toast("Bag emptied", "Undo", () => { Object.assign(t, keep); saveTrips(); renderPack(); });
+    pack.items = {}; pack.extras = []; pack.packed = {}; const ok = saveTrips(); renderBag();
+    if (ok) toast("Bag emptied", "Undo", () => { Object.assign(t, keep); saveTrips(); renderPack(); });
   });
   // Checklist
   $("#ckList").addEventListener("change", e => {
@@ -1835,8 +1846,8 @@ function bindBag() {
   });
   $("#ckList").addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { pkStep = g.dataset.goto; renderPack(); } });
   $("#ckReset").addEventListener("click", () => {
-    const keep = pack.packed, t = pack; pack.packed = {}; saveTrips(); renderChecklist();
-    toast("Unchecked everything", "Undo", () => { t.packed = keep; saveTrips(); renderPack(); });
+    const keep = pack.packed, t = pack; pack.packed = {}; const ok = saveTrips(); renderChecklist();
+    if (ok) toast("Unchecked everything", "Undo", () => { t.packed = keep; saveTrips(); renderPack(); });
   });
 }
 
@@ -1978,12 +1989,12 @@ function renderKits() {
       <div class="ocard-actions"><button class="btn" data-kit-rename="${esc(k.id)}">Rename</button><button class="btn ghost danger" data-kit-del="${esc(k.id)}">Delete</button></div></div></article>`;
   }).join("")}</div>` : `<p class="empty">No saved kits yet. Get a suggestion, then tap Save kit.</p>`;
 }
-const persistKits = () => { try { localStorage.setItem(KITS_KEY, JSON.stringify(aw.kits)); return true; } catch (e) { toast("Couldn't save in this browser"); return false; } };
+const setKits = list => { if (!store(KITS_KEY, list)) return false; aw.kits = list; return true; };
 function saveKit() {
   const r = aw.result, items = r.slots.map(s => ({slot: s.slot, id: awItem(s)?.id})).filter(x => x.id);
   const p = aw.plan, c = r.conditions, size = usesMiles(p.activity) && p.miles ? `${p.miles} mi ` : "";
-  aw.kits.unshift({id: `k${Date.now().toString(36)}`, name: `${size}${size ? ACT.ACTIVITIES[p.activity].toLowerCase() : ACT.ACTIVITIES[p.activity]}${c ? ` at ${deg(c.feels)}` : ""}`, weather: c ? weatherLine(c) : "Indoors", activity: p.activity, items});
-  if (persistKits()) toast("Kit saved");
+  const kit = {id: `k${Date.now().toString(36)}`, name: `${size}${size ? ACT.ACTIVITIES[p.activity].toLowerCase() : ACT.ACTIVITIES[p.activity]}${c ? ` at ${deg(c.feels)}` : ""}`, weather: c ? weatherLine(c) : "Indoors", activity: p.activity, items};
+  if (setKits([kit, ...aw.kits])) toast("Kit saved");
 }
 function renderActive() {
   if (!awData) { $("#awStats").textContent = "Couldn't load your activewear. Refresh to try again."; $$(".aw-pane").forEach(p => p.hidden = true); return; }
@@ -2031,8 +2042,8 @@ function bindActive() {
   $("#awGear").addEventListener("click", e => { const b = e.target.closest("[data-gear]"); if (b) openGear(b.dataset.gear); });
   $("#awKits").addEventListener("click", e => {
     const del = e.target.closest("[data-kit-del]"), ren = e.target.closest("[data-kit-rename]");
-    if (del) { const old = aw.kits; aw.kits = old.filter(k => k.id !== del.dataset.kitDel); persistKits(); renderKits(); toast("Kit deleted", "Undo", () => { aw.kits = old; persistKits(); renderKits(); }); }
-    if (ren) { const k = aw.kits.find(x => x.id === ren.dataset.kitRename), n = prompt("Kit name", k.name); if (n && n.trim()) { k.name = n.trim(); persistKits(); renderKits(); } }
+    if (del) { const old = aw.kits; if (setKits(old.filter(k => k.id !== del.dataset.kitDel))) { renderKits(); toast("Kit deleted", "Undo", () => { if (setKits(old)) renderKits(); }); } }
+    if (ren) { const k = aw.kits.find(x => x.id === ren.dataset.kitRename), n = prompt("Kit name", k.name); if (n && n.trim()) { if (setKits(aw.kits.map(x => x === k ? {...k, name: n.trim()} : x))) renderKits(); } }
   });
   $("#itemDialog").addEventListener("click", e => {
     const b = e.target.closest("[data-swap]"); if (!b) return;
@@ -2067,7 +2078,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
       if (Object.keys(add).length) { changed = true; return {...o, ...add}; }
       return o;
     });
-    if (changed) persist();
+    if (changed) setOutfits(outfits);
     loadActive(active);
     bind(); bindPack(); bindBag(); bindActive(); route();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle

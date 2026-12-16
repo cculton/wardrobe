@@ -169,6 +169,30 @@ await check("Share links keep their own temperature and weather", async () => {
   }
 });
 
+await check("A failed save never claims it worked", async () => {
+  const full = `Storage.prototype.setItem = function () { throw new DOMException("full", "QuotaExceededError"); };`;
+  const toast = p => p.text("#toast"), bad = async (p, what) => is(/^Not saved/.test(await toast(p)), what, await toast(p));
+  const p = await open("#build?o=work&s=fall&t=60&w=clear&i=top.028,bottom.048,shoes.002", {init: full});
+  await p.click("#saveOutfit"); await bad(p, "saving an outfit");
+  is(await p.text("#saveOutfit") === "Save outfit", "the outfit still shows as unsaved", await p.text("#saveOutfit"));
+  await p.go("#outfits"); const n = await p.count("#outfitGrid .ocard");
+  await p.click('#outfitGrid [data-act="del"]'); await p.click('#outfitGrid [data-act="del"]'); await bad(p, "deleting an outfit");
+  is(await p.count("#outfitGrid .ocard") === n, "the outfit is still listed");
+  await p.go("#pack?n=Trip&bag=048,028"); await bad(p, "opening a bag link");
+  await p.click("#bagClear"); await bad(p, "emptying a bag");
+  await p.go("#laundry"); await p.click("#laundryBody .lrow"); await p.click("[data-care-edit]");
+  await p.run(() => { const f = document.querySelector("[data-care-form]"); f.elements.note.value = "test"; f.requestSubmit(); }); await bad(p, "saving a care edit");
+  await p.run(() => document.querySelector("#itemDialog").close());
+  await p.go("#active"); await p.until(() => !!document.querySelector("#awSave")); await p.click("#awSave"); await bad(p, "saving a kit");
+  await p.click('#awTabs [data-aw="kits"]'); is(await p.count("#awKits .ocard") === 0, "the kit isn't listed as saved");
+  is(!p.errors.length, "no script errors", p.errors);
+  await p.close();
+  const ok = await open("#build?o=work&s=fall&t=60&w=clear&i=top.028,bottom.048,shoes.002");
+  await ok.click("#saveOutfit"); is(await toast(ok) === "Outfit saved", "a real save still says so", await toast(ok));
+  await ok.reload(); await ok.go("#outfits"); is(await ok.count("#outfitGrid .ocard") === n + 1, "and survives a refresh");
+  await ok.close();
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });
