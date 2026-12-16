@@ -604,7 +604,7 @@
   {
    "type": "run-shoes",
    "brand": "Nike",
-   "name": "Revolution 8 (tentative)",
+   "name": "Revolution 8",
    "color": "White / light gray",
    "colorFamily": "white",
    "size": "",
@@ -612,7 +612,7 @@
     "run",
     "gym"
    ],
-   "note": "All-purpose pair; can also be used for running when traveling. Likely Revolution 8 based on owner's recollection; exact model and size not yet confirmed.",
+   "note": "All-purpose pair; can also be used for running when traveling. Model confirmed by owner; size not yet specified.",
    "id": "a034",
    "photo": "images/a034.webp",
    "added": "2026-12-16",
