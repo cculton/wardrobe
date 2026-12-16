@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=65">
+<link rel="stylesheet" href="styles.css?v=66">
 </head>
 <body>
 <header class="masthead">
@@ -42,7 +42,7 @@
     <div class="intro"><h1>Closet</h1><p class="stats" id="stats"></p></div>
     <div class="toolbar" id="closetBar">
       <input id="search" type="search" aria-label="Search the closet" placeholder="Search #ID, color, brand, item" autocomplete="off">
-      <button class="btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters<span class="dot-on" id="filterOn" hidden></span></button>
+      <button class="btn filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filters">Filters<span class="dot-on" id="filterOn" hidden></span></button>
       <div class="filters" id="filters">
         <div class="seg" id="useFilter" role="group" aria-label="Use case">
           <button data-use="all" class="on">All</button>
@@ -325,7 +325,28 @@
         <div id="awResult" aria-live="polite"></div>
       </div>
     </div>
-    <div class="aw-pane" data-pane="gear" hidden><div class="chips" id="awChips"></div><div id="awGear"></div></div>
+    <div class="aw-pane" data-pane="gear" hidden>
+      <div class="toolbar">
+        <input id="awSearch" class="search-in" type="search" aria-label="Search your gear" placeholder="Search #ID, color, brand, item" autocomplete="off">
+        <button class="btn filter-btn" aria-expanded="false" aria-controls="awFilters">Filters<span class="dot-on" id="awFilterOn" hidden></span></button>
+        <div class="filters" id="awFilters">
+          <div class="seg aw-wrap" id="awFilter" role="group" aria-label="Activity"></div>
+          <label class="sort-ctl">Sort
+            <select id="awSort" aria-label="Sort gear">
+              <option value="default">Default</option>
+              <option value="brand">Brand</option>
+              <option value="color">Color: dark → light</option>
+              <option value="color-light">Color: light → dark</option>
+            </select>
+          </label>
+          <label class="toggle sub-toggle"><input type="checkbox" id="awSub"> Subgroups</label>
+        </div>
+      </div>
+      <div class="closet-body">
+        <nav class="side" id="awNav" aria-label="Gear categories"></nav>
+        <div id="awGear"></div>
+      </div>
+    </div>
     <div class="aw-pane" data-pane="kits" hidden><div id="awKits"></div></div>
   </section>
 </main>
@@ -333,8 +354,8 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=65"></script>
-<script src="active.js?v=65"></script>
-<script src="app.js?v=65"></script>
+<script src="care.js?v=66"></script>
+<script src="active.js?v=66"></script>
+<script src="app.js?v=66"></script>
 </body>
 </html>

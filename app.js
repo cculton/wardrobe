@@ -122,7 +122,15 @@ function route() {
   if (view === "fit") renderFit();
   if (view === "laundry") renderLaundry();
   if (view === "pack") renderPack();
-  if (view === "active") renderActive();
+  if (view === "active") {   // #active, #active?kits, #active?gear and #active?gear&c=tops
+    const p = new URLSearchParams(qs), c = p.get("c") || "";
+    aw.tab = p.has("gear") ? "gear" : p.has("kits") ? "kits" : "wear";
+    if (aw.tab === "gear") {
+      if (!c && !history.state?.key) aw.q = $("#awSearch").value = "";
+      aw.showAll = c === "all"; aw.cat = ACT?.CATEGORIES.find(g => slug(g) === c) || "All";
+    }
+    renderActive();
+  }
   if (view === "backup") renderBackup();
   // New pages start at the top; Back and Forward return to where you were.
   const key = history.state?.key;
@@ -207,42 +215,38 @@ function cover(list) {
   const L = sortItems(smart.length ? smart : plain.length ? plain : list, "color");
   return L[Math.floor(L.length / 2)];
 }
+// The layout Closet and Activewear › Gear share: a category sidebar beside the grid on wide screens, photo tiles
+// on phones until there's a category, a search or "Show all". Change it here and both pages follow.
+const slug = g => g.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+function renderBrowser({base, nav, grid, groups, groupOf, pool, group, showAll, q, card, sort, subs, cover}) {
+  const href = g => `${base}=${g}`, count = g => pool.filter(i => groupOf(i) === g).length;
+  const link = (g, n, on) => `<a href="${href(slug(g))}"${on ? ` aria-current="true"` : ""}>${esc(g)}<span>${n}</span></a>`;
+  $(nav).innerHTML = link("All", pool.length, group === "All") + groups.map(g => link(g, count(g), group === g)).join("");
+  if (mobile() && group === "All" && !showAll && !q.trim() && pool.length) {
+    $(grid).innerHTML = `<div class="browse-head"><h2>Browse</h2><a href="${href("all")}">Show all ${pool.length}</a></div>
+      <div class="cats">${groups.filter(count).map(g => { const c = cover(pool.filter(i => groupOf(i) === g && i.photo));
+        return `<a class="cat" href="${href(slug(g))}"><span class="cat-img">${c ? img(c) : ""}</span><span class="cat-nm">${esc(g)}<small>${count(g)}</small></span></a>`; }).join("")}</div>`;
+    return;
+  }
+  const cards = l => `<div class="grid">${l.map(card).join("")}</div>`;
+  const html = (group === "All" ? groups : [group]).map(g => {
+    const list = sort(pool.filter(i => groupOf(i) === g));
+    if (!list.length) return "";
+    const parts = state.subgroups ? subs(list) : [];
+    const body = parts.length > 1 ? parts.map(([sub, l]) => `<div class="subgroup"><h3 class="sub-title">${esc(sub)}<span>${l.length}</span></h3>${cards(l)}</div>`).join("") : cards(list);
+    return `<div class="group-block"><div class="group-title"><h2>${esc(g)}</h2><span>${list.length}</span></div>${body}</div>`;
+  }).join("");
+  const elsewhere = group === "All" ? 0 : pool.length;
+  $(grid).innerHTML = (group !== "All" || showAll ? `<a class="back" href="${base.replace(/[?&]c$/, "")}">‹ All categories</a>` : "") + (html || `<div class="empty"><p>Nothing${group === "All" ? "" : ` in ${esc(group)}`} matches.</p>
+    ${elsewhere ? `<a class="btn" href="${href("all")}">Show ${elsewhere} in other categories</a> ` : ""}<button class="btn" data-clear>Clear search and filters</button></div>`);
+}
 function renderCloset() {
   const all = inCloset(), care = all.filter(isCare).length;
   $("#stats").textContent = `${all.length - care} pieces${care ? ` · ${care} care items` : ""}`;
-
-  const fits = i => (state.use === "all" || (i.formality || []).includes(state.use)) && matchesSearch(i, state.q);
-  const pool = all.filter(fits), count = g => pool.filter(i => i.group === g).length;
   $("#filterOn").hidden = state.use === "all";
-
-  // Sidebar (desktop)
-  const link = (g, n, on) => `<a href="#closet?c=${g.toLowerCase()}"${on ? ` aria-current="true"` : ""}>${g}<span>${n}</span></a>`;
-  $("#groupNav").innerHTML = link("All", pool.length, state.group === "All") + GROUPS.map(g => link(g, count(g), state.group === g)).join("");
-
-  // Category tiles (phones), until there's a category, a search or "Show all"
-  const browse = mobile() && state.group === "All" && !state.showAll && !state.q.trim();
-  $("#view-closet").classList.toggle("browse", browse);
-  if (browse) {
-    $("#closetGrid").innerHTML = `<div class="browse-head"><h2>Browse</h2><a href="#closet?c=all">Show all ${pool.length}</a></div>
-      <div class="cats">${GROUPS.filter(count).map(g => { const c = cover(pool.filter(i => i.group === g && i.photo));
-        return `<a class="cat" href="#closet?c=${g.toLowerCase()}"><span class="cat-img">${c ? img(c) : ""}</span><span class="cat-nm">${g}<small>${count(g)}</small></span></a>`; }).join("")}</div>`;
-    return;
-  }
-
-  const groups = state.group === "All" ? GROUPS : [state.group];
-  const html = groups.map(g => {
-    const list = sortItems(pool.filter(i => i.group === g));
-    if (!list.length) return "";
-    const subs = state.subgroups ? subgroups(list) : [];
-    const body = subs.length > 1
-      ? subs.map(([sub, items]) => `<div class="subgroup"><h3 class="sub-title">${esc(sub)}<span>${items.length}</span></h3><div class="grid">${items.map(i => cardHTML(i, "", vBadge(i))).join("")}</div></div>`).join("")
-      : `<div class="grid">${list.map(i => cardHTML(i, "", vBadge(i))).join("")}</div>`;
-    return `<div class="group-block"><div class="group-title"><h2>${g}</h2><span>${list.length}</span></div>${body}</div>`;
-  }).join("");
-  const back = `<a class="back" href="#closet">‹ All categories</a>`;
-  const elsewhere = state.group === "All" ? 0 : pool.length;
-  $("#closetGrid").innerHTML = (state.group !== "All" || state.showAll ? back : "") + (html || `<div class="empty"><p>Nothing${state.group === "All" ? "" : ` in ${state.group}`} matches.</p>
-    ${elsewhere ? `<a class="btn" href="#closet?c=all">Show ${elsewhere} in other categories</a> ` : ""}<button class="btn" data-clear>Clear search and filters</button></div>`);
+  renderBrowser({base: "#closet?c", nav: "#groupNav", grid: "#closetGrid", groups: GROUPS, groupOf: i => i.group, group: state.group, showAll: state.showAll, q: state.q,
+    pool: all.filter(i => (state.use === "all" || (i.formality || []).includes(state.use)) && matchesSearch(i, state.q)),
+    card: i => cardHTML(i, "", vBadge(i)), sort: l => sortItems(l), subs: subgroups, cover});
 }
 
 function openItem(id) {
@@ -550,7 +554,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "65";
+const VERSION = "66";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1370,8 +1374,10 @@ function bind() {
   $("#search").addEventListener("input", e => { state.q = e.target.value; renderCloset(); });
   $("#sortBy").value = state.sort;
   $("#subToggle").checked = state.subgroups;
-  $("#subToggle").addEventListener("change", e => { state.subgroups = e.target.checked; try { localStorage.setItem("wardrobe.subgroups.v2", state.subgroups ? "1" : "0"); } catch (x) {} renderCloset(); });
-  $("#sortBy").addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem("wardrobe.sort.v2", state.sort); } catch (x) {} renderCloset(); });
+  // Closet and Gear share one sort and subgroup choice.
+  const redraw = () => { $("#sortBy").value = state.sort; $("#subToggle").checked = state.subgroups; renderCloset(); if (aw.tab === "gear" && !$("#view-active").hidden) renderGear(); };
+  ["#subToggle", "#awSub"].forEach(s => $(s).addEventListener("change", e => { state.subgroups = e.target.checked; try { localStorage.setItem("wardrobe.subgroups.v2", state.subgroups ? "1" : "0"); } catch (x) {} redraw(); }));
+  ["#sortBy", "#awSort"].forEach(s => $(s).addEventListener("change", e => { state.sort = e.target.value; try { localStorage.setItem("wardrobe.sort.v2", state.sort); } catch (x) {} redraw(); }));
   $("#useFilter").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     state.use = b.dataset.use; $$("#useFilter button").forEach(x => x.classList.toggle("on", x === b)); renderCloset();
@@ -1382,8 +1388,8 @@ function bind() {
       state.q = $("#search").value = ""; state.use = "all"; $$("#useFilter button").forEach(x => x.classList.toggle("on", x.dataset.use === "all")); renderCloset();
     }
   });
-  $("#filterBtn").addEventListener("click", () => { const open = $("#filters").classList.toggle("open"); $("#filterBtn").setAttribute("aria-expanded", open); });
-  window.matchMedia("(max-width:900px)").addEventListener("change", () => { if (!$("#view-closet").hidden) renderCloset(); });
+  $$(".filter-btn").forEach(b => b.addEventListener("click", () => b.setAttribute("aria-expanded", document.getElementById(b.getAttribute("aria-controls")).classList.toggle("open"))));
+  window.matchMedia("(max-width:900px)").addEventListener("change", () => { if (!$("#view-closet").hidden) renderCloset(); if (!$("#view-active").hidden && aw.tab === "gear") renderGear(); });
   $("#laundryChips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { laundryGroup = c.dataset.lg; renderLaundry(); } });
   $("#laundrySearch").addEventListener("input", e => { laundryQ = e.target.value; renderLaundry(); });
   $("#laundryBody").addEventListener("toggle", e => {   // remember which loads you opened, but not ones a search opened
@@ -1954,7 +1960,7 @@ function bindBag() {
 const ACT = window.WardrobeActive, KITS_KEY = "wardrobe.kits.v1", RUNS_KEY = "wardrobe.runsWarm.v1";
 const AW_SWATCH = {red: "#b3262e", orange: "#e0762c", yellow: "#e8c93a", pink: "#e29ab0", purple: "#6a4c93", multi: "linear-gradient(135deg,#d9534f,#f0ad4e,#5cb85c,#4d7ab3)"};
 let GEAR = [], GEAR_BY = {}, awData = null;
-const aw = {tab: "wear", activity: "All", plan: null, loc: null, forecast: null, picks: {}, result: null, status: "", run: 0, kits: []};
+const aw = {tab: "wear", activity: "All", cat: "All", showAll: false, q: "", plan: null, loc: null, forecast: null, picks: {}, result: null, status: "", run: 0, kits: []};
 const awSw = i => `<span class="swatch" style="background:${i.hex || AW_SWATCH[i.colorFamily] || SWATCH[i.colorFamily] || "#ccc"}"></span>`;
 const deg = n => `${Math.round(n)}°`;
 const clock = hm => { const [h, m] = hm.split(":").map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`; };
@@ -2060,13 +2066,17 @@ function gearCard(i, attr = "gear", cls = "") {
     <div class="meta"><div class="brand">${esc(i.brand || ACT.label(i.type))}</div><div class="nm">${esc(i.name)}</div><div class="cl">${i.color ? awSw(i) + esc(i.color) : ""}${i.size ? ` · ${esc(i.size)}` : ""}</div></div></button>`;
 }
 function renderGear() {
-  const of = a => GEAR.filter(i => a === "All" || i.activities.includes(a));
-  $("#awChips").innerHTML = ["All", ...Object.keys(ACT.ACTIVITIES)].map(a => `<button class="chip ${aw.activity === a ? "on" : ""}" data-awact="${a}">${esc(ACT.ACTIVITIES[a] || a)}<span class="n">${of(a).length}</span></button>`).join("");
-  const list = of(aw.activity), types = Object.keys(ACT.TYPES);
-  $("#awGear").innerHTML = ACT.CATEGORIES.map(c => {
-    const L = list.filter(i => ACT.category(i.type) === c).sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type) || shade(b) - shade(a));
-    return L.length ? `<div class="group-block"><div class="group-title"><h2>${esc(c)}</h2><span>${L.length}</span></div><div class="grid">${L.map(i => gearCard(i)).join("")}</div></div>` : "";
-  }).join("") || `<p class="empty">No ${aw.activity === "All" ? "" : `${esc(ACT.ACTIVITIES[aw.activity].toLowerCase())} `}gear yet.</p>`;
+  const types = Object.keys(ACT.TYPES), cat = i => ACT.category(i.type), byShade = (a, b) => shade(b) - shade(a);
+  const acts = {All: "All", ...ACT.ACTIVITIES, gym: "OTF / gym"};
+  $("#awFilter").innerHTML = Object.entries(acts).map(([a, l]) => `<button data-awact="${a}" class="${aw.activity === a ? "on" : ""}">${esc(l)}</button>`).join("");
+  $("#awFilterOn").hidden = aw.activity === "All";
+  $("#awSort").value = state.sort === "versatile" ? "default" : state.sort; $("#awSub").checked = state.subgroups;
+  renderBrowser({base: "#active?gear&c", nav: "#awNav", grid: "#awGear", groups: ACT.CATEGORIES.filter(c => GEAR.some(i => cat(i) === c)), groupOf: cat, group: aw.cat, showAll: aw.showAll, q: aw.q,
+    pool: GEAR.filter(i => (aw.activity === "All" || i.activities.includes(aw.activity)) && matchesSearch({...i, sub: ACT.label(i.type), group: cat(i)}, aw.q)),
+    card: i => gearCard(i),
+    sort: l => ["brand", "color", "color-light"].includes(state.sort) ? sortItems(l) : [...l].sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type) || byShade(a, b)),
+    subs: l => types.map(t => [ACT.label(t), l.filter(i => i.type === t)]).filter(([, x]) => x.length),
+    cover: l => { const plain = l.filter(i => !i.shared), L = [...(plain.length ? plain : l)].sort(byShade); return L[Math.floor(L.length / 2)]; }});
 }
 function openGear(id) {
   const i = GEAR_BY[id]; if (!i) return;
@@ -2128,7 +2138,7 @@ function renderActive() {
 function bindActive() {
   const set = patch => { Object.assign(aw.plan, patch); awRecommend(); };
   if (window.innerWidth > 900) $("#awPlan").open = true;
-  $("#awTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aw.tab = b.dataset.aw; renderActive(); } });
+  $("#awTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.aw !== aw.tab) { history.pushState(null, "", `#active${b.dataset.aw === "wear" ? "" : `?${b.dataset.aw}`}`); route(); } });
   $("#awAsk").addEventListener("submit", e => {
     e.preventDefault(); const q = $("#awText").value.trim(); if (!q) return;
     const got = ACT.parse(q, localISO());
@@ -2158,8 +2168,12 @@ function bindActive() {
     const r = e.target.closest("[data-restore]"); if (r) { delete aw.picks[r.dataset.restore]; return renderWear(); }
     const c = e.target.closest("[data-slot]"); if (c) openSwap(c.dataset.slot);
   });
-  $("#awChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aw.activity = b.dataset.awact; renderGear(); } });
-  $("#awGear").addEventListener("click", e => { const b = e.target.closest("[data-gear]"); if (b) openGear(b.dataset.gear); });
+  $("#awFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aw.activity = b.dataset.awact; renderGear(); } });
+  $("#awSearch").addEventListener("input", e => { aw.q = e.target.value; renderGear(); });
+  $("#awGear").addEventListener("click", e => {
+    const b = e.target.closest("[data-gear]"); if (b) return openGear(b.dataset.gear);
+    if (e.target.closest("[data-clear]")) { aw.q = $("#awSearch").value = ""; aw.activity = "All"; renderGear(); }
+  });
   $("#awKits").addEventListener("click", e => {
     const pr = e.target.closest("[data-kit-prompt]"); if (pr) return copyKitPrompt(aw.kits.find(k => k.id === pr.dataset.kitPrompt));
     const del = e.target.closest("[data-kit-del]"), ren = e.target.closest("[data-kit-rename]");

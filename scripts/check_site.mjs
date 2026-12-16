@@ -351,6 +351,32 @@ await check("Workout kits have an AI image prompt", async () => {
   const o = await b.run(() => window.__copied); is(/fashion mockup/.test(o) && /little or no break/.test(o) && (o.match(/\[ID /g) || []).length === 3, "the outfit prompt still works", o); await b.close();
 });
 
+await check("Gear is laid out like the Closet", async () => {
+  const vis = (p, s) => p.run(s => !!document.querySelector(s)?.getClientRects().length, s);
+  const d = await open("#active?gear");
+  const total = await d.count("#awGear .card"), links = await d.run(() => [...document.querySelectorAll("#awNav a")].map(a => [a.firstChild.data, +a.querySelector("span").textContent]));
+  is(await vis(d, "#awNav") && links[0][1] === total && links.slice(1).reduce((n, l) => n + l[1], 0) === total, "desktop has a sidebar whose counts add up", links);
+  is(!await vis(d, "[aria-controls=awFilters]") && await vis(d, "#awFilter"), "desktop shows the filters without a Filters button");
+  const box = s => d.run(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); }, s);
+  const gear = await box("#awNav"); await d.go("#closet"); is(gear === await box("#groupNav"), "the sidebar sits where the Closet's does", gear);
+  await d.go("#active?gear"); await d.click('#awNav a[href="#active?gear&c=carry-tech"]'); await sleep(200);
+  is(await d.text("#awGear .group-title h2") === "Carry & tech" && await d.count("#awGear .group-block") === 1, "a sidebar link shows one category");
+  await d.run(() => { const s = document.querySelector("#awSort"); s.value = "brand"; s.dispatchEvent(new Event("change", {bubbles: true})); });
+  await d.go("#closet"); is(await d.run(() => document.querySelector("#sortBy").value) === "brand", "sorting carries over to the Closet");
+  is(!d.errors.length, "no script errors", d.errors); await d.close();
+
+  const p = await open("#active", {width: 390}); await p.click('#awTabs [data-aw="gear"]');
+  is(await p.count("#awGear .cat") > 4 && await p.count("#awGear .card") === 0 && !await vis(p, "#awFilters"), "phones start on photo tiles with filters folded");
+  await p.click('#awGear .cat[href$="c=tops"]'); await sleep(200); is(await p.text("#awGear .group-title h2") === "Tops", "a tile opens its category");
+  await p.run(() => history.back()); await sleep(300); is(await p.count("#awGear .cat") > 4, "Back returns to the tiles");
+  await p.type("#awSearch", "#a009"); is(await p.count("#awGear .card") === 1, "search finds an id");
+  await p.type("#awSearch", "running shoes"); is(await p.count("#awGear .card") >= 2, "and a type of gear");
+  await p.type("#awSearch", "zzz"); await p.click("#awGear [data-clear]"); is(await p.count("#awGear .cat") > 4, "clear brings the tiles back");
+  await p.click("#awFilter [data-awact=bike]"); is(await vis(p, "#awFilterOn"), "a filter shows its dot");
+  await p.run(() => history.back()); await sleep(400); is(await vis(p, "#awAsk"), "Back again returns to What to wear");
+  is(await p.run(() => document.documentElement.scrollWidth <= innerWidth) && !p.errors.length, "fits the phone, no errors", p.errors); await p.close();
+});
+
 /* ---------- done ---------- */
 ws.close(); server.close(); server.closeAllConnections?.();
 await new Promise(r => { chrome.once("exit", r); chrome.kill(); });
