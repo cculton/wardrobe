@@ -5,7 +5,7 @@
 A personal closet inventory and outfit builder. Static site (plain HTML/CSS/JS, no build step), hosted on GitHub Pages.
 
 - **Closet**: every piece with photo, color, size and use case (casual / work / dressy).
-- **Build**: fill slots, or hit *Surprise me* for a random outfit for the current conditions (it builds around any pieces you picked yourself), or *Surprise me: anything* to randomize the conditions too. Style checks cover (leather matching, formality, tie/shirt rules, pattern and accent-color discipline).
+- **Build**: fill slots, or hit *Surprise me* for a random outfit for the current conditions (it builds around any pieces you picked yourself), or *Surprise me: anything* to randomize the conditions too. Style checks cover (leather matching, formality, tie/shirt rules, pattern and accent-color discipline). *Make it weird* builds a deliberately silly outfit from a random theme.
 - **Conditions**: occasion, season (defaults to the current one), location, weather (clear/rain/snow) and temperature. Location auto-fills today's forecast (avg temp + conditions) and limits the slider to the range seen in that season there over the last 10 years (Open-Meteo, no key). Every piece has a `warmth` score; outfits outside the comfortable range for the temperature get flagged.
 - **Fit**: body and garment measurements, foot scan, Proper Cloth profile (from `data/measurements.json`), plus sizes that fit, built live from the closet. Inches or cm.
 - **Outfits**: saved in the browser (localStorage). *Copy link* moves an outfit between devices; Export/Import backs them all up.

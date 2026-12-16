@@ -448,7 +448,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "55";
+const VERSION = "56";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -801,6 +801,43 @@ function surprise(anything = false) {
   renderBuilder();
   const keptNames = keptKeys.map(k => [kept[k]].flat().map(id => shortName(BY_ID[id]))).flat();
   toast(anything && !openMode ? `${cap(b.season)} · ${b.temp}°F · ${b.weather} · ${b.occ}` : keptNames.length ? `Built around: ${keptNames.join(", ")}` : "Fresh outfit");
+}
+
+/* ---------- make it weird: joke outfits that break the style rules on purpose ----------
+   Each theme maps slots to a test an item must pass; pieces are picked at random from the matches. */
+const isSwim = i => i.sub === "Swim", isDress = i => i.kind === "dress", isLogo = i => !!i.logo, isPattern = i => !!i.pattern;
+const isSneaker = i => i.kind === "sneaker", isJogger = i => i.kind === "jogger", isShorts = i => i.kind === "shorts", isHoodie = i => i.kind === "hoodie";
+const any = () => true, athletic = i => i.sub === "Athletic", dressSock = i => i.sub === "Dress";
+const WEIRD = [
+  {name: "Camera-on from the waist up", top: isDress, tie: any, jacket: any, bottom: isSwim, shoes: isSneaker, socks: athletic, watch: i => i.formality.includes("dressy")},
+  {name: "Polar vortex pool party", outer: i => i.warmth >= 6, top: i => i.kind === "ss", bottom: isSwim, shoes: i => i.severeOnly || i.kind === "boot", hat: any, glasses: any},
+  {name: "Laundry day at the law firm", mid: isHoodie, top: isDress, tie: any, bottom: isJogger, belt: i => i.sub === "Dress", shoes: isDress, hat: any},
+  {name: "Tailgate at the opera", outer: i => i.sub === "Coats", top: isLogo, tie: any, bottom: isJogger, shoes: isDress, hat: isLogo, square: any},
+  {name: "Dad's first yacht", jacket: any, top: isLogo, tie: isPattern, bottom: isShorts, belt: i => i.sub === "Dress", shoes: isDress, socks: dressSock, hat: any, glasses: any},
+  {name: "Carry-on only, wore the suitcase", outer: i => i.warmth >= 5, jacket: any, mid: isHoodie, top: i => i.collared, tie: any, bottom: isJogger, belt: any, shoes: i => i.kind === "boot", socks: any, watch: any, hat: any, glasses: any, square: any},
+  {name: "Substitute gym teacher", top: i => i.kind === "polo", tie: any, bottom: isJogger, belt: any, shoes: isDress, socks: athletic, watch: i => i.formality.includes("dressy"), hat: any},
+  {name: "Swamp wedding", jacket: any, top: isDress, tie: any, bottom: isShorts, belt: any, shoes: i => i.severeOnly || i.kind === "boot", hat: isLogo, square: any},
+  {name: "Pattern emergency", outer: i => i.weatherproof, jacket: isPattern, top: isPattern, tie: isPattern, bottom: isShorts, shoes: i => i.kind === "boot", socks: dressSock, square: isPattern},
+  {name: "Got dressed in the dark", outer: any, mid: any, top: any, tie: any, bottom: i => isSwim(i) || isJogger(i), belt: any, shoes: isDress, socks: any, hat: any, glasses: any},
+];
+const WEIRD_EXTRA = {hat: "Hats", glasses: "Sunglasses", square: "Pocket Squares"};
+let lastWeird = null;
+function weirdOutfit() {
+  const theme = rnd(WEIRD.filter(t => t !== lastWeird)), items = {}, extra = [];
+  for (const [k, test] of Object.entries(theme)) {
+    if (k === "name") continue;
+    const sub = WEIRD_EXTRA[k];
+    const pick = rnd(live().filter(i => (sub ? i.slot === "extra" && i.sub === sub : i.slot === k) && test(i)));
+    if (!pick) continue;
+    if (sub) extra.push(pick.id); else items[k] = pick.id;
+  }
+  if (extra.length) items.extra = extra;
+  lastWeird = theme;
+  const b = state.build;
+  state.build = {name: theme.name, occ: b.occ, temp: b.temp, season: b.season, weather: b.weather, items, editingId: null, auto: Object.keys(items)};
+  state.active = "top";
+  renderBuilder();
+  toast(theme.name);
 }
 
 /* ---------- weather ---------- */
@@ -1305,6 +1342,7 @@ function bind() {
   $("#outfitName").addEventListener("input", e => state.build.name = e.target.value);
   $("#surprise").addEventListener("click", () => surprise(false));
   $("#surpriseAll").addEventListener("click", () => surprise(true));
+  $("#makeWeird").addEventListener("click", weirdOutfit);
   $("#tempRange").addEventListener("input", e => {
     state.build.temp = clampT(+e.target.value); state.tempTouched = true;
     $("#tempOut").textContent = `${state.build.temp}°F`; renderWx(); renderChecks();
