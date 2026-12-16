@@ -549,6 +549,90 @@
    "added": "2026-12-16",
    "note": "7″ inseam; linerless, lightweight, quick-drying, with pockets. Returned.",
    "removed": true
+  },
+  {
+   "type": "gym-shoes",
+   "brand": "adidas",
+   "name": "Speed 3.0 cross-trainers",
+   "color": "Onix / Metallic Silver / White",
+   "colorFamily": "charcoal",
+   "size": "12M",
+   "activities": [
+    "gym"
+   ],
+   "note": "For lifting. Matched to Amazon delivery email, January 24, 2018.",
+   "id": "a031",
+   "photo": "images/a031.webp",
+   "added": "2026-12-16",
+   "hex": "#33363b"
+  },
+  {
+   "type": "run-shoes",
+   "brand": "New Balance",
+   "name": "FuelCell Rebel v4",
+   "color": "White / Angora / Hot Mango",
+   "colorFamily": "white",
+   "size": "11.5D",
+   "activities": [
+    "run"
+   ],
+   "use": [
+    "speed"
+   ],
+   "note": "Lightweight pair for speed sessions. Confirmed by New Balance Reconsidered order, August 2, 2025.",
+   "id": "a032",
+   "photo": "images/a032.webp",
+   "added": "2026-12-16",
+   "hex": "#dfded9"
+  },
+  {
+   "type": "run-shoes",
+   "brand": "Brooks",
+   "name": "Ghost 18",
+   "color": "Grey / Spruce / Tan",
+   "colorFamily": "gray",
+   "size": "11D",
+   "activities": [
+    "run"
+   ],
+   "note": "Road running. Product 1104931D069.110, matched to Brooks order, May 3, 2026.",
+   "id": "a033",
+   "photo": "images/a033.webp",
+   "added": "2026-12-16",
+   "hex": "#aaa9a4"
+  },
+  {
+   "type": "run-shoes",
+   "brand": "Nike",
+   "name": "Revolution 8 (tentative)",
+   "color": "White / light gray",
+   "colorFamily": "white",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "note": "All-purpose pair; can also be used for running when traveling. Likely Revolution 8 based on owner's recollection; exact model and size not yet confirmed.",
+   "id": "a034",
+   "photo": "images/a034.webp",
+   "added": "2026-12-16",
+   "hex": "#e5e5e3"
+  },
+  {
+   "type": "trail-shoes",
+   "brand": "Brooks",
+   "name": "Cascadia 19",
+   "color": "Alloy / Ebony / Orange",
+   "colorFamily": "gray",
+   "size": "11D",
+   "activities": [
+    "run"
+   ],
+   "note": "Trail running. Product 1104571D098.110, matched to Brooks order, May 3, 2026.",
+   "id": "a035",
+   "photo": "images/a035.webp",
+   "added": "2026-12-16",
+   "hex": "#747b82"
   }
  ]
 }
