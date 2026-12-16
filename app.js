@@ -8,6 +8,7 @@ const GROUPS = ["Footwear","Shirts","Pants","Shorts","Sweaters","Outerwear","Tai
 const SWATCH = {brown:"#7a5234",tan:"#c9a77c",white:"#fbfbfa",black:"#1b1b1b",navy:"#1f2b45",gray:"#a3a29e",charcoal:"#45474a",
   olive:"#6b6b3e",green:"#3e5a43",burgundy:"#6e1f2c",salmon:"#e59a83",coral:"#e2725b",gold:"#c58c2e",lightblue:"#a9c4e0",blue:"#4d7ab3",silver:"#c4c4c4"};
 const SLOTS = [
+  {key:"hat",    label:"Hats",            accept:["extra"], storage:"extra", sub:"Hats"},
   {key:"outer",  label:"Outerwear",       accept:["outer"]},
   {key:"jacket", label:"Jacket / Suit",   accept:["jacket","suit"]},
   {key:"mid",    label:"Sweater / Hoodie",accept:["mid"]},
@@ -18,7 +19,6 @@ const SLOTS = [
   {key:"shoes",  label:"Shoes",           accept:["shoes"]},
   {key:"socks",  label:"Socks",           accept:["socks"]},
   {key:"watch",  label:"Watch",           accept:["watch"]},
-  {key:"hat",    label:"Hats",            accept:["extra"], storage:"extra", sub:"Hats"},
   {key:"extra",  label:"Extras",          accept:["extra"], multi:true, excludeSub:"Hats"},
 ];
 const FLOW = ["top","bottom","shoes","belt"];
@@ -444,11 +444,11 @@ function renderMockup() {
 async function copyMockup() {
   const p = mockupPrompt(); if (!p) return toast("Add some pieces first");
   try { await navigator.clipboard.writeText(p); toast("Prompt copied"); }
-  catch (e) { const t = $("#mockupText"); t.focus(); t.select(); toast("Press Ctrl/Cmd+C to copy"); }
+  catch (e) { const t = $("#mockupText"); t.closest("details").open = true; t.focus(); t.select(); toast("Press Ctrl/Cmd+C to copy"); }
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "54";
+const VERSION = "55";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);

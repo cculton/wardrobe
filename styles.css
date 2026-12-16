@@ -117,7 +117,8 @@ h2{font:500 20px/1.2 var(--serif);margin:0}
 .mockup summary{cursor:pointer;font-weight:600;font-size:14px}
 .mockup-hint{font-size:13px;color:var(--ink-3);margin:8px 0}
 .mockup textarea{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:8px;padding:10px;resize:vertical;margin-bottom:10px}
-.mockup .btn:disabled{opacity:.5;cursor:default}
+#copyMockup{white-space:nowrap}
+#copyMockup:disabled{opacity:.5;cursor:default}
 .picker{position:sticky;top:84px;max-height:calc(100vh - 100px);display:flex;flex-direction:column}
 .picker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px}
 .toggle{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center;cursor:pointer}

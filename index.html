@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=55">
 </head>
 <body>
 <header class="masthead">
@@ -70,6 +70,7 @@
             <button data-mode="open" title="Whole wardrobe, no occasion, season or weather">Open</button>
             <button data-mode="guided" title="Filter by occasion, season and weather">Guided</button>
           </div>
+          <button class="btn primary" id="copyMockup" title="Copy a prompt for an image model to show this outfit on you">Copy AI prompt</button>
         </div>
         <div class="conditions">
           <div class="cond">
@@ -124,10 +125,9 @@
           <button class="btn ghost" id="clearOutfit">Clear</button>
         </div>
         <details class="mockup">
-          <summary>AI mockup prompt</summary>
+          <summary>Preview AI prompt</summary>
           <p class="mockup-hint">Paste into an image model (ChatGPT, Gemini, Midjourney…) to see the outfit on a person.</p>
           <textarea id="mockupText" readonly rows="9"></textarea>
-          <button class="btn" id="copyMockup">Copy prompt</button>
         </details>
       </div>
       <div class="scrim" id="sheetScrim"></div>
@@ -284,7 +284,7 @@
 <dialog id="itemDialog" class="sheet"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="care.js?v=54"></script>
-<script src="app.js?v=54"></script>
+<script src="care.js?v=55"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>
