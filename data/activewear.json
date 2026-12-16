@@ -44,6 +44,15 @@
     "gym",
     "kickball"
    ]
+  },
+  {
+   "id": "067",
+   "type": "rain-jacket",
+   "activities": [
+    "run",
+    "bike",
+    "kickball"
+   ]
   }
  ],
  "items": [
