@@ -450,17 +450,17 @@
    "type": "watch",
    "brand": "Garmin",
    "name": "Forerunner 165",
-   "color": "",
-   "colorFamily": "multi",
+   "color": "Black",
+   "colorFamily": "black",
    "size": "",
    "activities": [
     "run",
     "gym",
     "bike"
    ],
-   "photo": null,
+   "photo": "images/a025.webp",
    "added": "2026-12-16",
-   "note": "Color not yet specified."
+   "hex": "#3d3e3c"
   }
  ]
 }
