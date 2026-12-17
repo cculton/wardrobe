@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "prefs": {
   "runsWarm": 0,
   "vestMiles": 10
@@ -672,6 +672,154 @@
    "photo": "images/a035.webp",
    "added": "2026-12-16",
    "hex": "#747b82"
+  },
+  {
+   "id": "a036",
+   "type": "earband",
+   "brand": "JOEYOUNG",
+   "name": "Fleece ear warmer",
+   "short": "Fleece ear warmer",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "bike",
+    "kickball",
+    "ski"
+   ],
+   "photo": "images/a036.webp",
+   "added": "2026-12-17",
+   "hex": "#1b1b1b"
+  },
+  {
+   "id": "a037",
+   "type": "earband",
+   "brand": "JOEYOUNG",
+   "name": "Fleece ear warmer",
+   "short": "Fleece ear warmer",
+   "color": "Gray",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "run",
+    "bike",
+    "kickball",
+    "ski"
+   ],
+   "photo": "images/a037.webp",
+   "added": "2026-12-17",
+   "hex": "#555557"
+  },
+  {
+   "id": "a038",
+   "type": "sweatband",
+   "brand": "Nike",
+   "name": "Swoosh elastic headbands",
+   "short": "Swoosh headband",
+   "color": "Black / gray / white",
+   "colorFamily": "black",
+   "size": "One size",
+   "activities": [
+    "run",
+    "gym",
+    "bike",
+    "kickball"
+   ],
+   "photo": "images/a038.webp",
+   "added": "2026-12-17",
+   "qty": 6,
+   "note": "Original six-pack; 0.5-inch elastic with silicone grips. One representative band pictured.",
+   "hex": "#0f0f0f"
+  },
+  {
+   "id": "a039",
+   "type": "sweatband",
+   "brand": "Duufin",
+   "name": "Non-slip elastic headbands",
+   "short": "Elastic headband",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym",
+    "bike",
+    "kickball"
+   ],
+   "photo": "images/a039.webp",
+   "added": "2026-12-17",
+   "qty": 20,
+   "note": "Original 20-pack; one representative band pictured.",
+   "hex": "#161616"
+  },
+  {
+   "id": "a040",
+   "type": "tee",
+   "brand": "adidas",
+   "name": "Raglan performance tee (gray logo)",
+   "short": "Raglan tee",
+   "color": "Black",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a040.webp",
+   "added": "2026-12-17",
+   "note": "Subtle gray adidas logo. Separate from the charcoal raglan tee.",
+   "hex": "#151515"
+  },
+  {
+   "id": "a041",
+   "type": "cleats",
+   "brand": "Puma",
+   "name": "Attacanto II FG/AG soccer cleats",
+   "short": "Attacanto II",
+   "color": "Puma White / Glowing Red",
+   "colorFamily": "white",
+   "size": "11",
+   "activities": [
+    "kickball"
+   ],
+   "photo": "images/a041.webp",
+   "added": "2026-12-17",
+   "hex": "#f0eff2"
+  },
+  {
+   "id": "a042",
+   "type": "ski-jacket",
+   "brand": "Obermeyer",
+   "name": "Raze Jacket",
+   "short": "Raze jacket",
+   "color": "Green Cabin",
+   "colorFamily": "green",
+   "size": "M Regular",
+   "activities": [
+    "ski"
+   ],
+   "photo": "images/a042.webp",
+   "added": "2026-12-17",
+   "note": "Size and color confirmed from original receipt.",
+   "hex": "#334d20"
+  },
+  {
+   "id": "a043",
+   "type": "ski-goggles",
+   "brand": "Smith Optics",
+   "name": "Proxy ChromaPop ski goggles",
+   "short": "Proxy goggles",
+   "color": "Black / green-blue mirror",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "ski"
+   ],
+   "photo": "images/a043.webp",
+   "added": "2026-12-17",
+   "note": "Model M007412QJ99XP; mirrored shield lens.",
+   "hex": "#0e923b"
   }
  ]
 }
