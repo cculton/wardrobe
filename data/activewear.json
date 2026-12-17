@@ -820,6 +820,23 @@
    "added": "2026-12-17",
    "note": "Model M007412QJ99XP; mirrored shield lens.",
    "hex": "#0e923b"
+  },
+  {
+   "id": "a044",
+   "type": "sunglasses",
+   "brand": "ROKA",
+   "name": "SL-1 cycling and running sunglasses",
+   "short": "SL-1 sunglasses",
+   "color": "Black / black lens",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "run",
+    "bike"
+   ],
+   "photo": "images/a044.webp",
+   "added": "2026-12-17",
+   "hex": "#3c3c3c"
   }
  ]
 }
