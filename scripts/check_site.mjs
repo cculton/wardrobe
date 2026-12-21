@@ -139,6 +139,26 @@ for (const width of [390, 1280]) await check(`Every page loads at ${width}px`, a
   await p.close();
 });
 
+await check("Pack includes activewear in the picker, bag links, checklist and AI prompt", async () => {
+  const p = await open("#pack"), items = () => p.run(() => JSON.parse(localStorage.getItem("wardrobe.trips.v1"))[0].items);
+  const text = () => p.run(() => document.querySelector("#pkText").value);
+  is((await text()).includes("data/activewear.json") && /only if my activities/.test(await text()), "the prompt links the activewear and makes it conditional");
+  await p.click('#pkActs [data-v="workout"]'); is(/a kit for each workout/.test(await text()), "choosing workouts asks for kits");
+  await p.click('#pkSteps [data-step="bag"]');
+  is(await p.count('#bagGrid .card[data-id="a012"]') === 1 && await p.count('#bagGrid .card[data-id="067"]') === 1, "All lists gear, and shared pieces once");
+  await p.click('#bagChips [data-g="Activewear"]');
+  is(await p.count('#bagGrid .card[data-id="118"]') === 1 && await p.count('#bagGrid .card[data-id="067"]') === 1 && await p.count('#bagGrid .card[data-id="048"]') === 0, "the Activewear chip shows gear and shared pieces only");
+  is(await p.count('#bagGrid .card[data-id="a011"]') === 0, "removed gear isn't offered");
+  is(await p.run(() => { const x = [...document.querySelectorAll("#bagGrid .card")].map(c => c.dataset.id); return x.indexOf("a036") < x.indexOf("a012") && x.indexOf("a012") < x.indexOf("118"); }), "gear runs head to toe");
+  await p.click('#bagGrid .card[data-id="a012"]'); is((await items()).a012 === "bag" && /Training tee/.test(await p.text("#bagList")), "gear goes in the bag", await items());
+  await p.click('#bagList [data-id="a012"] [data-open]'); is(/Training tee/.test(await p.text("#itemDialog")), "gear details open from the bag");
+  await p.run(() => document.querySelector("#itemDialog").close());
+  await p.go("#pack?n=Run%20trip&bag=048,a012,A033,a999&wear=a017"); const got = await items();
+  is(got["048"] === "bag" && got.a012 === "bag" && got.a033 === "bag" && got.a017 === "wear" && !got.a999, "a bag link loads closet and gear ids", got);
+  await p.click('#pkSteps [data-step="check"]'); is(await p.count("#ckList .ck-row") === 4, "all four pieces are on the checklist", await p.count("#ckList .ck-row"));
+  await p.click('#ckList input[data-k="a012"]'); await p.reload(); is(/1 of 4/.test(await p.text("#ckCount")) || (await p.run(() => JSON.parse(localStorage.getItem("wardrobe.trips.v1"))[0].packed.a012)) === true, "ticks on gear are remembered");
+  is(!p.errors.length, "no errors", p.errors); await p.close();
+});
 await check("Pack's Plan step works, before and after visiting Active", async () => {
   const p = await open("#pack");
   for (const when of ["first visit", "after Active"]) {

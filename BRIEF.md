@@ -91,6 +91,7 @@ Packing links: for a trip, end with one link that loads the bag on the site's Pa
 https://cculton.github.io/wardrobe/#pack?t=<trip id, if my prompt gave one>&n=<trip name>&d=<destination>&s=<YYYY-MM-DD>&e=<YYYY-MM-DD>&bag=<ids in the bag>&wear=<ids worn on the travel day>&x=<other things, separated by |>
 
 - Ids are comma-separated, without the #. Each piece goes in bag or wear, not both. URL-encode names and places.
+- Activewear ids (a012) work here too, alongside closet ids. They do not work in #build links.
 
 
 ## 4. My style profile
@@ -222,7 +223,7 @@ For each piece: how often I wear it (ask me), its condition (ask me), its versat
 Use measurements.json first, then the sizes of brands I already own (in the size fields) as evidence. For example, if I wear a J.Crew polo in M-Tall, say so when I ask about a new J.Crew top. State how confident you are and what alteration you expect.
 
 ### G. Plan for an event, trip or week
-Ask for the dates, destinations, dress codes, activities and forecast (or look the forecast up). Build a capsule that re-uses pieces as much as possible: list what to pack (by id), then outfits for each day with share links. Flag any gap I'd need to fill before the event and how long tailoring would take.
+Ask for the dates, destinations, dress codes, activities and forecast (or look the forecast up). Build a capsule that re-uses pieces as much as possible: list what to pack (by id), then outfits for each day with share links. If the trip includes runs, workouts, hiking or skiing, also pack from data/activewear.json: a full kit per session (section 6H rules for the weather), listed as its own category and kept out of the regular outfits. Flag any gap I'd need to fill before the event and how long tailoring would take.
 
 ### H. Activewear: "I'm doing an 8 mile run tomorrow morning, what should I wear?"
 

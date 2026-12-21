@@ -217,7 +217,7 @@ The site used to let the owner add and remove pieces itself; that was removed in
 
 ## Activewear (`data/activewear.json`)
 
-Workout, running, bike, kickball and ski gear. It's kept apart on purpose: the closet, builder, Surprise me, Insights and style checks never read this file. The Active page uses it to suggest a kit from the hourly forecast.
+Workout, running, bike, kickball and ski gear. It's kept apart on purpose: the closet, builder, Surprise me, Insights and style checks never read this file. The Active page uses it to suggest a kit from the hourly forecast, and Pack lets it go in a trip bag.
 
 ```json
 { "updated": "YYYY-MM-DD", "prefs": { "runsWarm": 0, "vestMiles": 10 }, "shared": [ ... ], "items": [ ... ] }
@@ -248,7 +248,7 @@ Optional: `short` (2–3 word name for the What to wear cards, e.g. "Thermal moc
 - **Feedback** like "too warm in the vest at 38°": set or narrow that piece's `temp`. If he's regularly too warm or too cold, change `prefs.runsWarm` (`5` = runs hot, `-5` = runs cold). `prefs.vestMiles` is the distance where the running vest replaces the belt.
 - **Photos are public.** Reject any that show a face, an address, mail, or a race bib with a name.
 - **AI image prompts:** `kitPrompt()` (Active) and `mockupPrompt()` (Build) share their wording through `imagePrompt()` in `app.js`; change shared wording there.
-- Pack doesn't include activewear yet, and Laundry shows only the shared pieces.
+- **Pack is the one page that mixes both.** Bags hold closet ids and activewear ids (`a012`) side by side; gear shows as one "Activewear" group (`PK_BY` in `app.js`), and `packPrompt()` points the AI at both files. Laundry still shows only the shared pieces.
 
 ## Laundry & care
 

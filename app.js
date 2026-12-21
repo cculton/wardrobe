@@ -564,7 +564,7 @@ async function copyMockup() {
 }
 
 /* ---------- temperature ---------- */
-const VERSION = "70";
+const VERSION = "71";
 const WEATHER = ["clear","rain","snow"];
 const wxFromCode = c => c == null ? "clear" : ((c >= 71 && c <= 77) || c === 85 || c === 86) ? "snow" : ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) ? "rain" : "clear";
 const proof = (i, w) => !!i?.weatherproof?.includes(w);
@@ -1687,8 +1687,9 @@ function packPrompt() {
     : [`Look up the latest forecast for ${dest || "the destination"} for these dates (search the web). For any days past the forecast range, use typical weather for that place and time of year. Say which source and date you used.`,
        ...(days.length ? [`Snapshot from Open-Meteo, pulled ${pkDate(pkWx.pulled, {month: "short", day: "numeric"})} (check it against a fresh forecast):`,
          ...days.map(d => `- ${pkDate(d.date)}: high ${d.hi}°F, low ${d.lo}°F, ${WX_WORD(d.code)}${d.pop != null ? `, ${d.pop}% chance of precipitation` : ""}`)] : [])];
+  const active = pack.acts.includes("workout") || pack.acts.includes("outdoors");
   return [
-    "Plan what I should pack for a trip, using only clothes I own (see MY INVENTORY at the end).",
+    "Plan what I should pack for a trip, using only clothes and workout gear I own (see MY INVENTORY at the end).",
     "",
     "TRIP",
     `- Destination: ${dest || "not set yet (ask me)"}`,
@@ -1713,16 +1714,21 @@ function packPrompt() {
     "3. Day-by-day outfits tied to the activities and that day's weather. Give each a short name and a link that opens it in my outfit builder:",
     `   ${SITE}#build?n=<name>&o=<casual|work|dressy>&s=<spring|summer|fall|winter>&t=<temp °F>&w=<clear|rain|snow>&i=<slot>.<id>,<slot>.<id>,...`,
     "   Slots: top, bottom, shoes, belt, mid (sweater/hoodie), outer, jacket (blazer or suit), tie, socks, watch, extra (several ids joined with -). Use the item number without the #.",
-    "4. Make it fit the luggage: build a small capsule where tops and bottoms mix and pieces get re-worn. Keep shoes to what the bag can really hold.",
-    "5. Gaps: anything the weather or plans call for that I don't own, labeled \"(not owned)\". Add weather-driven non-clothing reminders (umbrella, sunscreen) only if they matter.",
-    "6. End with one link that loads this bag into my Pack page so I can check things off as I pack:",
+    active ? "4. Activewear: a kit for each workout or hike, dressed for the weather at that time of day: top, bottoms, workout socks, the right shoes, plus any layers, headwear and running gear it needs. If I didn't say how often, assume every other day. Without laundry, pack a fresh top and socks for each session. Give it its own category in the packing list and name each day's kit in the day-by-day plan."
+      : "4. Activewear: only if my activities or notes call for it (a run, gym, hike, bike or ski day). If so, pack a full kit for it, shoes and workout socks included. Otherwise leave it out.",
+    "   Activewear ids start with a (a012). They work in the Pack link below but not in outfit builder links. Don't use activewear in regular outfits.",
+    "5. Make it fit the luggage: build a small capsule where tops and bottoms mix and pieces get re-worn. Keep shoes to what the bag can really hold.",
+    "6. Gaps: anything the weather or plans call for that I don't own, labeled \"(not owned)\". Add weather-driven non-clothing reminders (umbrella, sunscreen) only if they matter.",
+    "7. End with one link that loads this bag into my Pack page so I can check things off as I pack:",
     `   ${SITE}#pack?${tripParams().toString()}&bag=<ids going in the bag>&wear=<ids I wear on the travel day>&x=<non-clothing reminders, separated by |>`,
     "   Ids are comma-separated, without the #. Every piece goes in bag or wear, not both. Leave out x if there are no reminders.",
     "Use only items from my inventory. Don't add anything else as if I own it.",
     "",
     "MY INVENTORY",
-    "Load my current inventory before planning: https://raw.githubusercontent.com/cculton/wardrobe/main/data/wardrobe.json",
-    "Skip items marked \"removed\": true and items in the Care group. Say which \"updated\" date you read. If you can't load the file, tell me instead of guessing.",
+    "Load both files before planning:",
+    "- Closet: https://raw.githubusercontent.com/cculton/wardrobe/main/data/wardrobe.json",
+    "- Activewear: https://raw.githubusercontent.com/cculton/wardrobe/main/data/activewear.json (\"shared\" lists closet pieces I also work out in; \"qty\" means I own that many of the same piece, so if I should bring more than one, say so in the reminders)",
+    "Skip items marked \"removed\": true and items in the Care group. Say which \"updated\" dates you read. If you can't load a file, tell me instead of guessing.",
   ].join("\n");
 }
 async function copyPack() {
@@ -1760,8 +1766,21 @@ function bindPack() {
 function syncBagRows() { $("#pkBag").closest(".pk-row").hidden = pack.travel === "drive"; }
 
 /* ---------- pack: trips, bag and checklist ---------- */
-const pkClean = id => String(id || "").trim().replace(/^#/, "");
-const bagIds = (t = pack) => Object.keys(t.items).filter(id => BY_ID[id]);
+// Pack is the one place closet pieces and activewear come together. Gear keeps its own ids (a001…) and shows as one "Activewear" group.
+const PK_GEAR = "Activewear", PK_GROUPS = [...GROUPS, PK_GEAR];
+let PK_KIT = [];  // all gear, head to toe like Active
+let PK_BY = {};   // closet pieces + gear, including removed ones so an old bag still lists them
+const pkGear = i => ({...i, group: PK_GEAR, sub: ACT.label(i.type)});
+function loadPackGear() {
+  const types = Object.keys(ACT.TYPES), at = i => types.indexOf(i.type);
+  PK_BY = {...BY_ID};
+  // Shared pieces (rain jacket, cap) stay in their closet group, unless they're workout only.
+  PK_KIT = [...(awData?.items || []), ...GEAR.filter(i => i.activeOnly)].sort((a, b) => at(a) - at(b)).map(pkGear);
+  PK_KIT.forEach(i => PK_BY[i.id] = i);
+}
+const pkClean = id => String(id || "").trim().replace(/^#/, "").toLowerCase();
+const pkKnown = id => PK_BY[id] || (!awData && /^a\d{3,}$/.test(id));   // if activewear didn't load, keep its ids rather than lose them
+const bagIds = (t = pack) => Object.keys(t.items).filter(id => PK_BY[id]);
 const extraKey = x => `x:${x.id}`;
 function tripParams(t = pack) {
   const p = new URLSearchParams();
@@ -1782,7 +1801,7 @@ function bagLink(t = pack) {
   return `${location.origin}${location.pathname}#pack?${q}`;
 }
 function importBag(p) {
-  const list = k => (p.get(k) || "").split(",").map(pkClean).filter(id => BY_ID[id]);
+  const list = k => (p.get(k) || "").split(",").map(pkClean).filter(pkKnown);
   const bag = list("bag"), wear = list("wear");
   const extras = (p.get("x") || "").split("|").map(s => s.trim().slice(0, 80)).filter(Boolean).slice(0, 40);
   if (!bag.length && !wear.length && !extras.length) return;
@@ -1833,23 +1852,26 @@ function switchTrip(t) { pack = t; pkWx = null; pkWxKey = ""; saveTrips(); rende
 // Bag
 let bagGroup = "All", bagQ = "";
 function byGroup(ids) {
-  return GROUPS.map(g => [g, ids.filter(id => BY_ID[id].group === g)]).filter(([, xs]) => xs.length);
+  return PK_GROUPS.map(g => [g, ids.filter(id => PK_BY[id].group === g)]).filter(([, xs]) => xs.length)
+    .map(([g, xs]) => [g, g === PK_GEAR ? PK_KIT.map(i => i.id).filter(id => xs.includes(id)) : xs]);
 }
 function bagRow(id) {
-  const it = BY_ID[id], w = pack.items[id] === "wear";
+  const it = PK_BY[id], w = pack.items[id] === "wear";
   return `<div class="bag-row" data-id="${esc(id)}">
     <button class="bag-thumb" data-open aria-label="Details">${img(it)}</button>
-    <div class="bag-nm"><b>${esc(title(it))}</b><span>${it.color ? `${sw(it)}${esc(it.color)}` : esc(it.sub)}${it.removed ? " · removed from closet" : ""}</span></div>
+    <div class="bag-nm"><b>${esc(title(it))}</b><span>${it.color ? `${sw(it)}${esc(it.color)}` : esc(it.sub)}${it.removed ? it.group === PK_GEAR ? " · removed from activewear" : " · removed from closet" : ""}</span></div>
     <div class="seg small bag-where" role="group" aria-label="Where it goes"><button data-where="bag" class="${w ? "" : "on"}">In bag</button><button data-where="wear" class="${w ? "on" : ""}">Wearing</button></div>
     <button class="icon-btn bag-rm" data-rm aria-label="Remove from bag">×</button></div>`;
 }
 function renderBag() { renderBagListOnly(); renderBagPicker(); }
 function renderBagPicker() {
-  const pool = live().filter(i => !i.virtual);
-  const groups = GROUPS.filter(g => pool.some(i => i.group === g));
+  const closet = live().filter(i => !i.virtual), gear = PK_KIT.filter(i => !i.removed);
+  // The Activewear chip also shows the closet pieces you work out in; All lists each piece once.
+  const pool = bagGroup === PK_GEAR ? [...gear, ...closet.filter(i => GEAR_BY[i.id])] : [...closet, ...gear];
+  const groups = [...(gear.length ? [PK_GEAR] : []), ...GROUPS.filter(g => closet.some(i => i.group === g))];
   if (!groups.includes(bagGroup)) bagGroup = "All";
   $("#bagChips").innerHTML = ["All", ...groups].map(g => `<button class="chip${g === bagGroup ? " on" : ""}" data-g="${g}">${g}</button>`).join("");
-  const list = sortItems(pool.filter(i => (bagGroup === "All" || i.group === bagGroup) && matchesSearch(i, bagQ)), "default");
+  const list = sortItems(pool.filter(i => (bagGroup === "All" || bagGroup === PK_GEAR || i.group === bagGroup) && matchesSearch(i, bagQ)), "default");
   const st = $("#bagGrid").scrollTop;
   $("#bagGrid").innerHTML = list.length ? list.map(i => cardHTML(i, pack.items[i.id] ? "sel" : "", pack.items[i.id] === "wear" ? "Wearing" : pack.items[i.id] ? "In bag" : "")).join("")
     : `<p class="picker-hint">No matches.</p>`;
@@ -1860,13 +1882,13 @@ function toggleBagItem(id) {
   if (pack.items[id]) { delete pack.items[id]; delete pack.packed[id]; } else pack.items[id] = "bag";
   saveTrips();
   const card = $(`#bagGrid .card[data-id="${CSS.escape(id)}"]`);
-  if (card) { const st = $("#bagGrid").scrollTop; card.outerHTML = cardHTML(BY_ID[id], pack.items[id] ? "sel" : "", pack.items[id] ? "In bag" : ""); $("#bagGrid").scrollTop = st; }
+  if (card) { const st = $("#bagGrid").scrollTop; card.outerHTML = cardHTML(PK_BY[id], pack.items[id] ? "sel" : "", pack.items[id] ? "In bag" : ""); $("#bagGrid").scrollTop = st; }
   renderBagListOnly();
 }
 function renderBagListOnly() {
   const ids = bagIds(), wear = ids.filter(id => pack.items[id] === "wear");
   $("#bagSum").innerHTML = ids.length ? `<b>${ids.length}</b> piece${ids.length === 1 ? "" : "s"} · ${ids.length - wear.length} in the bag · ${wear.length} wearing on the travel day`
-    : "The bag is empty. Add pieces from your closet, or open the bag link your AI tool gives you.";
+    : "The bag is empty. Add pieces from your closet and activewear, or open the bag link your AI tool gives you.";
   $("#bagCopy").disabled = $("#bagClear").disabled = !ids.length && !pack.extras.length;
   $("#bagList").innerHTML = byGroup(ids).map(([g, xs]) => `<div class="bag-group"><h3>${esc(g)} <span>${xs.length}</span></h3>${xs.map(bagRow).join("")}</div>`).join("");
   $("#extraList").innerHTML = pack.extras.map(x => `<li><span>${esc(x.text)}</span><button class="icon-btn" data-rmx="${esc(x.id)}" aria-label="Remove">×</button></li>`).join("");
@@ -1889,7 +1911,7 @@ function renderChecklist() {
   $(".ck-head").hidden = !total;
   if (!total) { $("#ckList").innerHTML = `<p class="empty">Nothing to pack yet. <button class="linkbtn" data-goto="bag">Build the bag first.</button></p>`; renderTripChips(); return; }
   const order = xs => [...xs.filter(k => !pack.packed[k]), ...xs.filter(k => pack.packed[k])];
-  const item = id => { const it = BY_ID[id]; return ckRow(id, title(it), it.color ? `${sw(it)}${esc(it.color)}` : esc(it.sub), it); };
+  const item = id => { const it = PK_BY[id]; return ckRow(id, title(it), it.color ? `${sw(it)}${esc(it.color)}` : esc(it.sub), it); };
   const sec = (h, rows, n) => rows.length ? `<div class="ck-group"><h3>${h} <span>${n}</span></h3>${rows.join("")}</div>` : "";
   const wear = ids.filter(id => pack.items[id] === "wear"), inBag = ids.filter(id => pack.items[id] !== "wear");
   const xk = Object.fromEntries(pack.extras.map(x => [extraKey(x), x]));
@@ -1930,7 +1952,7 @@ function bindBag() {
   $("#bagGrid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) toggleBagItem(c.dataset.id); });
   $("#bagList").addEventListener("click", e => {
     const r = e.target.closest(".bag-row"); if (!r) return; const id = r.dataset.id;
-    if (e.target.closest("[data-open]")) return openItem(BY_ID[id].virtual ? BY_ID[id].parent : id);
+    if (e.target.closest("[data-open]")) return PK_BY[id].group === PK_GEAR ? openGear(id) : openItem(BY_ID[id].virtual ? BY_ID[id].parent : id);
     const w = e.target.closest("[data-where]");
     if (w) { pack.items[id] = w.dataset.where; saveTrips(); renderBagListOnly(); renderBagPicker(); return; }
     if (e.target.closest("[data-rm]")) { toggleBagItem(id); }
@@ -2449,7 +2471,7 @@ Promise.all([loadWardrobe(), fetch(`data/outfits.json?v=${VERSION}`).then(r => r
       return o;
     });
     if (changed) setOutfits(outfits);
-    loadActive(active);
+    loadActive(active); loadPackGear();
     bind(); bindPack(); bindBag(); bindActive(); bindBackup(); bindNav(); route(); startSync();
     (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => versatility());   // warm the Insights cache when the page is idle
     loadWeather({...getLoc()});
