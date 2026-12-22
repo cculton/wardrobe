@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-22",
  "prefs": {
   "runsWarm": 0,
   "vestMiles": 10
@@ -837,6 +837,66 @@
    "photo": "images/a044.webp",
    "added": "2026-12-17",
    "hex": "#3c3c3c"
+  },
+  {
+   "id": "a045",
+   "type": "gaiter",
+   "brand": "",
+   "name": "Ski neck gaiter",
+   "color": "Lime green / black",
+   "colorFamily": "green",
+   "size": "",
+   "activities": [
+    "ski"
+   ],
+   "photo": "images/a045.webp",
+   "added": "2026-12-22",
+   "hex": "#bed736"
+  },
+  {
+   "id": "a046",
+   "type": "ski-socks",
+   "brand": "",
+   "name": "Ski socks",
+   "color": "Charcoal / black with blue accents",
+   "colorFamily": "charcoal",
+   "size": "",
+   "activities": [
+    "ski"
+   ],
+   "photo": "images/a046.webp",
+   "added": "2026-12-22",
+   "hex": "#3c3d3d"
+  },
+  {
+   "id": "a047",
+   "type": "ski-socks",
+   "brand": "",
+   "name": "Ski socks",
+   "color": "Black / dark gray",
+   "colorFamily": "black",
+   "size": "",
+   "activities": [
+    "ski"
+   ],
+   "photo": "images/a047.webp",
+   "added": "2026-12-22",
+   "hex": "#111314"
+  },
+  {
+   "id": "a048",
+   "type": "ski-socks",
+   "brand": "",
+   "name": "Ski socks",
+   "color": "Heather gray / charcoal",
+   "colorFamily": "gray",
+   "size": "",
+   "activities": [
+    "ski"
+   ],
+   "photo": "images/a048.webp",
+   "added": "2026-12-22",
+   "hex": "#979795"
   }
  ]
 }
