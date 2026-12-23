@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "prefs": {
   "runsWarm": 0,
   "vestMiles": 10
@@ -840,9 +840,9 @@
   },
   {
    "id": "a045",
-   "type": "gaiter",
+   "type": "balaclava",
    "brand": "",
-   "name": "Ski neck gaiter",
+   "name": "Hooded ski balaclava",
    "color": "Lime green / black",
    "colorFamily": "green",
    "size": "",
