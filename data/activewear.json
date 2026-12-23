@@ -900,6 +900,25 @@
    "photo": "images/a048.webp",
    "added": "2026-12-22",
    "hex": "#a1a19f"
+  },
+  {
+   "id": "a049",
+   "type": "longsleeve",
+   "brand": "C9 Champion",
+   "name": "Long Sleeve Tech Tee",
+   "short": "Long-sleeve tech tee",
+   "color": "Ebony",
+   "colorFamily": "black",
+   "size": "M",
+   "activities": [
+    "run",
+    "gym"
+   ],
+   "photo": "images/a049.webp",
+   "added": "2026-12-23",
+   "qty": 2,
+   "note": "Order dated October 22, 2020.",
+   "hex": "#282828"
   }
  ]
 }
