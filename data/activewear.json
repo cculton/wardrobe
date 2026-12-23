@@ -638,7 +638,8 @@
    "id": "a033",
    "photo": "images/a033.webp",
    "added": "2026-12-16",
-   "hex": "#aaa9a4"
+   "hex": "#aaa9a4",
+   "removed": true
   },
   {
    "type": "run-shoes",
