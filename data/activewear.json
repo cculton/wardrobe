@@ -320,7 +320,8 @@
    "added": "2026-12-16",
    "hex": "#1c1a19",
    "note": "Light fleece interior.",
-   "fabric": "93% polyester / 7% spandex"
+   "fabric": "93% polyester / 7% spandex",
+   "qty": 2
   },
   {
    "id": "a016",
@@ -338,7 +339,8 @@
    "photo": "images/a016.webp",
    "added": "2026-12-16",
    "hex": "#191919",
-   "note": "Light fleece interior."
+   "note": "Light fleece interior.",
+   "removed": true
   },
   {
    "id": "a017",
