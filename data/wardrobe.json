@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-25",
  "items": [
   {
    "id": "001",
@@ -4241,6 +4241,65 @@
    "photo": "images/149.webp",
    "added": "2026-12-13",
    "hex": "#4e4b4e"
+  },
+  {
+   "id": "150",
+   "group": "Accessories",
+   "sub": "Hats",
+   "brand": "Uniqlo",
+   "name": "HEATTECH Ribbed Beanie",
+   "color": "Dark gray",
+   "colorFamily": "charcoal",
+   "size": "One Size",
+   "slot": "extra",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "warmth": 0,
+   "photo": "images/150.webp",
+   "source": "https://www.uniqlo.com/us/en/products/E486191-000/00?colorDisplayCode=08",
+   "added": "2026-12-25",
+   "fabric": "80% acrylic / 10% nylon / 9% wool / 1% spandex",
+   "note": "Product ID 486191; rib-knit HEATTECH",
+   "hex": "#37383b"
+  },
+  {
+   "id": "151",
+   "group": "Sweaters",
+   "sub": "Crewnecks",
+   "brand": "Champion",
+   "name": "UNC Basic Arch Fleece Pullover Sweatshirt",
+   "color": "Carolina blue",
+   "colorFamily": "lightblue",
+   "size": "",
+   "slot": "mid",
+   "formality": [
+    "casual"
+   ],
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "warmth": 3,
+   "logo": true,
+   "photo": "images/151.webp",
+   "source": "https://www.kohls.com/product/prd-7700220/mens-champion-carolina-blue-north-carolina-tar-heels-basic-arch-fleece-pullover-sweatshirt.jsp",
+   "added": "2026-12-25",
+   "fabric": "50% cotton / 50% polyester",
+   "care": {
+    "source": "manufacturer",
+    "url": "https://shop.goheels.com/mens-champion-carolina-blue-north-carolina-tar-heels-basic-arch-fleece-pullover-sweatshirt/p-464491870423608499%2Bz-8-2809060581",
+    "text": "Machine wash, tumble dry low.",
+    "wash": "machine",
+    "dry": "tumble",
+    "heat": "low"
+   },
+   "hex": "#7499cc"
   }
  ]
 }

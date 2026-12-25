@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-25",
  "prefs": {
   "runsWarm": 0,
   "vestMiles": 10
@@ -55,6 +55,14 @@
     "run",
     "bike",
     "kickball"
+   ]
+  },
+  {
+   "id": "150",
+   "type": "beanie",
+   "short": "HEATTECH beanie",
+   "activities": [
+    "run"
    ]
   }
  ],
@@ -919,6 +927,26 @@
    "qty": 2,
    "note": "Very lightweight technical long sleeve; minimal warmth, not a thermal layer. Order dated October 22, 2020.",
    "hex": "#282828"
+  },
+  {
+   "id": "a050",
+   "type": "socks",
+   "brand": "Adidas",
+   "name": "Athletic Cushioned Crew Socks",
+   "short": "Cushioned crew socks",
+   "color": "White / black logo",
+   "colorFamily": "white",
+   "size": "",
+   "activities": [
+    "gym",
+    "kickball"
+   ],
+   "qty": 6,
+   "photo": "images/a050.webp",
+   "source": "https://www.adidas.com/us/mens-athletic-cushioned-crew-socks-6-pairs-xl/B93219.html",
+   "added": "2026-12-25",
+   "note": "Six matching pairs; cushioned crew-length athletic socks.",
+   "hex": "#edeff1"
   }
  ]
 }
